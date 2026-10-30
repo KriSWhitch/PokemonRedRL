@@ -78,6 +78,10 @@ No active Bugs are registered. New Bugs use the next global `S<n>` and appear in
 
 The user approved visual/history-only policy input and RAM-backed environment rewards/metrics, authorizing affected hierarchy revisions. S22 is allocated under E2; S10 -> S22 -> S11 -> S13 is the priority path. S12 remains an active branch with a revised plan pending approval, optional and not a learner dependency. Existing branch names are retained as identifiers, not architecture descriptions. No branch switch/creation, commit, push or merge is part of this checkpoint. Start/resume S10 through the owning workflow when its parent branch prerequisites are met; do not automatically leave or stash this dirty S12 worktree. Completed records are not reopened.
 
+## Approved Interim Integration (2026-10-30)
+
+The user separately approved an exception to the usual completed-Epic merge gate: integrate the completed S9 foundation from E1 into I1, then transfer the documentation checkpoint, leaving E1 and S12 open. Merge `7b7be94` integrates E1 at `b43f7b3`; cherry-pick `fd2ae9f` transfers checkpoint `c95e4fb`. This is partial foundation integration, not Epic completion or S12 delivery; the branch states above remain unchanged. I1 now includes Vision and Vision.Tests, available to future children created from that baseline. The work was performed in the separate `PokemonRedRL-I1` worktree; the original dirty S12 worktree and its runtime files are preserved. No push, archive, E3/S10 branch creation or change to detailed-plan approval is included.
+
 ## Progress Rules
 
 - This file owns status, parent/child relationships, scope, dependencies, branch state, and the next actionable item. Update it in the same approved operation that creates/revises a work item or changes its lifecycle state.
