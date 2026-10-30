@@ -1,0 +1,89 @@
+.gitignore
+  s_914be8cddd3558::t_741f601a9dffa2 19-30
+Dockerfile
+  s_914be8cddd3558::t_97f07e5880cce7 12
+docs/CODEBASE_MAP.md
+  s_914be8cddd3558::t_ced46989aa8e44 5,73-109,143-144,195,269-270,274
+docs/PROJECT_OVERVIEW.md
+  s_914be8cddd3558::t_16a1bb04e20ccd 23,32-35,93-103
+docs/PROJECT_SPEC.md
+  s_914be8cddd3558::t_2417e23cb5942e 35,39-40,51,100
+docs/WORK_ITEMS.md
+  s_914be8cddd3558::t_00a02af3bc499f 16,25,31,48
+docs/adr/ADR-0003-vision-frame-pipeline.md
+  s_914be8cddd3558::t_0fce96b332d8e0 1-93
+docs/stories/archive/S9-vision-project-frame-pipeline.md
+  s_914be8cddd3558::t_92a80aea2ef35c 1-339
+runs/s9-live/Probe.csproj
+  s_914be8cddd3558::t_da0cdeb5331bf3 1-15
+runs/s9-live/Program.cs
+  s_914be8cddd3558::t_4bb9c6ec3a0839 1-144
+runs/s9-live/RunConcurrent.ps1
+  s_914be8cddd3558::t_87d8c289064337 1-41
+runs/s9-live/WithPreviews.ps1
+  s_914be8cddd3558::t_da4a39e5517902 1-31
+runs/s9-preview/Preview.csproj
+  s_914be8cddd3558::t_c7531d7085c7b7 1-13
+runs/s9-preview/Program.cs
+  s_914be8cddd3558::t_a2ee84c646b656 1-117
+src/PokemonRedRL.Agent/AgentRuntimeConfiguration.cs
+  s_914be8cddd3558::t_a6a2c1c477f391 1-33
+src/PokemonRedRL.Agent/PokemonRedRL.Agent.csproj
+  s_914be8cddd3558::t_85055e415c9562 21-25
+src/PokemonRedRL.Agent/Program.cs
+  s_914be8cddd3558::t_0a847a2cb817e2 2,23-39,50
+src/PokemonRedRL.Agent/VisionDiagnostics.cs
+  s_914be8cddd3558::t_73f96012d28019 1-166
+src/PokemonRedRL.Agent/appsettings.json
+  s_914be8cddd3558::t_d033adc97a63be 2-4
+src/PokemonRedRL.ControlPanel/Services/RunManifestService.cs
+  s_914be8cddd3558::t_ce19be186b021e 66-79
+src/PokemonRedRL.ControlPanel/ViewModels/MainViewModel.cs
+  s_914be8cddd3558::t_a8496406ba1eb8 25,114,161-171
+src/PokemonRedRL.Vision.Tests/BindingTests.cs
+  s_914be8cddd3558::t_f78f2147f47567 1-37
+src/PokemonRedRL.Vision.Tests/CaptureTests.cs
+  s_914be8cddd3558::t_84b3bcff17fbc0 1-78
+src/PokemonRedRL.Vision.Tests/ConfigurationTests.cs
+  s_914be8cddd3558::t_387ab7426ffa8e 1-71
+src/PokemonRedRL.Vision.Tests/FrameTests.cs
+  s_914be8cddd3558::t_cbb9d21c95319b 1-35
+src/PokemonRedRL.Vision.Tests/ManifestTests.cs
+  s_914be8cddd3558::t_3348da99be538e 1-31
+src/PokemonRedRL.Vision.Tests/PokemonRedRL.Vision.Tests.csproj
+  s_914be8cddd3558::t_3ddb595cdaa0cc 1-27
+src/PokemonRedRL.Vision.Tests/PreprocessorTests.cs
+  s_914be8cddd3558::t_a3884d7793d0bd 1-107
+src/PokemonRedRL.Vision.Tests/StartupTests.cs
+  s_914be8cddd3558::t_e70614cf367aa8 1-72
+src/PokemonRedRL.Vision/Frame.cs
+  s_914be8cddd3558::t_122156a62a482c 1-41
+src/PokemonRedRL.Vision/FrameBinding.cs
+  s_914be8cddd3558::t_36f118e4d6fee7 1-46
+src/PokemonRedRL.Vision/PokemonRedRL.Vision.csproj
+  s_914be8cddd3558::t_7d5ecaa6f08878 1-11
+src/PokemonRedRL.Vision/VisionPreprocessorService.cs
+  s_914be8cddd3558::t_ff45b6d2055d73 1-75
+src/PokemonRedRL.Vision/Win32CaptureBackend.cs
+  s_914be8cddd3558::t_8345479e5f2f02 1-113
+src/PokemonRedRL.Vision/WindowFrameProvider.cs
+  s_914be8cddd3558::t_116bf2607c52c9 1-47
+src/PokemonRedRL.sln
+  s_914be8cddd3558::t_3357ab31396209 18-21,104-127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "7b7be94bc1c1f566cf61f729b0510e9228703142",
+  "prompts": {},
+  "sessions": {
+    "s_914be8cddd3558": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "9200730f-0333-4ba1-96e1-21f8d5e44df0",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Aliaksei Mukavozchyk <krisfragerfeed@gmail.com>"
+    }
+  }
+}
