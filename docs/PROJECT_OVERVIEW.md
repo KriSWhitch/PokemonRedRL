@@ -4,14 +4,16 @@
 
 ## 1. Problem statement / motivation
 
-The goal is to train a reinforcement-learning agent that plays **Pokémon Red** (and, per `src/data/roms/pokemon_firered.gba`, potentially Pokémon FireRed) end-to-end from raw game state, without hand-coded scripted behavior. Unlike training against a purpose-built RL environment (e.g. an Atari/Gym wrapper), the agent drives a *real, unmodified* Game Boy ROM running inside the **mGBA** emulator, reading and writing game memory through a small Lua script. This constrains the whole architecture:
+The user-approved target is an agent learning to complete **Pokémon Red** from screenshots and its own interaction history, without hand-coded game recognition or RAM features in the policy. Verified RAM is used by the environment to reward selected story achievements, each of eight badges and separately confirmed game completion, and to report research metrics. This separation is recorded in [ADR-0005](adr/ADR-0005-visual-policy-ram-progress-boundary.md). FireRed assets do not establish supported RAM mappings or completion checks for that different ROM.
+
+The agent drives a live **mGBA** process using a Lua button bridge and S9's OS-level capture. The existing learner described below is historical implementation, not the approved new observation/reward design:
 
 - The "environment" is a live emulator process, not an in-process simulator — every state read/action write is a network round trip, which is why the C# side is built around explicit connect/retry logic (`ConnectionManager`) rather than a simple function call.
-- Reward and state must be derived from raw memory addresses (HP, map ID, badges, money, party stats, battle flags) reverse-engineered for Pokémon Red, because the game has no RL-friendly API of its own.
+- Policy state comes from images/history; reward and completion evidence may come from validated ROM-specific RAM. An unvalidated field or stale read cannot certify achievement. RAM metrics must not leak into actor tensors, temporal inputs or model-accessible replay observations.
 - Because a single emulator instance can only run one game at a time, scaling up training means running **multiple mGBA instances in parallel**, each paired with its own agent process/thread, sharing learned knowledge through a central store (Redis) rather than in-process shared memory.
 - The intended operator experience is a dedicated **desktop control panel**: one application that can launch/attach many emulator+agent pairs, display them in an adaptive paged emulator wall, supervise training, and provide the stable process/window/port manifest needed by future computer-vision capture.
 
-## 2. High-level RL approach
+## 2. Existing RL Implementation (Historical Baseline)
 
 - **Algorithm:** Deep Q-Network (DQN) with a target network (`PokeDQN` + a periodically-synced copy), trained on transitions `(state, action, reward, next_state, done)` — see `DQNTrainer.TrainStep`.
 - **Policy network:** a small 3-layer MLP (`Linear(14→128) → ReLU → Linear(128→64) → ReLU → Linear(64→6)`), reflecting a deliberately low-dimensional hand-crafted state vector rather than raw pixels — see `StatePreprocessorService.StateToTensor` and `PokeDQN`.
@@ -98,7 +100,21 @@ The host-local frame pipeline now has a diagnostic implementation: manifest-back
 
 TorchVision transforms require the separate TorchVision 0.107.0 NuGet package, contrary to S6/S7's earlier assumption that TorchSharp alone supplied them. The user-approved exception is recorded in ADR-0003. The implementation uses the approved explicit viewport fallback rather than guessing Qt renderer classes or trimming dark pixels. See the S9 plan for invocation and acceptance evidence. Three and ten simultaneous windows sustain the tested 4 Hz cadence after startup, with previews off/on. At requested 40 Hz, three workers deliver approximately 32-36 successful frames/s per slot; ten deliver approximately 13-15 and fail the 25 ms p95 target. Off-page capture and a historical one-window 30-minute soak pass. Actual DPI transitions remain unverified on the single available 100%-scale monitor. The user's later limit caps new tests at five minutes; it does not retroactively invalidate the earlier soak or silently waive the longer higher-concurrency stability gate.
 
-The memory-only regression fixture intentionally preserves existing normalization exactly, including Money's current integer division. This behavior was not corrected as part of vision work.
+S9's memory-only regression fixture intentionally preserved existing normalization exactly, including Money's current integer division. That was a compatibility boundary for S9, not a requirement to reproduce this behavior in the redesigned reward/training pipeline.
+
+### Redesign Authority
+
+On 2026-10-30 the user clarified that the current learner, rewards, and related logic are substantially obsolete and the project is effectively rebuilding them. Descriptions of the old implementation above explain historical behavior; they are not a specification for the new system. Do not retain old reward numbers, APIs, memory-policy behavior, or accidental constraints merely to preserve compatibility.
+
+The active work hierarchy still separates visual rewards in S12 from learner/network work in S11 and other stories. S12 should define and independently verify the new visual-reward contract, not retrofit an old-learner training mode for demonstration. Review any conflicting accepted ADR commitments explicitly in the architecture phase. This direction does not authorize deleting old replay, models, ROMs, saves, or runtime backups.
+
+[ADR-0005](adr/ADR-0005-visual-policy-ram-progress-boundary.md) supersedes ADR-0001's mandatory memory fusion and ADR-0004's semantic image-context gate. The user approved revising the affected plans on2026-10-30: S10 validates emulator evidence, S22 owns progress rewards, S11 owns the visual learner and temporal history, and S13 owns compatible resume. Double DQN + Dueling + Noisy Nets remains the starting algorithm, not a claim that two adjacent frames solve long-term partial observability. Detailed memory/replay design and measured capacity remain S11 inputs.
+
+The [S12 plan](stories/S12-vision-aware-reward-shaping.md) is revised to optional bounded generic image novelty, with no object/menu dictionary and no promise that a new UI appearance is unrewardable. Its detailed plan/test approval returns to Planned; the initial progress-reward baseline leaves novelty disabled. Historical v1-v3 reports remain intact, including recognition failures, the67-image development fit/two synthetic negatives, and5/5 same-run temporal agreements after69 controls. None is a production acceptance pass or a reason to continue template tuning.
+
+Verified events are selected and weighted deliberately, not guessed from old reward formulas. Initial progress is an unpaid baseline; an achievement pays once per logical playthrough, including across reconnect/reload/resume. Levels/money/ordinary battles are metrics by default to avoid rewarding indefinite grinding. The completion predicate is separate from collecting all badges. Current Lua HP/level/battle evidence has known faults and must be validated before reward use. Sparse progress rewards may still be hard to learn; actual achievement curves and completion must be measured, not inferred from reward totals or a short smoke test.
+
+This checkpoint updates plans, not runtime: no new learner/reward code, gameplay operation or data migration is implied. S9 capture, native cleanup and platform/config guards remain. Before build, revised story plans require approval; moving to another story uses start-flow and must not automatically stash/switch the dirty S12 worktree. Canonical next work remains in WORK_ITEMS, not this narrative.
 
 ## 9. Where to go next
 

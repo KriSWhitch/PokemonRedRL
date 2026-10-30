@@ -6,6 +6,10 @@
 **Supersedes:** None
 **Superseded by:** None
 
+## Scope Clarification (2026-10-30)
+
+[ADR-0005](ADR-0005-visual-policy-ram-progress-boundary.md) replaces mandatory RAM-policy fusion with visual/own-history observations and environment-side progress rewards. Double DQN + Dueling + Noisy Nets remains the starting algorithm choice; S11 must settle temporal memory, replay and updated capacity evidence before build. The historical pre-action RAM, dual-modality capacity, and bit-identical learner assumptions below do not authorize RAM policy input or automatic deletion/flushing of old experiments. No PPO switch is implied.
+
 ## Context
 
 The PokemonRedRL agent currently uses Double DQN with prioritized experience replay, epsilon-greedy exploration, and multi-agent weight sharing via Redis. This setup was chosen as a reasonable starting point but was never benchmarked against alternatives. Before building the dual-modality `PokeVisionDQN` network (S11), we need a deliberate, evidence-based decision on the RL algorithm. Changing the algorithm after S11 would mean rebuilding the trainer and possibly the network architecture.
