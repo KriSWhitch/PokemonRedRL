@@ -2,9 +2,17 @@
 
 **ID:** ADR-0001
 **Date:** 2026-10-11
-**Status:** Accepted
+**Status:** Superseded
 **Supersedes:** None (first ADR in this repo)
-**Superseded by:** None
+**Superseded by:** [ADR-0005](ADR-0005-visual-policy-ram-progress-boundary.md)
+
+## Supersession (2026-10-30)
+
+The user approved visual/history-only policy input with RAM restricted to environment progress rewards, termination and metrics. ADR-0005 replaces this record's mandatory14-feature fusion and future memory-baseline requirements. The original decision below is preserved as S7/S9 history; compatible capture/preprocessing remains reusable, but it does not prescribe S11's temporal-memory design.
+
+## Historical Scope Clarification (2026-10-30, Before Supersession)
+
+[ADR-0004](ADR-0004-visual-reward-contract.md) adds the redesigned S12 visual-reward contract and standalone evaluation. This record remains Accepted for policy representation; its historical legacy-parity statements do not make old reward formulas, calculator APIs, or the old learner an acceptance oracle for that new component. No tensor/fusion decision is superseded by S12. Reconsider actual policy representation changes separately in their owning workflow.
 
 ## Context
 
