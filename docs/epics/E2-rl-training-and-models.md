@@ -6,11 +6,13 @@
 
 ## Outcome
 
-Implement the selected learning architecture with dual-modality inputs, measurable storage costs, and recoverable model checkpoints.
+Implement visual learning with temporal context, environment-side verified progress rewards, measurable storage costs and recoverable checkpoints. The user approved replacing policy RAM fusion with pixels/history on2026-10-30. This changes future S11, not the historical completion of S7/S8/S9.
 
 ## Success Signals
 
-- Training uses the accepted Double DQN + Dueling + Noisy Nets decision and accepts the specified visual and memory inputs.
+- Action selection uses images and permitted own history only; changing environment RAM with identical actor inputs cannot change deterministic action outputs. No privileged critic/auxiliary target is introduced implicitly.
+- S22 emits verified, versioned progress rewards; the trainer performs real online updates and reports badges, milestones and completion separately from optional novelty and training loss.
+- Double DQN + Dueling + Noisy Nets remains the selected starting learner, not an already implemented visual/memory solution. S11 must settle temporal memory/replay boundaries and measure partial-observability behavior before build; any algorithm replacement needs its own decision.
 - Redis storage impact is measured against the 10-agent workload before choosing raw-frame or embedding persistence.
 - Checkpoints can be saved, identified, and resumed with relevant training metadata.
 
@@ -19,8 +21,13 @@ Implement the selected learning architecture with dual-modality inputs, measurab
 | ID | User Story | Intent | Done Signal |
 |---|---|---|---|
 | S8 | [Select RL algorithm](../stories/archive/S8-rl-algorithm-review.md) | Compare candidate algorithms against data reuse, Redis, and compute constraints. | ADR records Double DQN + Dueling Heads + Noisy Nets, rejected/deferred alternatives, and the VRAM estimate. The estimate is theoretical; S11 owns runtime validation. |
-| S11 | Dual-modality network and trainer | Implement `PokeVisionDQN` with the S8 learner; extend `ModelExperience`, `GameState`, `StatePreprocessorService`, and `DQNTrainer` for vision and memory tensors. | Implement the ADR's two modalities and selected learner; verify tensor shapes, training step, disposal/soak behavior, and measured GPU memory. Measure Redis bytes per experience, project 10 agents × batch size × max stream length against the configured Redis memory budget, and if projected use exceeds 50% of that budget, store CNN embeddings rather than raw frames unless an approved course correction chooses another bounded strategy. If no finite Redis budget is configured, resolve it before approving a storage choice. |
-| S13 | Model persistence redesign | Save versioned checkpoints and resume training after restart. | Checkpoint metadata round-trips for step count, reward, and epsilon; a saved model resumes after restart. |
+| S22 | Verified progress rewards | Convert validated S10 RAM evidence into environment-side badge, selected story milestone and completion rewards without leaking it to the policy. | Pin ROM/read-map and event-catalog versions; verify all eight badge identities and a completion predicate independently of badge count. Each selected milestone pays once per logical playthrough; initial pre-existing progress pays zero; repeated/stale/invalid reads, recovery/reload and incompatible resume cannot fabricate reward. Exact weights, finite limits, event list and any signed failure terms require plan approval; levels/money/repeat battles are metrics by default. No trainer or RAM repair by guesswork. |
+| S11 | Visual policy and online trainer | Build the selected learner using images and own-interaction history; compose the S22 objective and optional S12 explicitly. | Verify temporal observation/memory and sequence replay/reset rules, actor RAM-isolation, real parameter updates, evaluation without learning/noise, native/tensor disposal and measured GPU memory. Run a bounded live interaction/training smoke; do not call it successful game completion. Measure raw observation/sequence Redis costs for a finite budget before choosing storage. Trainable-encoder embeddings cannot silently replace replay observations; any cache/frozen encoder needs a version/gradient-validity decision. Missing visual capture cannot fall back to RAM action selection. |
+| S13 | Model persistence redesign | Save and resume compatible visual-policy checkpoints and experiment state. | Round-trip model/optimizer/exploration/RNG metadata as applicable, observation/action/reward versions, training counters and playthrough achievement-ledger identity. Explicitly initialize or restore temporal state without rewarding a pre-existing achievement again; incompatible checkpoints/data are rejected, isolated or deliberately migrated, never silently reused. |
+
+## Delivery Order and Boundaries
+
+Validate emulator evidence in S10 before implementing S22; complete the approved progress contract before S11's rewarded end-to-end acceptance. S11 need not wait for optional S12. S13 follows the new training/reward formats. RAM may be stored as access-separated diagnostic evidence, but must not be concatenated into actor observations, recurrent inputs or model-accessible replay fields. Scalar rewards/done signals train the learner and control episode lifecycle; they are not extra RAM features fed into action selection. The goal is full-game learning; no finite smoke-test duration guarantees it.
 
 ## Future Candidate
 

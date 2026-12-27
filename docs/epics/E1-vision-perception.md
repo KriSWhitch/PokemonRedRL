@@ -6,13 +6,13 @@
 
 ## Outcome
 
-Give the agent reliable visual input and visual progress signals while preserving memory-derived state as the baseline source of exact game facts.
+Give the policy reliable visual input without game-memory features or hand-authored Pokemon recognition. RAM progress evaluation belongs to the environment, not this perception path. The user approved this course correction on2026-10-30; completed S7/S9 records remain historical evidence.
 
 ## Success Signals
 
 - The S1 `PrintWindow` approach captures frames for the intended per-agent workload; S9 records latency, dropped-frame rate, and tested concurrency instead of extrapolating the 3-window spike.
-- The S7 contract is implemented: F=2 84×84 grayscale frames, all 14 memory values, the accepted fusion shapes, and `Vision.Enabled=false` preserving bit-identical memory-only behavior.
-- Vision-aware reward signals are finite and bounded, and repeated frames cannot farm reward; S12 remains algorithm-agnostic and does not depend on S8/S11.
+- S9 capture/preprocessing is reusable; the new actor receives images and permitted own history, not the old14-value memory vector. S11 owns the revised temporal representation; S9 is not reopened.
+- Optional S12 novelty is finite and bounded; repeats/revisits follow its declared signature policy. It is not a semantic World/Menu/Battle detector, progress oracle or a prerequisite for S11.
 
 ## Child User Stories
 
@@ -21,7 +21,7 @@ Give the agent reliable visual input and visual progress signals while preservin
 | S1 | [Validate frame capture](../stories/archive/S1-frame-capture-spike.md) | Compare emulator screenshot and OS capture paths. | `PrintWindow` performance and limitations are measured and documented. |
 | S7 | [Design vision-memory representation](../stories/archive/S7-design-vision-representation.md) | Define how visual frames and the 14-value memory vector feed the policy. | ADR records F=2, tensor shapes, normalization, fusion, `Vision.Enabled`, and the A/B protocol. |
 | S9 | Vision project and frame pipeline | Create `PokemonRedRL.Vision` with `IFrameProvider` and `IVisionPreprocessorService`; capture and preprocess frames per agent using the run/window association. | `PrintWindow` frames correlate through the ControlPanel run manifest; output tensors meet the S7 contract; latency/drop metrics and target concurrency are recorded; scoped DI lifetime, tensor disposal, and soak checks pass. |
-| S12 | Vision-aware reward shaping | Add visual novelty (e.g. perceptual hash or embedding distance) and visual state signals such as menu/battle detection, without coupling to the selected learner. | Agreed novelty/state signals are finite and bounded; repeated frames cannot repeatedly pay reward; menu/battle signals and regression checks are covered. |
+| S12 | Optional bounded visual novelty | Provide learner-independent generic novelty without game-specific object/menu templates or RAM. | Bounded versioned credits, repeats/revisits, lifecycle and disabled no-capture checks pass. No guarantee that UI changes cannot earn a first bonus; this is optional exploration evidence, not story progress. |
 
 ## Branch and Delivery
 

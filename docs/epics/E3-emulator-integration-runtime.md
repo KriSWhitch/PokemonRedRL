@@ -6,19 +6,22 @@
 
 ## Outcome
 
-Keep the current host-attached mGBA Lua/C# bridge contract explicit and verified. Headless/containerized mGBA and direct in-process/P/Invoke runtime work are post-Initiative candidates, not hidden requirements of this Epic.
+Keep the host-attached mGBA Lua/C# button/evidence bridge explicit and verified. Under the user-approved2026-10-30 correction, RAM is environment-side progress evidence, never a policy input. Headless/containerized mGBA and direct in-process/P/Invoke runtime work remain post-Initiative candidates.
 
 ## Success Signals
 
 - Lua-produced JSON is parsed through `GameStateSerializer.Deserialize` into `GameStateResponse`, with all contract fields verified; serialization tests use `System.Text.Json` directly because the current helper exposes no `Serialize` method.
 - No protocol change is introduced without coordinated producer/consumer updates; if a bridge change is needed, it has a real-mGBA smoke check.
+- Pin the supported ROM identity and read-map version; validate selected badge/story/completion evidence against actual transitions and independent ROM-specific references. Old implausible party values/stale battle flags are known defects, not trustworthy fixtures. Missing/invalid/stale data is explicit and cannot assert progress or successful completion.
 
 ## Child User Stories
 
 | ID | User Story | Intent | Done Signal |
 |---|---|---|---|
 | S3 | [Desktop ControlPanel MVP](../stories/archive/S3-controlpanel-mvp.md) | Manage agent processes and manual emulator attachment. | WPF MVP supports session manifest, process lifecycle, attach, preview, and telemetry; unsupported auto-launch is explicit. |
-| S10 | Protocol verification and contract test | Verify Lua JSON parsing and the current C# contract; confirm the OS capture path does not require a protocol change. | A representative Lua JSON payload parses through `GameStateSerializer.Deserialize` and all relevant `GameStateResponse` fields are asserted. If serialization round-trip is included, use `System.Text.Json`; do not add a serializer API solely for the test. Run a real-mGBA smoke test if the Lua/C# contract changes. |
+| S10 | Protocol and RAM evidence verification | Verify button commands, framing/JSON and the ROM-specific evidence S22 needs for progress evaluation. | Assert parsing with the existing serializer and malformed/missing/stale evidence behavior. Record ROM/read-map identity, supported fields, ranges, before/after traces and validity semantics for badges, selected events and a completion predicate; never infer completion from badges alone. Repair necessary Lua/C# reads together with regression tests and a real-mGBA smoke when changed. No guessed address, reward weighting, policy tensor or datastore migration. Screen/RAM non-atomicity remains explicit. |
+
+S10 supplies verified observations; E2/S22 owns event selection, reward values and once-per-playthrough accounting. A JSON fixture alone cannot certify game semantics. Detailed S10 planning must identify unavailable event-transition evidence honestly and cannot mark an unobserved full-game completion path passed. Use legitimate existing checkpoints only with explicit restore authorization; this scope correction authorizes no reset/load/save or gameplay operation.
 
 ## Future Candidates
 
