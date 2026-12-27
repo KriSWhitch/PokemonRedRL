@@ -7,6 +7,14 @@
 **Superseded by:** None
 **Story:** [S9](../stories/archive/S9-vision-project-frame-pipeline.md)
 
+## Scope Clarification (2026-10-30)
+
+[ADR-0004](ADR-0004-visual-reward-contract.md) complements this capture decision with a new learner-independent reward component and standalone evaluation route. The unchanged-learner/reward guarantee below describes S9 delivery, not a requirement to reproduce obsolete formulas in S12. Exact slot binding, viewport validation, resource ownership, platform guards, and ordinary enabled-learning rejection remain; S12 does not enable an old-policy training exception. This record remains Accepted and is not superseded.
+
+## Approved Target Boundary (2026-10-30)
+
+[ADR-0005](ADR-0005-visual-policy-ram-progress-boundary.md) now governs the visual policy and RAM environment-evaluation separation, superseding ADR-0001/ADR-0004. This capture ADR remains Accepted: slot/viewport validation, ownership, platform guards and S9's completed preprocessing are retained. Historical unchanged-memory/learner statements describe S9 delivery, not a requirement for the new S11 actor to consume RAM. The existing enabled-learning guard is not removed by this documentation change.
+
 ## Context
 
 ADR-0001 defines the representation but not the capture boundary. ControlPanel has PID/HWND slot associations and WPF previews, while Agent targets net10.0 and also runs on Linux Docker. Agent currently starts before the final manifest save; subsequent window attachment updates the in-memory slot without saving it. The training pipeline cannot assume that association is already persisted.
