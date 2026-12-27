@@ -1,0 +1,57 @@
+docs/CODEBASE_MAP.md
+  s_914be8cddd3558::t_4d386bd7656e5b 5,16,19-25,56-59,83,89,99-101,103,111-112,114,161-162,288
+docs/PROJECT_OVERVIEW.md
+  s_914be8cddd3558::t_b7bcca9684e9f2 109,113,117
+docs/PROJECT_SPEC.md
+  s_914be8cddd3558::t_f7dd083ec85b55 3,43,59,61
+docs/WORK_ITEMS.md
+  s_914be8cddd3558::t_c9e4e92fb832b5 51,79
+docs/adr/ADR-0004-visual-reward-contract.md
+  s_914be8cddd3558::t_38dba4ab20c9d7 9
+docs/adr/ADR-0005-visual-policy-ram-progress-boundary.md
+  s_b41ffa15ff9e72::t_a9d4e3c92364c7 62
+docs/stories/archive/S12-vision-aware-reward-shaping.md
+  s_914be8cddd3558::t_6ad4b5e5992263 3,13-15,19,49-53,57,59-63,65,79-88,92,94,159,262-265,279-283,301,305,327,329,331,345-348,403,405,411-414,440,471,473,475,477,499,501,503,505,507,519,521,523
+src/PokemonRedRL.Agent/AgentRuntimeConfiguration.cs
+  s_b41ffa15ff9e72::t_e467a2a4100f61 5-11,31-33,37-46,48
+src/PokemonRedRL.Agent/Program.cs
+  s_b41ffa15ff9e72::t_ae85dd91377159 26-27,29-31
+src/PokemonRedRL.Agent/VisionDiagnostics.cs
+  s_b41ffa15ff9e72::t_b408d4d37fd93c 13-18,21-23,48-49,53-57,69-71,74-80,94-106,118-138,143,171-172
+src/PokemonRedRL.Vision.Tests/ConfigurationTests.cs
+  s_b41ffa15ff9e72::t_abe050f6b5272c 25-59
+src/PokemonRedRL.Vision.Tests/StartupTests.cs
+  s_b41ffa15ff9e72::t_2f07179d7e1b42 40-41,53-61
+src/PokemonRedRL.Vision.Tests/VisualNoveltyTests.cs
+  s_b41ffa15ff9e72::t_caa54414e3ac86 1-377
+src/PokemonRedRL.Vision/VisualNoveltyEvaluator.cs
+  s_b41ffa15ff9e72::t_c90b4953738f1f 1-35
+src/PokemonRedRL.Vision/VisualNoveltySession.cs
+  s_b41ffa15ff9e72::t_2cf24c93564c66 1-268
+src/PokemonRedRL.Vision/VisualNoveltySignature.cs
+  s_b41ffa15ff9e72::t_c69eeb9d77856d 1-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "1b4f0ce75391752a98ec43594c0821f6d22d77c6",
+  "prompts": {},
+  "sessions": {
+    "s_914be8cddd3558": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "9200730f-0333-4ba1-96e1-21f8d5e44df0",
+        "model": "unknown"
+      },
+      "human_author": "Aliaksei Mukavozchyk <krisfragerfeed@gmail.com>"
+    },
+    "s_b41ffa15ff9e72": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "9f7dfed0-0b55-4505-aa03-9f3fd454325c",
+        "model": "unknown"
+      },
+      "human_author": "Aliaksei Mukavozchyk <krisfragerfeed@gmail.com>"
+    }
+  }
+}
