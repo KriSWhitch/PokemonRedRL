@@ -10,10 +10,17 @@ namespace PokemonRedRL.Agent;
 
 public static class VisionDiagnostics
 {
-    public static async Task<int> RunAsync(IConfiguration configuration)
+    public static Task<int> RunAsync(IConfiguration configuration) => RunCoreAsync(configuration, false);
+
+    public static Task<int> RunNoveltyEvaluatorAsync(IConfiguration configuration) =>
+        RunCoreAsync(configuration, true);
+
+    private static async Task<int> RunCoreAsync(IConfiguration configuration, bool noveltyEvaluator)
     {
         if (!OperatingSystem.IsWindows())
-            throw new PlatformNotSupportedException("Vision diagnostics require an interactive Windows desktop.");
+            throw new PlatformNotSupportedException(noveltyEvaluator
+                ? "Vision novelty evaluation requires an interactive Windows desktop."
+                : "Vision diagnostics require an interactive Windows desktop.");
         var path = configuration["manifest"] ?? throw new ArgumentException("Supply --manifest <absolute-path>.");
         var index = configuration.GetValue<int?>("agent-index") ?? throw new ArgumentException("Supply --agent-index.");
         var port = configuration.GetValue<int?>("port") ?? throw new ArgumentException("Supply --port.");
@@ -38,11 +45,16 @@ public static class VisionDiagnostics
         services.AddScoped<IWindowCaptureBackend, Win32CaptureBackend>();
         services.AddScoped<IFrameProvider>(provider => new WindowFrameProvider(binding,
             provider.GetRequiredService<IWindowCaptureBackend>()));
-        services.AddScoped<IVisionPreprocessorService, VisionPreprocessorService>();
+        if (!noveltyEvaluator)
+            services.AddScoped<IVisionPreprocessorService, VisionPreprocessorService>();
         using var container = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
         using var scope = container.CreateScope();
         var capture = scope.ServiceProvider.GetRequiredService<IFrameProvider>();
-        var preprocessing = scope.ServiceProvider.GetRequiredService<IVisionPreprocessorService>();
+        var preprocessing = noveltyEvaluator ? null : scope.ServiceProvider.GetRequiredService<IVisionPreprocessorService>();
+        var noveltySession = noveltyEvaluator
+            ? new VisualNoveltySession(Guid.NewGuid(), binding.RunId)
+            : null;
+        var noveltyRunner = noveltySession is null ? null : new VisualNoveltyEvaluator(capture, noveltySession);
         using var cancellation = new CancellationTokenSource();
         ConsoleCancelEventHandler handler = (_, eventArgs) => { eventArgs.Cancel = true; cancellation.Cancel(); };
         Console.CancelKeyPress += handler;
@@ -54,7 +66,17 @@ public static class VisionDiagnostics
         var nextReport = 1000d;
         long requested = 0, completed = 0, failed = 0, ready = 0, missed = 0, overflow = 0;
         var histogram = new long[60001];
+        var noveltyStatuses = new Dictionary<string, long>(StringComparer.Ordinal);
+        VisualNoveltyResult? lastNovelty = null;
+        long noveltyDecisionId = 0;
         string? lastError = null;
+
+        void RecordNovelty(VisualNoveltyResult result)
+        {
+            lastNovelty = result;
+            var status = result.Status.ToString();
+            noveltyStatuses[status] = noveltyStatuses.GetValueOrDefault(status) + 1;
+        }
 
         void Report(bool final)
         {
@@ -69,7 +91,19 @@ public static class VisionDiagnostics
                 CpuPercent = (process.TotalProcessorTime - initialCpu).TotalSeconds /
                     Math.Max(clock.Elapsed.TotalSeconds, 0.001) / Environment.ProcessorCount * 100,
                 PrivateBytes = process.PrivateMemorySize64, GdiHandles = GetGuiResources(process.Handle, 0),
-                LastError = lastError, Snapshot = output
+                LastError = lastError, Snapshot = output,
+                Novelty = noveltySession is null ? null : new
+                {
+                    SignatureVersion = VisualNoveltySignature.Version,
+                    ContractVersion = VisualNoveltySettings.ContractVersion,
+                    noveltySession.Settings,
+                    MaxStepCredits = VisualNoveltySettings.MaxStepCredits,
+                    noveltySession.SpentCredits,
+                    RemainingCredits = noveltySession.Settings.MaxRunCredits - noveltySession.SpentCredits,
+                    noveltySession.SeenSceneCount,
+                    StatusCounts = noveltyStatuses,
+                    LastResult = lastNovelty
+                }
             }));
         }
 
@@ -81,13 +115,32 @@ public static class VisionDiagnostics
                 if (wait > 0) await Task.Delay(TimeSpan.FromMilliseconds(wait), cancellation.Token);
                 if (clock.Elapsed.TotalSeconds >= seconds) break;
                 var started = Stopwatch.GetTimestamp();
-                var frame = capture.Capture(cancellation.Token);
-                using var stack = preprocessing.Process(frame);
+                FrameCapture? frame = null;
+                if (noveltySession is not null)
+                {
+                    var request = new VisualNoveltyRequest(noveltySession.OwnerId, binding.RunId, 0,
+                        ++noveltyDecisionId);
+                    var result = noveltyRunner!.Evaluate(request, out frame, cancellation.Token);
+                    RecordNovelty(result);
+                    if (frame is null)
+                        throw new InvalidOperationException($"Novelty request rejected before capture: {result.Reason}");
+                }
+                else
+                {
+                    frame = capture.Capture(cancellation.Token);
+                }
+
+                var stackReady = false;
+                if (preprocessing is not null)
+                {
+                    using var stack = preprocessing.Process(frame);
+                    stackReady = stack is not null;
+                }
                 requested++;
                 if (frame.Success)
                 {
                     completed++;
-                    if (stack is not null) ready++;
+                    if (stackReady) ready++;
                     if (output is not null && completed == 1) WriteBitmap(output, frame.Frame!);
                     lastError = null;
                 }
@@ -115,7 +168,8 @@ public static class VisionDiagnostics
             Console.CancelKeyPress -= handler;
             Report(true);
         }
-        return ready > 0 && failed == 0 ? 0 : 2;
+        var successful = noveltyEvaluator ? completed > 0 && failed == 0 : ready > 0 && failed == 0;
+        return successful ? 0 : 2;
     }
 
     private static int? Percentile(long[] histogram, long count, double fraction)

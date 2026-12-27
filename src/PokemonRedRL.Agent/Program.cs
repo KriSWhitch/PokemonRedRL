@@ -23,9 +23,12 @@ internal class Program
         using var configuration = AgentRuntimeConfiguration.Load(args);
         try
         {
-            if (AgentRuntimeConfiguration.IsDiagnostic(configuration))
+            var visionMode = AgentRuntimeConfiguration.ResolveVisionMode(configuration);
+            if (visionMode != VisionRuntimeMode.Normal)
             {
-                Environment.ExitCode = await VisionDiagnostics.RunAsync(configuration);
+                Environment.ExitCode = visionMode == VisionRuntimeMode.Diagnostics
+                    ? await VisionDiagnostics.RunAsync(configuration)
+                    : await VisionDiagnostics.RunNoveltyEvaluatorAsync(configuration);
                 return;
             }
         }

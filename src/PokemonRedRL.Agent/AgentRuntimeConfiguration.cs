@@ -2,6 +2,13 @@ using Microsoft.Extensions.Configuration;
 
 namespace PokemonRedRL.Agent;
 
+public enum VisionRuntimeMode
+{
+    Normal,
+    Diagnostics,
+    NoveltyEvaluator
+}
+
 public static class AgentRuntimeConfiguration
 {
     public static ConfigurationRoot Load(string[] args, string? baseDirectory = null, string? workingDirectory = null)
@@ -21,13 +28,23 @@ public static class AgentRuntimeConfiguration
     }
 
     public static bool IsDiagnostic(IConfiguration configuration)
+        => ResolveVisionMode(configuration) == VisionRuntimeMode.Diagnostics;
+
+    public static VisionRuntimeMode ResolveVisionMode(IConfiguration configuration)
     {
         var enabled = configuration.GetValue<bool>("Vision:Enabled");
         var diagnostic = configuration.GetValue<bool>("vision-diagnostics");
-        if (diagnostic && !enabled)
-            throw new InvalidOperationException("Diagnostics require Vision.Enabled=true (--Vision:Enabled true).");
-        if (enabled && !diagnostic)
+        var noveltyEvaluator = configuration.GetValue<bool>("vision-novelty-evaluator");
+        if (diagnostic && noveltyEvaluator)
+            throw new InvalidOperationException("Choose either vision-diagnostics or vision-novelty-evaluator, not both.");
+        if ((diagnostic || noveltyEvaluator) && !enabled)
+            throw new InvalidOperationException("Vision tools require Vision.Enabled=true (--Vision:Enabled true).");
+        if (diagnostic)
+            return VisionRuntimeMode.Diagnostics;
+        if (noveltyEvaluator)
+            return VisionRuntimeMode.NoveltyEvaluator;
+        if (enabled)
             throw new InvalidOperationException("Vision learning is not available until S11; use --vision-diagnostics true.");
-        return diagnostic;
+        return VisionRuntimeMode.Normal;
     }
 }

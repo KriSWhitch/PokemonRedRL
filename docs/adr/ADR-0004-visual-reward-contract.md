@@ -6,7 +6,7 @@
 **Supersedes:** None
 **Superseded by:** [ADR-0005](ADR-0005-visual-policy-ram-progress-boundary.md)
 **Complements:** [ADR-0001](ADR-0001-vision-representation.md), [ADR-0003](ADR-0003-vision-frame-pipeline.md)
-**Story:** [S12](../stories/S12-vision-aware-reward-shaping.md)
+**Story:** [S12](../stories/archive/S12-vision-aware-reward-shaping.md)
 **Decision approval:** 2026-10-30 - user approved the presented architecture and creation of this record
 
 ## Supersession (2026-10-30)

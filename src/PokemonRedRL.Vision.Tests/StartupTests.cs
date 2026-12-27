@@ -37,6 +37,8 @@ public class StartupTests
         Assert.Equal(2, result.ExitCode);
         Assert.Contains("not available until S11", result.Output);
         Assert.DoesNotContain("RedisConnectionException", result.Output);
+        Assert.DoesNotContain("VISION_METRICS", result.Output);
+        Assert.DoesNotContain("VISION_NOVELTY", result.Output);
     }
 
     [Fact]
@@ -45,6 +47,15 @@ public class StartupTests
         var result = await Start("--Vision:Enabled", "true", "--vision-diagnostics", "true");
         Assert.Equal(2, result.ExitCode);
         Assert.Contains(OperatingSystem.IsWindows() ? "Supply --manifest" : "interactive Windows desktop", result.Output);
+        Assert.DoesNotContain("RedisConnectionException", result.Output);
+    }
+
+    [Fact]
+    public async Task NoveltyEvaluatorReportsMissingManifestWithoutRedis()
+    {
+        var result = await Start("--Vision:Enabled", "true", "--vision-novelty-evaluator", "true");
+        Assert.Equal(2, result.ExitCode);
+        Assert.Contains("Supply --manifest", result.Output);
         Assert.DoesNotContain("RedisConnectionException", result.Output);
     }
 
