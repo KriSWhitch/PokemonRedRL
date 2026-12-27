@@ -1,0 +1,65 @@
+docs/CODEBASE_MAP.md
+  s_b41ffa15ff9e72::t_8e361fccf7f13d 5,16,19-25,56-59,83-84,89,99-101,103,111-112,114,161-162,287-292,297
+docs/PROJECT_OVERVIEW.md
+  s_b41ffa15ff9e72::t_d601355b05f958 7-9,12,16,103-117
+docs/PROJECT_SPEC.md
+  s_b41ffa15ff9e72::t_337bcb4b56d76c 3,33,36-37,43-44,56-59,61,92-93,96-97,106,108-111
+docs/WORK_ITEMS.md
+  s_b41ffa15ff9e72::t_1c309627111e51 14,16,25,32,48-53,55,77-80
+docs/adr/ADR-0001-vision-representation.md
+  s_b41ffa15ff9e72::t_ec51208b6fc87c 5,7-15
+docs/adr/ADR-0002-rl-algorithm-review.md
+  s_b41ffa15ff9e72::t_523bc21131a4ab 9-12
+docs/adr/ADR-0003-vision-frame-pipeline.md
+  s_b41ffa15ff9e72::t_6cff365b12ffad 10-17
+docs/adr/ADR-0004-visual-reward-contract.md
+  s_b41ffa15ff9e72::t_23b0c08c3dc146 1-132
+docs/adr/ADR-0005-visual-policy-ram-progress-boundary.md
+  s_b41ffa15ff9e72::t_7b54b1fa23aa70 1-86
+docs/epics/E1-vision-perception.md
+  s_b41ffa15ff9e72::t_45872fccf0b034 9,14-15,24
+docs/epics/E2-rl-training-and-models.md
+  s_b41ffa15ff9e72::t_b2b29af9743556 9,13-15,24-30
+docs/epics/E3-emulator-integration-runtime.md
+  s_b41ffa15ff9e72::t_4166d265f67640 9,15,22-24
+docs/epics/E4-reliability-validation.md
+  s_b41ffa15ff9e72::t_79b8aac9b0b236 25
+docs/initiatives/I1-computer-vision-rl-overhaul.md
+  s_b41ffa15ff9e72::t_106c49b270cefe 8-12,16,18-20,30-31,43,45,64,80,82-85
+docs/stories/archive/S12-vision-aware-reward-shaping.md
+  s_b41ffa15ff9e72::t_e26c2bdfa7d9ee 1-546
+src/PokemonRedRL.Agent/AgentRuntimeConfiguration.cs
+  s_b41ffa15ff9e72::t_f5f132fd022953 5-11,31-33,37-46,48
+src/PokemonRedRL.Agent/Program.cs
+  s_b41ffa15ff9e72::t_7913abf15deba3 26-27,29-31
+src/PokemonRedRL.Agent/VisionDiagnostics.cs
+  s_b41ffa15ff9e72::t_cf5235b8c696a6 13-18,21-23,48-49,53-57,69-71,74-80,94-106,118-138,143,171-172
+src/PokemonRedRL.Vision.Tests/ConfigurationTests.cs
+  s_b41ffa15ff9e72::t_e558c68b15f326 25-59
+src/PokemonRedRL.Vision.Tests/StartupTests.cs
+  s_b41ffa15ff9e72::t_bce5fd886b9a72 40-41,53-61
+src/PokemonRedRL.Vision.Tests/VisualNoveltyTests.cs
+  s_b41ffa15ff9e72::t_4bd93140f2435c 1-377
+src/PokemonRedRL.Vision/VisualNoveltyEvaluator.cs
+  s_b41ffa15ff9e72::t_85f5bae9304321 1-35
+src/PokemonRedRL.Vision/VisualNoveltySession.cs
+  s_b41ffa15ff9e72::t_056876c885c656 1-268
+src/PokemonRedRL.Vision/VisualNoveltySignature.cs
+  s_b41ffa15ff9e72::t_5278eae0654638 1-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "de9fd325c041975b6555fbcf9ed8c3c8c29617f4",
+  "prompts": {},
+  "sessions": {
+    "s_b41ffa15ff9e72": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "9f7dfed0-0b55-4505-aa03-9f3fd454325c",
+        "model": "unknown"
+      },
+      "human_author": "Aliaksei Mukavozchyk <krisfragerfeed@gmail.com>"
+    }
+  }
+}
