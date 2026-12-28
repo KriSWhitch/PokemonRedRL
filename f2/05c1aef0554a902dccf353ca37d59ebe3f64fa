@@ -1,0 +1,49 @@
+docs/stories/archive/S12-vision-aware-reward-shaping.md
+  s_d838e93f93565a::t_205930e9b38181 1-546
+src/PokemonRedRL.Agent/AgentRuntimeConfiguration.cs
+  s_d838e93f93565a::t_2c82c51d979369 5-11,31-33,37-46,48
+src/PokemonRedRL.Agent/Program.cs
+  s_d838e93f93565a::t_feb1a3100dfc33 26-27,29-31
+src/PokemonRedRL.Agent/VisionDiagnostics.cs
+  s_d838e93f93565a::t_50d3fa3de12cf3 13-18,21-23,48-49,53-57,69-71,74-80,94-106,118-138,143,171-172
+src/PokemonRedRL.Vision.Tests/ConfigurationTests.cs
+  s_d838e93f93565a::t_05f5899e8b4b6d 25-59
+src/PokemonRedRL.Vision.Tests/StartupTests.cs
+  s_d838e93f93565a::t_88352b1801691b 40-41,53-61
+src/PokemonRedRL.Vision.Tests/VisualNoveltyTests.cs
+  s_d838e93f93565a::t_0e30a1873c387f 1-377
+src/PokemonRedRL.Vision/VisualNoveltyEvaluator.cs
+  s_d838e93f93565a::t_cc869ce8cc96f3 1-35
+src/PokemonRedRL.Vision/VisualNoveltySession.cs
+  s_d838e93f93565a::t_1d925551574a91 1-268
+src/PokemonRedRL.Vision/VisualNoveltySignature.cs
+  s_d838e93f93565a::t_c38ce71566770b 1-39
+docs/CODEBASE_MAP.md
+  s_d838e93f93565a::t_6c6e5c49d48726 5,16,19-25,56-59,83,89,99-101,103,111-112,114,161-162,288
+docs/PROJECT_OVERVIEW.md
+  s_d838e93f93565a::t_e23914e729ce8b 109,113,117
+docs/PROJECT_SPEC.md
+  s_d838e93f93565a::t_cf7c3a2ba1c20f 3,43,59,61
+docs/WORK_ITEMS.md
+  s_d838e93f93565a::t_488861236b3f78 25,31,51,79
+docs/adr/ADR-0004-visual-reward-contract.md
+  s_d838e93f93565a::t_cc55a865ca01dc 9
+docs/adr/ADR-0005-visual-policy-ram-progress-boundary.md
+  s_d838e93f93565a::t_9b25e4a302dbd7 62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "f205c1aef0554a902dccf353ca37d59ebe3f64fa",
+  "prompts": {},
+  "sessions": {
+    "s_d838e93f93565a": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "0fbf9a6e-e246-47a3-8344-c0f8bb131c9a",
+        "model": "unknown"
+      },
+      "human_author": "Aliaksei Mukavozchyk <krisfragerfeed@gmail.com>"
+    }
+  }
+}
