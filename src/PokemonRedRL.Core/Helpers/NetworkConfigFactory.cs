@@ -1,6 +1,4 @@
-﻿using System.Net.Sockets;
-using System.Net;
-using System.Text;
+﻿using PokemonRedRL.Core.Emulator;
 
 namespace PokemonRedRL.Core.Helpers;
 
@@ -47,25 +45,16 @@ public class NetworkConfigFactory
     {
         try
         {
-            using var client = new TcpClient();
-            var result = client.BeginConnect(_host, port, null, null);
-
-            // Таймаут подключения 500 мс
-            bool success = result.AsyncWaitHandle.WaitOne(TimeSpan.FromMilliseconds(500));
-            client.EndConnect(result);
-
-            if (success)
+            var config = new NetworkConfig
             {
-                // Проверяем работоспособность через ping-команду
-                var stream = client.GetStream();
-                byte[] pingCmd = Encoding.ASCII.GetBytes("ping\n");
-                stream.Write(pingCmd, 0, pingCmd.Length);
-
-                byte[] buffer = new byte[256];
-                int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                return Encoding.ASCII.GetString(buffer, 0, bytesRead).Trim() == "pong";
-            }
-            return false;
+                Host = _host,
+                Port = port,
+                TimeoutMs = 500,
+                MaxRetries = 1,
+                RetryDelayMs = 0
+            };
+            using var connection = new ConnectionManager(config);
+            return new SocketProtocol(connection, config).SendCommand("ping") == "pong";
         }
         catch
         {

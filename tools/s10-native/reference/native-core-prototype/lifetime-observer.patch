@@ -1,0 +1,505 @@
+--- a/src/gb/gb.c
++++ b/src/gb/gb.c
+@@ -6,14 +6,18 @@
+ #include <mgba/internal/gb/gb.h>
+ 
+ #include <mgba/internal/defines.h>
+ #include <mgba/internal/gb/io.h>
+ #include <mgba/internal/gb/mbc.h>
+ #include <mgba/internal/sm83/sm83.h>
++
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++#include "lifetime-observer.h"
++#endif
+ 
+ #include <mgba/core/core.h>
+ #include <mgba/core/cheats.h>
+ #include <mgba-util/crc32.h>
+ #include <mgba-util/memory.h>
+ #include <mgba-util/math.h>
+ #include <mgba-util/patch.h>
+ #include <mgba-util/string.h>
+@@ -630,6 +634,9 @@
+ void GBReset(struct SM83Core* cpu) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	S10ProbeDispatchCpuExecution(cpu, true);
++#endif
+ 	struct GB* gb = (struct GB*) cpu->master;
+ 	gb->memory.romBase = gb->memory.rom;
+ 	GBDetectModel(gb);
+ 
+ 	cpu->b = 0;
+@@ -705,12 +712,15 @@
+ 	GBSIOReset(&gb->sio);
+ 
+ 	cpu->memory.setActiveRegion(cpu, cpu->pc);
+ 
+ 	gb->sramMaskWriteback = false;
+ 	GBSavedataUnmask(gb);
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	S10ProbeDispatchCpuExecution(cpu, false);
++#endif
+ }
+ 
+ void GBSkipBIOS(struct GB* gb) {
+ 	struct SM83Core* cpu = gb->cpu;
+ 	const struct GBCartridge* cart = (const struct GBCartridge*) &gb->memory.rom[0x100];
+ 	int nextDiv = 0;
+--- a/src/sm83/sm83.c
++++ b/src/sm83/sm83.c
+@@ -6,6 +6,19 @@
+ #include <mgba/internal/sm83/sm83.h>
+ 
+ #include <mgba/internal/sm83/isa-sm83.h>
++
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++#include "lifetime-observer.h"
++static void (*s10CpuExecutionObserver)(struct SM83Core*, bool);
++
++void S10ProbeSetCpuExecutionObserver(void (*observer)(struct SM83Core*, bool)) {
++	s10CpuExecutionObserver = observer;
++}
++
++void S10ProbeDispatchCpuExecution(struct SM83Core* cpu, bool entering) {
++	if (s10CpuExecutionObserver) s10CpuExecutionObserver(cpu, entering);
++}
++#endif
+ 
+ void SM83Init(struct SM83Core* cpu) {
+ 	cpu->master->init(cpu, cpu->master);
+@@ -53,21 +66,27 @@
+ void SM83Reset(struct SM83Core* cpu) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10CpuExecutionObserver) s10CpuExecutionObserver(cpu, true);
++#endif
+ 	cpu->af = 0;
+ 	cpu->bc = 0;
+ 	cpu->de = 0;
+ 	cpu->hl = 0;
+ 
+ 	cpu->sp = 0;
+ 	cpu->pc = 0;
+ 
+ 	cpu->instruction = 0;
+ 
+ 	cpu->tMultiplier = 2;
+ 	cpu->cycles = 0;
+ 	cpu->nextEvent = 0;
+ 	cpu->executionState = SM83_CORE_FETCH;
+ 	cpu->halted = 0;
+ 
+ 	cpu->irqPending = false;
+ 	cpu->irqh.reset(cpu);
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10CpuExecutionObserver) s10CpuExecutionObserver(cpu, false);
++#endif
+ }
+ 
+@@ -74,3 +93,9 @@
+ void SM83RaiseIRQ(struct SM83Core* cpu) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10CpuExecutionObserver) s10CpuExecutionObserver(cpu, true);
++#endif
+ 	cpu->irqPending = true;
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10CpuExecutionObserver) s10CpuExecutionObserver(cpu, false);
++#endif
+ }
+@@ -179,21 +204,33 @@
+ void SM83Tick(struct SM83Core* cpu) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10CpuExecutionObserver) s10CpuExecutionObserver(cpu, true);
++#endif
+ 	while (cpu->cycles >= cpu->nextEvent) {
+ 		cpu->irqh.processEvents(cpu);
+ 	}
+ 	_SM83TickInternal(cpu);
+ 	while (cpu->cycles >= cpu->nextEvent) {
+ 		cpu->irqh.processEvents(cpu);
+ 	}
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10CpuExecutionObserver) s10CpuExecutionObserver(cpu, false);
++#endif
+ }
+ 
+ void SM83Run(struct SM83Core* cpu) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10CpuExecutionObserver) s10CpuExecutionObserver(cpu, true);
++#endif
+ 	bool running = true;
+ 	while (running || cpu->executionState != SM83_CORE_FETCH) {
+ 		if (cpu->cycles < cpu->nextEvent) {
+ 			running = _SM83TickInternal(cpu) && running;
+ 		} else {
+ 			cpu->irqh.processEvents(cpu);
+ 			running = false;
+ 		}
+ 	}
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10CpuExecutionObserver) s10CpuExecutionObserver(cpu, false);
++#endif
+ }
+--- a/src/gb/core.c
++++ b/src/gb/core.c
+@@ -1082,3 +1082,3 @@
+-static bool _GBCoreWriteRegister(struct mCore* core, const char* name, int32_t in) {
++static bool _GBCoreApplyRegisterWrite(struct mCore* core, const char* name, int32_t in) {
+ 	struct SM83Core* cpu = core->cpu;
+ 
+@@ -1143,6 +1143,17 @@
+ 	return false;
+ }
+ 
++static bool _GBCoreWriteRegister(struct mCore* core, const char* name, int32_t in) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10ExecutionObserver) s10ExecutionObserver(core, true);
++#endif
++	bool written = _GBCoreApplyRegisterWrite(core, name, in);
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10ExecutionObserver) s10ExecutionObserver(core, false);
++#endif
++	return written;
++}
++
+ #ifdef ENABLE_DEBUGGERS
+ static bool _GBCoreSupportsDebuggerType(struct mCore* core, enum mDebuggerType type) {
+ 	UNUSED(core);
+--- a/src/gb/core.c
++++ b/src/gb/core.c
+@@ -111,3 +111,44 @@
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++#include "lifetime-observer.h"
++static void (*s10LifetimeObserver)(struct mCore*, enum S10LifetimeEvent, bool);
++static void (*s10WriteObserver)(struct mCore*);
++static void (*s10WramAliasObserver)(struct mCore*);
++static void (*s10RomAliasObserver)(struct mCore*);
++static void (*s10MemoryAliasObserver)(struct mCore*, size_t);
++static void (*s10ExecutionObserver)(struct mCore*, bool);
++
++void S10ProbeSetLifetimeObserver(void (*observer)(struct mCore*, enum S10LifetimeEvent, bool)) {
++	s10LifetimeObserver = observer;
++}
++
++void S10ProbeSetWriteObserver(void (*observer)(struct mCore*)) {
++	s10WriteObserver = observer;
++}
++void S10ProbeSetWramAliasObserver(void (*observer)(struct mCore*)) {
++	s10WramAliasObserver = observer;
++}
++void S10ProbeSetRomAliasObserver(void (*observer)(struct mCore*)) {
++	s10RomAliasObserver = observer;
++}
++void S10ProbeSetMemoryAliasObserver(void (*observer)(struct mCore*, size_t)) {
++	s10MemoryAliasObserver = observer;
++}
++void S10ProbeSetExecutionObserver(void (*observer)(struct mCore*, bool)) {
++	s10ExecutionObserver = observer;
++}
++
++size_t S10ProbeCopyRom(struct mCore* core, void* destination, size_t capacity) {
++	if (!core || !core->board) return 0;
++	struct GB* gb = core->board;
++	size_t size = gb->memory.romSize;
++	if (!gb->memory.rom || !size) return 0;
++	if (!destination) return capacity ? 0 : size;
++	if (capacity != size) return 0;
++	memcpy(destination, gb->memory.rom, size);
++	return size;
++}
++#endif
++
+ static bool _GBCoreInit(struct mCore* core) {
+ 	struct GBCore* gbcore = (struct GBCore*) core;
+ 
+@@ -155,10 +196,16 @@
+ 	mDirectorySetInit(&core->dirs);
+ #endif
+ 
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_CORE_INIT, true);
++#endif
+ 	return true;
+ }
+ 
+ static void _GBCoreDeinit(struct mCore* core) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_CORE_DEINIT, false);
++#endif
+ 	SM83Deinit(core->cpu);
+ 	GBDestroy(core->board);
+ 	mappedMemoryFree(core->cpu, sizeof(struct SM83Core));
+@@ -488,6 +535,13 @@
+ static bool _GBCoreLoadROM(struct mCore* core, struct VFile* vf) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_IMAGE_LOAD_BEGIN, false);
++	bool success = GBLoadROM(core->board, vf);
++	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_IMAGE_LOAD_END, success);
++	return success;
++#else
+ 	return GBLoadROM(core->board, vf);
++#endif
+ }
+ 
+ static bool _GBCoreLoadBIOS(struct mCore* core, struct VFile* vf, int type) {
+ 	UNUSED(type);
+@@ -498,3 +552,10 @@
+ static bool _GBCoreLoadSave(struct mCore* core, struct VFile* vf) {
+-	return GBLoadSave(core->board, vf);
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_SAVEDATA_LOAD_BEGIN, false);
++#endif
++	bool success = GBLoadSave(core->board, vf);
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_SAVEDATA_LOAD_END, success);
++#endif
++	return success;
+ }
+@@ -502,5 +563,11 @@
+ static bool _GBCoreLoadTemporarySave(struct mCore* core, struct VFile* vf) {
+ 	struct GB* gb = core->board;
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_SAVEDATA_LOAD_BEGIN, false);
++#endif
+ 	GBSavedataMask(gb, vf, false);
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_SAVEDATA_LOAD_END, true);
++#endif
+ 	return true; // TODO: Return a real value
+ }
+@@ -511,8 +578,14 @@
+ 	}
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_IMAGE_PATCH_BEGIN, false);
++#endif
+ 	struct Patch patch;
+-	if (!loadPatch(vf, &patch)) {
+-		return false;
+-	}
+-	GBApplyPatch(core->board, &patch);
+-	return true;
++	bool success = loadPatch(vf, &patch);
++	if (success) {
++		GBApplyPatch(core->board, &patch);
++	}
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_IMAGE_PATCH_END, success);
++#endif
++	return success;
+ }
+@@ -520,4 +593,7 @@
+ static void _GBCoreUnloadROM(struct mCore* core) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_IMAGE_UNLOAD, false);
++#endif
+ 	struct GBCore* gbcore = (struct GBCore*) core;
+ 	struct SM83Core* cpu = core->cpu;
+ 	if (gbcore->cheatDevice) {
+@@ -579,6 +668,9 @@
+ #endif
+ 
+ static void _GBCoreReset(struct mCore* core) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10ExecutionObserver) s10ExecutionObserver(core, true);
++#endif
+ #ifdef S10_NATIVE_LIFECYCLE_PROBE
+ 	if (s10ResetObserver) {
+ 		s10ResetObserver(core);
+@@ -750,28 +842,49 @@
+ 	}
+ 
+ 	mTimingInterrupt(&gb->timing);
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10ExecutionObserver) s10ExecutionObserver(core, false);
++#endif
+ }
+ 
+ static void _GBCoreRunFrame(struct mCore* core) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10ExecutionObserver) s10ExecutionObserver(core, true);
++#endif
+ 	struct GB* gb = core->board;
+ 	uint32_t frameCounter = gb->video.frameCounter;
+ 	while (gb->video.frameCounter == frameCounter) {
+ 		SM83Run(core->cpu);
+ 	}
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10ExecutionObserver) s10ExecutionObserver(core, false);
++#endif
+ }
+ 
+ static void _GBCoreRunLoop(struct mCore* core) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10ExecutionObserver) s10ExecutionObserver(core, true);
++#endif
+ 	SM83Run(core->cpu);
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10ExecutionObserver) s10ExecutionObserver(core, false);
++#endif
+ }
+ 
+ static void _GBCoreStep(struct mCore* core) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10ExecutionObserver) s10ExecutionObserver(core, true);
++#endif
+ 	struct SM83Core* cpu = core->cpu;
+ 	do {
+ 		SM83Tick(cpu);
+ 	} while (cpu->executionState != SM83_CORE_FETCH);
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10ExecutionObserver) s10ExecutionObserver(core, false);
++#endif
+ }
+ 
+ static size_t _GBCoreStateSize(struct mCore* core) {
+ 	UNUSED(core);
+ 	return sizeof(struct GBSerializedState);
+ }
+@@ -915,20 +1028,29 @@
+ static void _GBCoreBusWrite8(struct mCore* core, uint32_t address, uint8_t value) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10WriteObserver) s10WriteObserver(core);
++#endif
+ 	struct SM83Core* cpu = core->cpu;
+ 	cpu->memory.store8(cpu, address, value);
+ }
+ 
+ static void _GBCoreBusWrite16(struct mCore* core, uint32_t address, uint16_t value) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10WriteObserver) s10WriteObserver(core);
++#endif
+ 	struct SM83Core* cpu = core->cpu;
+ 	cpu->memory.store8(cpu, address, value);
+ 	cpu->memory.store8(cpu, address + 1, value >> 8);
+ }
+ 
+ static void _GBCoreBusWrite32(struct mCore* core, uint32_t address, uint32_t value) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10WriteObserver) s10WriteObserver(core);
++#endif
+ 	struct SM83Core* cpu = core->cpu;
+ 	cpu->memory.store8(cpu, address, value);
+ 	cpu->memory.store8(cpu, address + 1, value >> 8);
+ 	cpu->memory.store8(cpu, address + 2, value >> 16);
+ 	cpu->memory.store8(cpu, address + 3, value >> 24);
+ }
+ 
+ static uint32_t _GBCoreRawRead8(struct mCore* core, uint32_t address, int segment) {
+@@ -950,20 +1072,29 @@
+ static void _GBCoreRawWrite8(struct mCore* core, uint32_t address, int segment, uint8_t value) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10WriteObserver) s10WriteObserver(core);
++#endif
+ 	struct SM83Core* cpu = core->cpu;
+ 	GBPatch8(cpu, address, value, NULL, segment);
+ }
+ 
+ static void _GBCoreRawWrite16(struct mCore* core, uint32_t address, int segment, uint16_t value) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10WriteObserver) s10WriteObserver(core);
++#endif
+ 	struct SM83Core* cpu = core->cpu;
+ 	GBPatch8(cpu, address, value, NULL, segment);
+ 	GBPatch8(cpu, address + 1, value >> 8, NULL, segment);
+ }
+ 
+ static void _GBCoreRawWrite32(struct mCore* core, uint32_t address, int segment, uint32_t value) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10WriteObserver) s10WriteObserver(core);
++#endif
+ 	struct SM83Core* cpu = core->cpu;
+ 	GBPatch8(cpu, address, value, NULL, segment);
+ 	GBPatch8(cpu, address + 1, value >> 8, NULL, segment);
+ 	GBPatch8(cpu, address + 2, value >> 16, NULL, segment);
+ 	GBPatch8(cpu, address + 3, value >> 24, NULL, segment);
+ }
+ 
+ size_t _GBListMemoryBlocks(const struct mCore* core, const struct mCoreMemoryBlock** blocks) {
+@@ -981,22 +1112,40 @@
+ 	case GB_REGION_CART_BANK0:
+ 		*sizeOut = gb->memory.romSize;
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++		if (gb->memory.rom && s10RomAliasObserver) s10RomAliasObserver(core);
++#endif
+ 		return gb->memory.rom;
+ 	case GB_REGION_VRAM:
+ 		*sizeOut = GB_SIZE_VRAM_BANK0 * (isCgb ? 1 : 2);
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++		if (gb->video.vram && s10MemoryAliasObserver) s10MemoryAliasObserver(core, id);
++#endif
+ 		return gb->video.vram;
+ 	case GB_REGION_EXTERNAL_RAM:
+ 		*sizeOut = gb->sramSize;
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++		if (gb->memory.sram && s10MemoryAliasObserver) s10MemoryAliasObserver(core, id);
++#endif
+ 		return gb->memory.sram;
+ 	case GB_REGION_WORKING_RAM_BANK0:
+ 		*sizeOut = GB_SIZE_WORKING_RAM_BANK0 * (isCgb ? 8 : 2);
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++		if (gb->memory.wram && s10WramAliasObserver) s10WramAliasObserver(core);
++#endif
+ 		return gb->memory.wram;
+ 	case GB_BASE_OAM:
+ 		*sizeOut = GB_SIZE_OAM;
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++		if (s10MemoryAliasObserver) s10MemoryAliasObserver(core, id);
++#endif
+ 		return gb->video.oam.raw;
+ 	case GB_BASE_HRAM:
+ 		*sizeOut = GB_SIZE_HRAM;
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++		if (s10MemoryAliasObserver) s10MemoryAliasObserver(core, id);
++#endif
+ 		return gb->memory.hram;
+ 	}
+ }
+ 
+ static size_t _GBCoreListRegisters(const struct mCore* core, const struct mCoreRegisterInfo** list) {
+--- a/src/gb/core.c
++++ b/src/gb/core.c
+@@ -1398,22 +1411,32 @@
+ 
+ static bool _GBCoreSavedataRestore(struct mCore* core, const void* sram, size_t size, bool writeback) {
+ 	struct GB* gb = core->board;
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_SAVEDATA_RESTORE_BEGIN, false);
++#endif
++	bool success;
+ 	if (!writeback) {
+ 		struct VFile* vf = VFileMemChunk(sram, size);
+ 		GBSavedataMask(gb, vf, true);
+-		return true;
+-	}
++		success = true;
++	} else {
+-	struct VFile* vf = gb->sramVf;
++		struct VFile* vf = gb->sramVf;
+-	if (vf) {
++		if (vf) {
+-		vf->seek(vf, 0, SEEK_SET);
++			vf->seek(vf, 0, SEEK_SET);
+-		return vf->write(vf, sram, size) > 0;
++			success = vf->write(vf, sram, size) > 0;
+-	}
++		} else {
+-	if (size > 0x20000) {
+-		size = 0x20000;
+-	}
++			if (size > 0x20000) {
++				size = 0x20000;
++			}
+-	GBResizeSram(gb, size);
+-	memcpy(gb->memory.sram, sram, size);
+-	return true;
++			GBResizeSram(gb, size);
++			memcpy(gb->memory.sram, sram, size);
++			success = true;
++		}
++	}
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_SAVEDATA_RESTORE_END, success);
++#endif
++	return success;
+ }
+ 
+ static size_t _GBCoreListVideoLayers(const struct mCore* core, const struct mCoreChannelInfo** info) {

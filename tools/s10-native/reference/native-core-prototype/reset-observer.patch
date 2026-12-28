@@ -1,0 +1,19 @@
+--- a/src/gb/core.c
++++ b/src/gb/core.c
+@@ -568,3 +568,16 @@
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++static void (*s10ResetObserver)(struct mCore*);
++
++void S10ProbeSetResetObserver(void (*observer)(struct mCore*)) {
++	s10ResetObserver = observer;
++}
++#endif
++
+ static void _GBCoreReset(struct mCore* core) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10ResetObserver) {
++		s10ResetObserver(core);
++	}
++#endif
+ 	struct GBCore* gbcore = (struct GBCore*) core;
+ 	struct GB* gb = (struct GB*) core->board;
