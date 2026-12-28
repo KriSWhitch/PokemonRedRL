@@ -1,0 +1,40 @@
+--- a/src/core/serialize.c
++++ b/src/core/serialize.c
+@@ -535,12 +535,27 @@
+ 	return mStateExtdataDeserialize(extdata, vf);
+ }
+ 
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++static void (*s10NamedLoadObserver)(struct mCore*, bool, bool);
++
++void S10ProbeSetNamedLoadObserver(void (*observer)(struct mCore*, bool, bool)) {
++	s10NamedLoadObserver = observer;
++}
++#endif
++
+ bool mCoreLoadStateNamed(struct mCore* core, struct VFile* vf, int flags) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10NamedLoadObserver) s10NamedLoadObserver(core, true, false);
++#endif
+ 	struct mStateExtdata extdata;
+ 	mStateExtdataInit(&extdata);
+ 	void* state = mCoreExtractState(core, vf, &extdata);
+ 	if (!state) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++		mStateExtdataDeinit(&extdata);
++		if (s10NamedLoadObserver) s10NamedLoadObserver(core, false, false);
++#endif
+ 		return false;
+ 	}
+ 	bool success = core->loadState(core, state);
+ 	mappedMemoryFree(state, core->stateSize(core));
+@@ -586,6 +601,9 @@
+ 		}
+ 	}
+ 	mStateExtdataDeinit(&extdata);
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10NamedLoadObserver) s10NamedLoadObserver(core, false, success);
++#endif
+ 	return success;
+ }
+ 

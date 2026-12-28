@@ -1,5 +1,5 @@
-using System.Net.Sockets;
-using System.Text;
+using PokemonRedRL.Core.Emulator;
+using PokemonRedRL.Core.Helpers;
 
 namespace PokemonRedRL.ControlPanel.Services;
 
@@ -21,21 +21,13 @@ public class EmulatorPingProbe : IEmulatorPingProbe
     {
         try
         {
-            using var client = new TcpClient();
-            using var cts = new CancellationTokenSource(timeout);
-
-            var connectTask = client.ConnectAsync("127.0.0.1", port, cts.Token).AsTask();
-            await connectTask;
-            if (!client.Connected) return false;
-
-            var stream = client.GetStream();
-            var pingBytes = Encoding.ASCII.GetBytes("ping\n");
-            await stream.WriteAsync(pingBytes, cts.Token);
-
-            var buffer = new byte[256];
-            var bytesRead = await stream.ReadAsync(buffer.AsMemory(), cts.Token);
-            var response = Encoding.ASCII.GetString(buffer, 0, bytesRead).Trim();
-            return response == "pong";
+            if (timeout <= TimeSpan.Zero) return false;
+            using var cancellation = new CancellationTokenSource(
+                timeout < TimeSpan.FromSeconds(5) ? timeout : TimeSpan.FromSeconds(5));
+            var config = new NetworkConfig { Port = port, MaxRetries = 1 };
+            using var connection = new ConnectionManager(config);
+            return await new SocketProtocol(connection, config).SendCommandAsync("ping", cancellation.Token)
+                .ConfigureAwait(false) == "pong";
         }
         catch
         {

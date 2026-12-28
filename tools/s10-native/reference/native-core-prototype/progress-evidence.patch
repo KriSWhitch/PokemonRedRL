@@ -1,0 +1,876 @@
+diff -ruN a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt	2026-08-27 06:25:14.000000000 +0000
++++ b/CMakeLists.txt	2026-12-27 13:32:46.234074900 +0000
+@@ -973,6 +973,10 @@
+ 
+ 	file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/include/mgba-util)
+ 
++	if(WIN32)
++		list(APPEND DEPENDENCY_LIB bcrypt)
++	endif()
++
+ 	if(BUILD_STATIC)
+ 		# Some versions of CMake are remarkably bad about deduplicating this list,
+ 		# leading to issues with static linking. Let's do it manually.
+diff -ruN a/include/mgba/core/core.h b/include/mgba/core/core.h
+--- a/include/mgba/core/core.h	2026-08-27 06:25:14.000000000 +0000
++++ b/include/mgba/core/core.h	2026-12-27 13:30:16.350812900 +0000
+@@ -34,6 +34,27 @@
+ struct mDebuggerSymbols;
+ struct mStateExtdata;
+ struct mVideoLogContext;
++
++enum mCoreProgressEvidenceStatus {
++	mCORE_PROGRESS_EVIDENCE_AVAILABLE,
++	mCORE_PROGRESS_EVIDENCE_UNAVAILABLE,
++	mCORE_PROGRESS_EVIDENCE_UNSUPPORTED
++};
++
++struct mCoreProgressEvidence {
++	uint8_t sourceId[16];
++	uint64_t generation;
++	uint64_t sequence;
++	uint32_t romSize;
++	uint8_t romSha256[32];
++	uint8_t badgesMask;
++	uint8_t hofTeamCount;
++	bool eventGotStarter;
++	bool eventGotPokedex;
++	bool eventBeatChampionRival;
++	bool postCreditsReturn;
++};
++
+ struct mCore {
+ 	void* cpu;
+ 	void* board;
+@@ -173,6 +194,11 @@
+ 	void (*startVideoLog)(struct mCore*, struct mVideoLogContext*);
+ 	void (*endVideoLog)(struct mCore*);
+ #endif
++
++	enum mCoreProgressEvidenceStatus (*captureProgressEvidence)(
++		struct mCore*, const char* readMapId, uint32_t budgetMs, struct mCoreProgressEvidence*, const char** reason);
++	void (*invalidateProgressEvidence)(struct mCore*);
++	void (*markProgressEvidenceUnsupported)(struct mCore*);
+ };
+ 
+ #ifdef ENABLE_VFS
+--- a/include/mgba/internal/gb/gb.h
++++ b/include/mgba/internal/gb/gb.h
+@@ -14,6 +14,7 @@
+ #include <mgba/core/interface.h>
+ #include <mgba/core/log.h>
+ #include <mgba/core/timing.h>
++#include <mgba-util/threading.h>
+ 
+ #include <mgba/internal/gb/audio.h>
+ #include <mgba/internal/gb/memory.h>
+@@ -87,6 +88,7 @@
+ struct SM83Core;
+ struct mCoreSync;
+ struct mAVStream;
++struct mCoreThread;
+ struct GB {
+ 	struct mCPUComponent d;
+ 
+@@ -134,6 +136,19 @@
+ 	unsigned doubleSpeed;
+ 
+ 	bool allowOpposingDirections;
++
++	Mutex progressEvidenceMutex;
++	bool progressEvidenceMutexInitialized;
++	bool progressEvidenceAvailable;
++	bool progressEvidenceLifecycleVerified;
++	bool progressEvidenceCaptureActive;
++	bool progressEvidenceUnsupported;
++	const char* progressEvidenceUnsupportedReason;
++	struct mCoreThread* progressEvidenceOwnerThread;
++	uint8_t progressEvidenceSourceId[16];
++	uint64_t progressEvidenceGeneration;
++	uint64_t progressEvidenceSequence;
++	uint32_t progressEvidenceMutationDepth;
+ };
+ 
+ struct GBCartridge {
+diff -ruN a/src/core/core.c b/src/core/core.c
+--- a/src/core/core.c	2026-08-27 06:25:14.000000000 +0000
++++ b/src/core/core.c	2026-12-27 13:32:39.068588300 +0000
+@@ -442,6 +442,9 @@
+ }
+ 
+ void mCoreSetRTC(struct mCore* core, struct mRTCSource* rtc) {
++	if (core->invalidateProgressEvidence) {
++		core->invalidateProgressEvidence(core);
++	}
+ 	core->rtc.custom = rtc;
+ 	core->rtc.override = RTC_CUSTOM_START;
+ }
+diff -ruN a/src/core/scripting.c b/src/core/scripting.c
+--- a/src/core/scripting.c	2026-08-27 06:25:14.000000000 +0000
++++ b/src/core/scripting.c	2026-12-27 13:50:01.967742000 +0000
+@@ -15,6 +15,8 @@
+ #include <mgba-util/table.h>
+ #include <mgba-util/vfs.h>
+ 
++#include <stdio.h>
++
+ mLOG_DEFINE_CATEGORY(SCRIPT, "Scripting", "script");
+ 
+ struct mScriptBridge {
+@@ -1137,6 +1139,73 @@
+ 	return value;
+ }
+ 
++static struct mScriptValue* _mScriptCoreAdapterProgressEvidence(
++	struct mScriptCoreAdapter* adapter, const char* readMapId, uint32_t budgetMs) {
++	static const char* buildId =
++		"mgba-s10-evidence-v1+c65e8a3d4666b0ea68a01578232452f31b185332";
++	static const char* supportedReadMap =
++		"pret-pokered-red-171e2c204f9c1ff8e577ca387a4bbb009e130843-v1";
++	static const char hex[] = "0123456789abcdef";
++	struct mCoreProgressEvidence evidence = { 0 };
++	const char* reason = NULL;
++	enum mCoreProgressEvidenceStatus status;
++	char payload[1024];
++	int length;
++
++	if (!adapter->core->captureProgressEvidence) {
++		status = mCORE_PROGRESS_EVIDENCE_UNSUPPORTED;
++		reason = "unsupported_build";
++	} else {
++		status = adapter->core->captureProgressEvidence(
++			adapter->core, readMapId, budgetMs, &evidence, &reason);
++	}
++	if (status == mCORE_PROGRESS_EVIDENCE_AVAILABLE) {
++		char sourceId[sizeof(evidence.sourceId) * 2 + 1];
++		char romSha256[sizeof(evidence.romSha256) * 2 + 1];
++		for (size_t index = 0; index < sizeof(evidence.sourceId); ++index) {
++			sourceId[index * 2] = hex[evidence.sourceId[index] >> 4];
++			sourceId[index * 2 + 1] = hex[evidence.sourceId[index] & 0x0F];
++		}
++		sourceId[sizeof(sourceId) - 1] = '\0';
++		for (size_t index = 0; index < sizeof(evidence.romSha256); ++index) {
++			romSha256[index * 2] = hex[evidence.romSha256[index] >> 4];
++			romSha256[index * 2 + 1] = hex[evidence.romSha256[index] & 0x0F];
++		}
++		romSha256[sizeof(romSha256) - 1] = '\0';
++		if (reason) {
++			return NULL;
++		}
++		length = snprintf(payload, sizeof(payload),
++			"{\"schema\":\"mgba.progress-evidence.v1\",\"status\":\"valid\","
++			"\"producer_build_id\":\"%s\",\"source_id\":\"%s\","
++			"\"generation\":%llu,\"sequence\":%llu,\"rom_size\":%u,"
++			"\"rom_sha256\":\"%s\",\"read_map_id\":\"%s\",\"facts\":{"
++			"\"badges_mask\":%u,\"hof_team_count\":%u,"
++			"\"event_got_starter\":%s,\"event_got_pokedex\":%s,"
++			"\"event_beat_champion_rival\":%s,\"post_credits_return\":%s}}",
++			buildId, sourceId, (unsigned long long)evidence.generation,
++			(unsigned long long)evidence.sequence, (unsigned)evidence.romSize,
++			romSha256, supportedReadMap, (unsigned)evidence.badgesMask,
++			(unsigned)evidence.hofTeamCount,
++			evidence.eventGotStarter ? "true" : "false",
++			evidence.eventGotPokedex ? "true" : "false",
++			evidence.eventBeatChampionRival ? "true" : "false",
++			evidence.postCreditsReturn ? "true" : "false");
++	} else if ((status == mCORE_PROGRESS_EVIDENCE_UNAVAILABLE ||
++			status == mCORE_PROGRESS_EVIDENCE_UNSUPPORTED) && reason) {
++		length = snprintf(payload, sizeof(payload),
++			"{\"schema\":\"mgba.progress-evidence.v1\",\"status\":\"%s\",\"reason\":\"%s\"}",
++			status == mCORE_PROGRESS_EVIDENCE_UNAVAILABLE ? "unavailable" : "unsupported",
++			reason);
++	} else {
++		return NULL;
++	}
++	if (length < 0 || (size_t) length >= sizeof(payload)) {
++		return NULL;
++	}
++	return mScriptStringCreateFromASCII(payload);
++}
++
+ static void _mScriptCoreAdapterWrite8(struct mScriptCoreAdapter* adapter, uint32_t address, uint8_t value) {
+ #ifdef ENABLE_DEBUGGERS
+ 	adapter->debugger.reentered = true;
+@@ -1178,6 +1247,7 @@
+ mSCRIPT_DECLARE_STRUCT_METHOD(mScriptCoreAdapter, U32, read16, _mScriptCoreAdapterRead16, 1, U32, address);
+ mSCRIPT_DECLARE_STRUCT_METHOD(mScriptCoreAdapter, U32, read32, _mScriptCoreAdapterRead32, 1, U32, address);
+ mSCRIPT_DECLARE_STRUCT_METHOD(mScriptCoreAdapter, WSTR, readRange, _mScriptCoreAdapterReadRange, 2, U32, address, U32, length);
++mSCRIPT_DECLARE_STRUCT_METHOD(mScriptCoreAdapter, WSTR, progressEvidence, _mScriptCoreAdapterProgressEvidence, 2, CHARP, readMapId, U32, budgetMs);
+ mSCRIPT_DECLARE_STRUCT_VOID_METHOD(mScriptCoreAdapter, write8, _mScriptCoreAdapterWrite8, 2, U32, address, U8, value);
+ mSCRIPT_DECLARE_STRUCT_VOID_METHOD(mScriptCoreAdapter, write16, _mScriptCoreAdapterWrite16, 2, U32, address, U16, value);
+ mSCRIPT_DECLARE_STRUCT_VOID_METHOD(mScriptCoreAdapter, write32, _mScriptCoreAdapterWrite32, 2, U32, address, U32, value);
+@@ -1245,6 +1315,8 @@
+ 	mSCRIPT_DEFINE_STRUCT_METHOD(mScriptCoreAdapter, read16)
+ 	mSCRIPT_DEFINE_STRUCT_METHOD(mScriptCoreAdapter, read32)
+ 	mSCRIPT_DEFINE_STRUCT_METHOD(mScriptCoreAdapter, readRange)
++	mSCRIPT_DEFINE_DOCSTRING("Capture bounded, core-owned ROM and progress evidence for a supported read map")
++	mSCRIPT_DEFINE_STRUCT_METHOD(mScriptCoreAdapter, progressEvidence)
+ 	mSCRIPT_DEFINE_STRUCT_METHOD(mScriptCoreAdapter, write8)
+ 	mSCRIPT_DEFINE_STRUCT_METHOD(mScriptCoreAdapter, write16)
+ 	mSCRIPT_DEFINE_STRUCT_METHOD(mScriptCoreAdapter, write32)
+diff -ruN a/src/core/thread.c b/src/core/thread.c
+--- a/src/core/thread.c	2026-08-27 06:25:14.000000000 +0000
++++ b/src/core/thread.c	2026-12-27 13:32:39.066589700 +0000
+@@ -424,6 +424,9 @@
+ }
+ 
+ bool mCoreThreadStart(struct mCoreThread* threadContext) {
++	if (threadContext->core && threadContext->core->invalidateProgressEvidence) {
++		threadContext->core->invalidateProgressEvidence(threadContext->core);
++	}
+ 	threadContext->impl = calloc(1, sizeof(*threadContext->impl));
+ 	threadContext->impl->state = mTHREAD_INITIALIZED;
+ 	threadContext->impl->requested = 0;
+--- a/src/core/serialize.c
++++ b/src/core/serialize.c
+@@ -544,6 +544,9 @@
+ #endif
+ 
+ bool mCoreLoadStateNamed(struct mCore* core, struct VFile* vf, int flags) {
++	if (core->markProgressEvidenceUnsupported) {
++		core->markProgressEvidenceUnsupported(core);
++	}
+ #ifdef S10_NATIVE_LIFECYCLE_PROBE
+ 	if (s10NamedLoadObserver) s10NamedLoadObserver(core, true, false);
+ #endif
+--- a/src/gb/core.c
++++ b/src/gb/core.c
+@@ -6,6 +6,7 @@
+ #include <mgba/gb/core.h>
+ 
+ #include <mgba/core/core.h>
++#include <mgba/core/thread.h>
+ #include <mgba/internal/debugger/symbols.h>
+ #include <mgba/internal/gb/cheats.h>
+ #include <mgba/internal/gb/debugger/cli.h>
+@@ -27,6 +28,340 @@
+ #include <mgba-util/sha1.h>
+ #include <mgba-util/vfs.h>
+ 
++#ifdef _WIN32
++#include <windows.h>
++#include <bcrypt.h>
++#endif
++
++#define PROGRESS_EVIDENCE_READ_MAP "pret-pokered-red-171e2c204f9c1ff8e577ca387a4bbb009e130843-v1"
++#define PROGRESS_EVIDENCE_ROM_SIZE 1048576
++#define PROGRESS_EVIDENCE_MAX_BUDGET_MS 5000
++
++#ifdef _WIN32
++static void _GBCoreInvalidateProgressEvidence(struct mCore* core);
++static void _GBCoreMarkProgressEvidenceUnsupported(struct mCore* core);
++
++static enum mCoreProgressEvidenceStatus _GBCoreCaptureProgressEvidence(
++	struct mCore* core, const char* readMapId, uint32_t budgetMs,
++	struct mCoreProgressEvidence* evidence, const char** reason) {
++	if (reason) {
++		*reason = NULL;
++	}
++	if (evidence) {
++		memset(evidence, 0, sizeof(*evidence));
++	}
++	if (!core || !core->board || !evidence) {
++		if (reason) {
++			*reason = "core_not_ready";
++		}
++		return mCORE_PROGRESS_EVIDENCE_UNAVAILABLE;
++	}
++	if (!readMapId || strcmp(readMapId, PROGRESS_EVIDENCE_READ_MAP) != 0) {
++		if (reason) {
++			*reason = "unsupported_read_map";
++		}
++		return mCORE_PROGRESS_EVIDENCE_UNSUPPORTED;
++	}
++
++	struct GB* gb = core->board;
++	if (!gb->progressEvidenceMutexInitialized || !gb->progressEvidenceAvailable) {
++		if (reason) {
++			*reason = "unsupported_build";
++		}
++		return mCORE_PROGRESS_EVIDENCE_UNSUPPORTED;
++	}
++	ULONGLONG started = GetTickCount64();
++	if (MutexTryLock(&gb->progressEvidenceMutex)) {
++		if (reason) {
++			*reason = "capture_busy";
++		}
++		return mCORE_PROGRESS_EVIDENCE_UNAVAILABLE;
++	}
++	if (gb->progressEvidenceCaptureActive) {
++		MutexUnlock(&gb->progressEvidenceMutex);
++		if (reason) {
++			*reason = "capture_busy";
++		}
++		return mCORE_PROGRESS_EVIDENCE_UNAVAILABLE;
++	}
++	gb->progressEvidenceCaptureActive = true;
++
++	enum mCoreProgressEvidenceStatus result = mCORE_PROGRESS_EVIDENCE_UNAVAILABLE;
++	const char* failure = NULL;
++	struct mCoreProgressEvidence candidate = { 0 };
++	BCRYPT_ALG_HANDLE algorithm = NULL;
++	BCRYPT_HASH_HANDLE hash = NULL;
++	UCHAR* hashObject = NULL;
++	uint8_t* image = NULL;
++	uint32_t timeoutMs = budgetMs > PROGRESS_EVIDENCE_MAX_BUDGET_MS
++		? PROGRESS_EVIDENCE_MAX_BUDGET_MS : budgetMs;
++	bool stickyFailure = false;
++
++	if (gb->progressEvidenceUnsupported) {
++		failure = gb->progressEvidenceUnsupportedReason
++			? gb->progressEvidenceUnsupportedReason : "lifecycle_unverified";
++		result = mCORE_PROGRESS_EVIDENCE_UNSUPPORTED;
++		goto cleanup;
++	}
++	if (!gb->progressEvidenceLifecycleVerified) {
++		failure = "lifecycle_unverified";
++		result = mCORE_PROGRESS_EVIDENCE_UNSUPPORTED;
++		goto cleanup;
++	}
++	if (gb->progressEvidenceMutationDepth) {
++		failure = "capture_busy";
++		goto cleanup;
++	}
++	struct mCoreThread* thread = mCoreThreadGet();
++	if (!thread || thread->core != core) {
++		failure = "owner_thread_unavailable";
++		goto cleanup;
++	}
++	if (gb->progressEvidenceOwnerThread && gb->progressEvidenceOwnerThread != thread) {
++		failure = "lifecycle_unverified";
++		gb->progressEvidenceUnsupportedReason = failure;
++		gb->progressEvidenceUnsupported = true;
++		stickyFailure = true;
++		result = mCORE_PROGRESS_EVIDENCE_UNSUPPORTED;
++		goto cleanup;
++	}
++	if (!gb->progressEvidenceOwnerThread) {
++		gb->progressEvidenceOwnerThread = thread;
++	}
++	if (!gb->memory.rom || !gb->memory.romSize) {
++		failure = "image_unavailable";
++		goto cleanup;
++	}
++	if (gb->memory.romSize != PROGRESS_EVIDENCE_ROM_SIZE) {
++		failure = "unsupported_rom";
++		result = mCORE_PROGRESS_EVIDENCE_UNSUPPORTED;
++		goto cleanup;
++	}
++	if (!timeoutMs || GetTickCount64() - started >= timeoutMs) {
++		failure = "capture_busy";
++		goto cleanup;
++	}
++	if (gb->progressEvidenceSequence == UINT64_MAX) {
++		failure = "sequence_exhausted";
++		gb->progressEvidenceUnsupported = true;
++		stickyFailure = true;
++		result = mCORE_PROGRESS_EVIDENCE_UNSUPPORTED;
++		goto cleanup;
++	}
++
++	image = malloc(gb->memory.romSize);
++	if (!image) {
++		failure = "hash_failure";
++		stickyFailure = true;
++		result = mCORE_PROGRESS_EVIDENCE_UNSUPPORTED;
++		goto cleanup;
++	}
++	memcpy(image, gb->memory.rom, gb->memory.romSize);
++	if (GetTickCount64() - started >= timeoutMs) {
++		failure = "capture_busy";
++		goto cleanup;
++	}
++
++	NTSTATUS status = BCryptOpenAlgorithmProvider(&algorithm, BCRYPT_SHA256_ALGORITHM, NULL, 0);
++	ULONG objectSize = 0;
++	ULONG propertySize = 0;
++	if (status == 0) {
++		status = BCryptGetProperty(algorithm, BCRYPT_OBJECT_LENGTH, (PUCHAR) &objectSize,
++			sizeof(objectSize), &propertySize, 0);
++	}
++	if (status == 0 && objectSize) {
++		hashObject = malloc(objectSize);
++		if (!hashObject) {
++			status = (NTSTATUS) -1;
++		}
++	}
++	if (status == 0) {
++		status = BCryptCreateHash(algorithm, &hash, hashObject, objectSize, NULL, 0, 0);
++	}
++	if (status == 0) {
++		status = BCryptHashData(hash, image, gb->memory.romSize, 0);
++	}
++	if (status == 0) {
++		status = BCryptFinishHash(hash, candidate.romSha256, sizeof(candidate.romSha256), 0);
++	}
++	if (status != 0) {
++		failure = "hash_failure";
++		stickyFailure = true;
++		result = mCORE_PROGRESS_EVIDENCE_UNSUPPORTED;
++		goto cleanup;
++	}
++	if (GetTickCount64() - started >= timeoutMs) {
++		failure = "capture_busy";
++		goto cleanup;
++	}
++
++	candidate.romSize = gb->memory.romSize;
++	memcpy(candidate.sourceId, gb->progressEvidenceSourceId, sizeof(candidate.sourceId));
++	candidate.generation = gb->progressEvidenceGeneration;
++	candidate.sequence = gb->progressEvidenceSequence + 1;
++	candidate.badgesMask = (uint8_t) core->busRead8(core, 0xD356);
++	candidate.hofTeamCount = (uint8_t) core->busRead8(core, 0xD5A2);
++	uint8_t eventFlags = (uint8_t) core->busRead8(core, 0xD74B);
++	candidate.eventGotStarter = (eventFlags & 0x04) != 0;
++	candidate.eventGotPokedex = (eventFlags & 0x20) != 0;
++	candidate.eventBeatChampionRival = (core->busRead8(core, 0xD867) & 0x02) != 0;
++	candidate.postCreditsReturn = (core->busRead8(core, 0xD734) & 0x01) != 0;
++	if (GetTickCount64() - started >= timeoutMs) {
++		failure = "capture_busy";
++		goto cleanup;
++	}
++	if (gb->progressEvidenceUnsupported) {
++		failure = gb->progressEvidenceUnsupportedReason
++			? gb->progressEvidenceUnsupportedReason : "lifecycle_unverified";
++		result = mCORE_PROGRESS_EVIDENCE_UNSUPPORTED;
++		goto cleanup;
++	}
++	if (gb->progressEvidenceMutationDepth || candidate.generation != gb->progressEvidenceGeneration) {
++		failure = "capture_busy";
++		goto cleanup;
++	}
++	result = mCORE_PROGRESS_EVIDENCE_AVAILABLE;
++
++cleanup:
++	if (hash && BCryptDestroyHash(hash) != 0) {
++		failure = "hash_failure";
++		stickyFailure = true;
++		result = mCORE_PROGRESS_EVIDENCE_UNSUPPORTED;
++	}
++	if (algorithm && BCryptCloseAlgorithmProvider(algorithm, 0) != 0) {
++		failure = "hash_failure";
++		stickyFailure = true;
++		result = mCORE_PROGRESS_EVIDENCE_UNSUPPORTED;
++	}
++	if (hashObject) {
++		SecureZeroMemory(hashObject, objectSize);
++		free(hashObject);
++	}
++	if (image) {
++		SecureZeroMemory(image, gb->memory.romSize);
++		free(image);
++	}
++	if (stickyFailure) {
++		gb->progressEvidenceUnsupported = true;
++		if (!gb->progressEvidenceUnsupportedReason) {
++			gb->progressEvidenceUnsupportedReason = failure ? failure : "lifecycle_unverified";
++		}
++	}
++	if (result == mCORE_PROGRESS_EVIDENCE_AVAILABLE) {
++		++gb->progressEvidenceSequence;
++		memcpy(evidence, &candidate, sizeof(candidate));
++	} else {
++		SecureZeroMemory(&candidate, sizeof(candidate));
++	}
++	gb->progressEvidenceCaptureActive = false;
++	MutexUnlock(&gb->progressEvidenceMutex);
++	if (reason) {
++		*reason = failure;
++	}
++	return result;
++}
++
++static void _GBCoreEnterEvidenceMutation(struct mCore* core) {
++	struct GB* gb = core->board;
++	if (!gb->progressEvidenceMutexInitialized) return;
++	MutexLock(&gb->progressEvidenceMutex);
++	if (gb->progressEvidenceMutationDepth == UINT32_MAX) {
++		gb->progressEvidenceUnsupported = true;
++		if (!gb->progressEvidenceUnsupportedReason) {
++			gb->progressEvidenceUnsupportedReason = "lifecycle_unverified";
++		}
++	} else {
++		++gb->progressEvidenceMutationDepth;
++	}
++	MutexUnlock(&gb->progressEvidenceMutex);
++}
++
++static void _GBCoreLeaveEvidenceMutation(struct mCore* core) {
++	struct GB* gb = core->board;
++	if (!gb->progressEvidenceMutexInitialized) return;
++	MutexLock(&gb->progressEvidenceMutex);
++	if (!gb->progressEvidenceMutationDepth) {
++		gb->progressEvidenceUnsupported = true;
++		if (!gb->progressEvidenceUnsupportedReason) {
++			gb->progressEvidenceUnsupportedReason = "lifecycle_unverified";
++		}
++	} else {
++		--gb->progressEvidenceMutationDepth;
++	}
++	MutexUnlock(&gb->progressEvidenceMutex);
++}
++
++static void _GBCoreInvalidateProgressEvidence(struct mCore* core) {
++	if (!core || !core->board) {
++		return;
++	}
++	struct GB* gb = core->board;
++	if (!gb->progressEvidenceMutexInitialized) {
++		return;
++	}
++	MutexLock(&gb->progressEvidenceMutex);
++	if (gb->progressEvidenceAvailable && !gb->progressEvidenceUnsupported) {
++		if (gb->progressEvidenceOwnerThread && mCoreThreadGet() != gb->progressEvidenceOwnerThread) {
++			gb->progressEvidenceUnsupported = true;
++			gb->progressEvidenceUnsupportedReason = "lifecycle_unverified";
++		} else if (gb->progressEvidenceGeneration == UINT64_MAX) {
++			gb->progressEvidenceUnsupported = true;
++			gb->progressEvidenceUnsupportedReason = "generation_exhausted";
++		} else {
++			++gb->progressEvidenceGeneration;
++		}
++	}
++	MutexUnlock(&gb->progressEvidenceMutex);
++}
++
++static void _GBCoreMarkProgressEvidenceUnsupported(struct mCore* core) {
++	if (!core || !core->board) {
++		return;
++	}
++	struct GB* gb = core->board;
++	if (!gb->progressEvidenceMutexInitialized) {
++		return;
++	}
++	MutexLock(&gb->progressEvidenceMutex);
++	if (!gb->progressEvidenceUnsupportedReason) {
++		gb->progressEvidenceUnsupportedReason = "lifecycle_unverified";
++	}
++	gb->progressEvidenceUnsupported = true;
++	MutexUnlock(&gb->progressEvidenceMutex);
++}
++#else
++static void _GBCoreEnterEvidenceMutation(struct mCore* core) {
++	UNUSED(core);
++}
++
++static void _GBCoreLeaveEvidenceMutation(struct mCore* core) {
++	UNUSED(core);
++}
++
++static enum mCoreProgressEvidenceStatus _GBCoreCaptureProgressEvidence(
++	struct mCore* core, const char* readMapId, uint32_t budgetMs,
++	struct mCoreProgressEvidence* evidence, const char** reason) {
++	UNUSED(core);
++	UNUSED(readMapId);
++	UNUSED(budgetMs);
++	if (evidence) {
++		memset(evidence, 0, sizeof(*evidence));
++	}
++	if (reason) {
++		*reason = "unsupported_build";
++	}
++	return mCORE_PROGRESS_EVIDENCE_UNSUPPORTED;
++}
++
++static void _GBCoreInvalidateProgressEvidence(struct mCore* core) {
++	UNUSED(core);
++}
++
++static void _GBCoreMarkProgressEvidenceUnsupported(struct mCore* core) {
++	UNUSED(core);
++}
++#endif
++
+ static const struct mCoreChannelInfo _GBVideoLayers[] = {
+ 	{ GB_LAYER_BACKGROUND, "bg", "Background", NULL },
+ 	{ GB_LAYER_WINDOW, "bgwin", "Window", NULL },
+@@ -173,6 +498,30 @@
+ 	gbcore->hasOverride = false;
+ 
+ 	GBCreate(gb);
++	gb->progressEvidenceMutexInitialized = false;
++	gb->progressEvidenceAvailable = false;
++	gb->progressEvidenceLifecycleVerified = false;
++	gb->progressEvidenceCaptureActive = false;
++	gb->progressEvidenceUnsupported = false;
++	gb->progressEvidenceUnsupportedReason = NULL;
++	gb->progressEvidenceOwnerThread = NULL;
++	memset(gb->progressEvidenceSourceId, 0, sizeof(gb->progressEvidenceSourceId));
++	gb->progressEvidenceGeneration = 0;
++	gb->progressEvidenceSequence = 0;
++	gb->progressEvidenceMutationDepth = 0;
++	MutexInit(&gb->progressEvidenceMutex);
++#ifdef _WIN32
++	gb->progressEvidenceMutexInitialized = true;
++#endif
++	if (gb->progressEvidenceMutexInitialized) {
++#ifdef _WIN32
++		if (BCryptGenRandom(NULL, gb->progressEvidenceSourceId, sizeof(gb->progressEvidenceSourceId),
++			BCRYPT_USE_SYSTEM_PREFERRED_RNG) == 0) {
++			gb->progressEvidenceAvailable = true;
++			gb->progressEvidenceGeneration = 1;
++		}
++#endif
++	}
+ 	memset(gbcore->components, 0, sizeof(gbcore->components));
+ 	SM83SetComponents(cpu, &gb->d, CPU_COMPONENT_MAX, gbcore->components);
+ 	SM83Init(cpu);
+@@ -207,6 +556,11 @@
+ 	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_CORE_DEINIT, false);
+ #endif
+ 	SM83Deinit(core->cpu);
++	struct GB* gb = core->board;
++	if (gb->progressEvidenceMutexInitialized) {
++		MutexDeinit(&gb->progressEvidenceMutex);
++		gb->progressEvidenceMutexInitialized = false;
++	}
+ 	GBDestroy(core->board);
+ 	mappedMemoryFree(core->cpu, sizeof(struct SM83Core));
+ 	mappedMemoryFree(core->board, sizeof(struct GB));
+@@ -418,6 +772,7 @@
+ }
+ 
+ static void _GBCoreSetOverride(struct mCore* core, const void* override) {
++	_GBCoreMarkProgressEvidenceUnsupported(core);
+ 	struct GBCore* gbcore = (struct GBCore*) core;
+ 	memcpy(&gbcore->override, override, sizeof(gbcore->override));
+ 	gbcore->hasOverride = true;
+@@ -533,6 +888,7 @@
+ }
+ 
+ static bool _GBCoreLoadROM(struct mCore* core, struct VFile* vf) {
++	_GBCoreInvalidateProgressEvidence(core);
+ #ifdef S10_NATIVE_LIFECYCLE_PROBE
+ 	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_IMAGE_LOAD_BEGIN, false);
+ 	bool success = GBLoadROM(core->board, vf);
+@@ -545,11 +901,13 @@
+ 
+ static bool _GBCoreLoadBIOS(struct mCore* core, struct VFile* vf, int type) {
+ 	UNUSED(type);
++	_GBCoreMarkProgressEvidenceUnsupported(core);
+ 	GBLoadBIOS(core->board, vf);
+ 	return true;
+ }
+ 
+ static bool _GBCoreLoadSave(struct mCore* core, struct VFile* vf) {
++	_GBCoreInvalidateProgressEvidence(core);
+ #ifdef S10_NATIVE_LIFECYCLE_PROBE
+ 	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_SAVEDATA_LOAD_BEGIN, false);
+ #endif
+@@ -562,6 +920,7 @@
+ 
+ static bool _GBCoreLoadTemporarySave(struct mCore* core, struct VFile* vf) {
+ 	struct GB* gb = core->board;
++	_GBCoreInvalidateProgressEvidence(core);
+ #ifdef S10_NATIVE_LIFECYCLE_PROBE
+ 	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_SAVEDATA_LOAD_BEGIN, false);
+ #endif
+@@ -576,6 +935,7 @@
+ 	if (!vf) {
+ 		return false;
+ 	}
++	_GBCoreInvalidateProgressEvidence(core);
+ #ifdef S10_NATIVE_LIFECYCLE_PROBE
+ 	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_IMAGE_PATCH_BEGIN, false);
+ #endif
+@@ -591,6 +951,7 @@
+ }
+ 
+ static void _GBCoreUnloadROM(struct mCore* core) {
++	_GBCoreInvalidateProgressEvidence(core);
+ #ifdef S10_NATIVE_LIFECYCLE_PROBE
+ 	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_IMAGE_UNLOAD, false);
+ #endif
+@@ -650,6 +1011,8 @@
+ #endif
+ 
+ static void _GBCoreReset(struct mCore* core) {
++	_GBCoreEnterEvidenceMutation(core);
++	_GBCoreInvalidateProgressEvidence(core);
+ #ifdef S10_NATIVE_LIFECYCLE_PROBE
+ 	if (s10ExecutionObserver) s10ExecutionObserver(core, true);
+ #endif
+@@ -660,6 +1023,9 @@
+ #endif
+ 	struct GBCore* gbcore = (struct GBCore*) core;
+ 	struct GB* gb = (struct GB*) core->board;
++	if (gb->biosVf && !core->opts.skipBios) {
++		_GBCoreMarkProgressEvidenceUnsupported(core);
++	}
+ 	if (gbcore->renderer.outputBuffer) {
+ 		GBVideoAssociateRenderer(&gb->video, &gbcore->renderer.d);
+ 	}
+@@ -835,6 +1201,7 @@
+ #ifdef S10_NATIVE_LIFECYCLE_PROBE
+ 	if (s10ExecutionObserver) s10ExecutionObserver(core, false);
+ #endif
++	_GBCoreLeaveEvidenceMutation(core);
+ }
+ 
+ static void _GBCoreRunFrame(struct mCore* core) {
+@@ -888,12 +1255,16 @@
+ #endif
+ 
+ static bool _GBCoreLoadState(struct mCore* core, const void* state) {
++	_GBCoreEnterEvidenceMutation(core);
++	_GBCoreInvalidateProgressEvidence(core);
+ #ifdef S10_NATIVE_LIFECYCLE_PROBE
+ 	if (s10StateLoadObserver) {
+ 		s10StateLoadObserver(core);
+ 	}
+ #endif
+-	return GBDeserialize(core->board, state);
++	bool success = GBDeserialize(core->board, state);
++	_GBCoreLeaveEvidenceMutation(core);
++	return success;
+ }
+ 
+ static bool _GBCoreSaveState(struct mCore* core, void* state) {
+@@ -1025,6 +1396,7 @@
+ }
+ 
+ static void _GBCoreBusWrite8(struct mCore* core, uint32_t address, uint8_t value) {
++	_GBCoreInvalidateProgressEvidence(core);
+ #ifdef S10_NATIVE_LIFECYCLE_PROBE
+ 	if (s10WriteObserver) s10WriteObserver(core);
+ #endif
+@@ -1033,6 +1405,7 @@
+ }
+ 
+ static void _GBCoreBusWrite16(struct mCore* core, uint32_t address, uint16_t value) {
++	_GBCoreInvalidateProgressEvidence(core);
+ #ifdef S10_NATIVE_LIFECYCLE_PROBE
+ 	if (s10WriteObserver) s10WriteObserver(core);
+ #endif
+@@ -1042,6 +1415,7 @@
+ }
+ 
+ static void _GBCoreBusWrite32(struct mCore* core, uint32_t address, uint32_t value) {
++	_GBCoreInvalidateProgressEvidence(core);
+ #ifdef S10_NATIVE_LIFECYCLE_PROBE
+ 	if (s10WriteObserver) s10WriteObserver(core);
+ #endif
+@@ -1069,6 +1443,7 @@
+ }
+ 
+ static void _GBCoreRawWrite8(struct mCore* core, uint32_t address, int segment, uint8_t value) {
++	_GBCoreInvalidateProgressEvidence(core);
+ #ifdef S10_NATIVE_LIFECYCLE_PROBE
+ 	if (s10WriteObserver) s10WriteObserver(core);
+ #endif
+@@ -1077,6 +1452,7 @@
+ }
+ 
+ static void _GBCoreRawWrite16(struct mCore* core, uint32_t address, int segment, uint16_t value) {
++	_GBCoreInvalidateProgressEvidence(core);
+ #ifdef S10_NATIVE_LIFECYCLE_PROBE
+ 	if (s10WriteObserver) s10WriteObserver(core);
+ #endif
+@@ -1086,6 +1462,7 @@
+ }
+ 
+ static void _GBCoreRawWrite32(struct mCore* core, uint32_t address, int segment, uint32_t value) {
++	_GBCoreInvalidateProgressEvidence(core);
+ #ifdef S10_NATIVE_LIFECYCLE_PROBE
+ 	if (s10WriteObserver) s10WriteObserver(core);
+ #endif
+@@ -1104,6 +1481,7 @@
+ 
+ void* _GBGetMemoryBlock(struct mCore* core, size_t id, size_t* sizeOut) {
+ 	struct GB* gb = core->board;
++	_GBCoreMarkProgressEvidenceUnsupported(core);
+ 	bool isCgb = gb->model >= GB_MODEL_CGB;
+ 	switch (id) {
+ 	default:
+@@ -1280,6 +1658,7 @@
+ }
+ 
+ static bool _GBCoreWriteRegister(struct mCore* core, const char* name, int32_t in) {
++	_GBCoreInvalidateProgressEvidence(core);
+ #ifdef S10_NATIVE_LIFECYCLE_PROBE
+ 	if (s10ExecutionObserver) s10ExecutionObserver(core, true);
+ #endif
+@@ -1369,6 +1748,7 @@
+ #endif
+ 
+ static struct mCheatDevice* _GBCoreCheatDevice(struct mCore* core) {
++	_GBCoreMarkProgressEvidenceUnsupported(core);
+ 	struct GBCore* gbcore = (struct GBCore*) core;
+ 	if (!gbcore->cheatDevice) {
+ 		gbcore->cheatDevice = GBCheatDeviceCreate();
+@@ -1411,6 +1791,7 @@
+ 
+ static bool _GBCoreSavedataRestore(struct mCore* core, const void* sram, size_t size, bool writeback) {
+ 	struct GB* gb = core->board;
++	_GBCoreInvalidateProgressEvidence(core);
+ #ifdef S10_NATIVE_LIFECYCLE_PROBE
+ 	if (s10LifetimeObserver) s10LifetimeObserver(core, S10_SAVEDATA_RESTORE_BEGIN, false);
+ #endif
+@@ -1623,6 +2004,9 @@
+ 	core->cheatDevice = _GBCoreCheatDevice;
+ 	core->savedataClone = _GBCoreSavedataClone;
+ 	core->savedataRestore = _GBCoreSavedataRestore;
++	core->captureProgressEvidence = _GBCoreCaptureProgressEvidence;
++	core->invalidateProgressEvidence = _GBCoreInvalidateProgressEvidence;
++	core->markProgressEvidenceUnsupported = _GBCoreMarkProgressEvidenceUnsupported;
+ 	core->listVideoLayers = _GBCoreListVideoLayers;
+ 	core->listAudioChannels = _GBCoreListAudioChannels;
+ 	core->enableVideoLayer = _GBCoreEnableVideoLayer;
+@@ -1740,6 +2124,9 @@
+ 
+ struct mCore* GBVideoLogPlayerCreate(void) {
+ 	struct mCore* core = GBCoreCreate();
++	core->captureProgressEvidence = NULL;
++	core->invalidateProgressEvidence = NULL;
++	core->markProgressEvidenceUnsupported = NULL;
+ 	core->init = _GBVLPInit;
+ 	core->deinit = _GBVLPDeinit;
+ 	core->reset = _GBVLPReset;
+--- a/src/gb/gb.c
++++ b/src/gb/gb.c
+@@ -246,6 +246,14 @@
+ }
+ 
+ void GBYankROM(struct GB* gb) {
++	if (gb->progressEvidenceMutexInitialized) {
++		MutexLock(&gb->progressEvidenceMutex);
++		gb->progressEvidenceUnsupported = true;
++		if (!gb->progressEvidenceUnsupportedReason) {
++			gb->progressEvidenceUnsupportedReason = "lifecycle_unverified";
++		}
++		MutexUnlock(&gb->progressEvidenceMutex);
++	}
+ 	gb->yankedRomSize = gb->memory.romSize;
+ 	gb->yankedMbc = gb->memory.mbcType;
+ 	gb->memory.romSize = 0;
+@@ -450,6 +458,16 @@
+ }
+ 
+ void GBUnloadROM(struct GB* gb) {
++	if (gb->progressEvidenceMutexInitialized) {
++		MutexLock(&gb->progressEvidenceMutex);
++		if (gb->memory.rom) {
++			gb->progressEvidenceUnsupported = true;
++			if (!gb->progressEvidenceUnsupportedReason) {
++				gb->progressEvidenceUnsupportedReason = "lifecycle_unverified";
++			}
++		}
++		MutexUnlock(&gb->progressEvidenceMutex);
++	}
+ 	// TODO: Share with GBAUnloadROM
+ 	off_t romBase = gb->memory.romBase - gb->memory.rom;
+ 	if (romBase >= 0 && ((size_t) romBase < gb->memory.romSize || (size_t) romBase < gb->yankedRomSize)) {
+diff -ruN a/src/gba/core.c b/src/gba/core.c
+--- a/src/gba/core.c	2026-08-27 06:25:14.000000000 +0000
++++ b/src/gba/core.c	2026-12-27 13:32:39.073596300 +0000
+@@ -1644,6 +1644,9 @@
+ 	memset(&core->opts, 0, sizeof(core->opts));
+ 	core->cpu = NULL;
+ 	core->board = NULL;
++	core->captureProgressEvidence = NULL;
++	core->invalidateProgressEvidence = NULL;
++	core->markProgressEvidenceUnsupported = NULL;
+ 	core->debugger = NULL;
+ 	core->init = _GBACoreInit;
+ 	core->deinit = _GBACoreDeinit;
