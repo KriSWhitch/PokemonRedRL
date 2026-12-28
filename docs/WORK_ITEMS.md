@@ -22,7 +22,7 @@ Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S
 
 | ID | Initiative | Status | Branch | Branch state | Progress | Next |
 |---|---|---|---|---|---|---|
-| I1 | [Computer-Vision + RL Overhaul](initiatives/I1-computer-vision-rl-overhaul.md) | In Progress | `initiative/i1-computer-vision-rl-overhaul` | Active | 11/16 core Stories done | S22 |
+| I1 | [Computer-Vision + RL Overhaul](initiatives/I1-computer-vision-rl-overhaul.md) | In Progress | `initiative/i1-computer-vision-rl-overhaul` | Merged into development | 11/16 core Stories done | S22 |
 
 ## Epics
 
@@ -85,6 +85,8 @@ The user separately approved an exception to the usual completed-Epic merge gate
 ## Approved Interim Integration (2026-12-28)
 
 The user explicitly authorized integrating E1 and E3 into I1 and promoting the latest I1/development state into `development` before all four Epics are complete. This is an interim synchronization exception only: E1 and E3 remain Planned, I1 remains In Progress, and the normal I1 completion gate still requires all four Epics to be complete, archived and merged into I1. S12 remains Done from its archived reviewed implementation; S10 is Done only at its user-approved reduced contract scope, with runtime eligibility, real badge/story/completion transitions and S22 use still deferred. No Epic or Initiative archive/closure is implied.
+
+E1 source tip `de9fd325` and E3 source tip `b217e4d9` were integrated into I1 with merge commits `f205c1a` and `b0ed591`. Development baseline `33b696d` was merged in at `5999d15`; that final commit is published at both `origin/initiative/i1-computer-vision-rl-overhaul` and `origin/development`.
 
 ## Approved Runtime Course Correction (2026-10-31)
 
