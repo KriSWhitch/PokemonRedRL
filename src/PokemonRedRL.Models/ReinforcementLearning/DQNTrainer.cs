@@ -64,6 +64,8 @@ public class DQNTrainer
 
     public async Task<float[]> TrainStepWithPriorities(List<ModelExperience> batch)
     {
+        TrainingExperiencePolicy.EnsureEligible(batch);
+
         using (var scope = torch.NewDisposeScope())
         {
             var uniqueBatch = batch
@@ -86,6 +88,8 @@ public class DQNTrainer
 
     public void TrainStep(List<ModelExperience> batch, float gamma)
     {
+        TrainingExperiencePolicy.EnsureEligible(batch);
+
         _model.train();
 
         try
