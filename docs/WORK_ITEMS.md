@@ -22,13 +22,13 @@ Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S
 
 | ID | Initiative | Status | Branch | Branch state | Progress | Next |
 |---|---|---|---|---|---|---|
-| I1 | [Computer-Vision + RL Overhaul](initiatives/I1-computer-vision-rl-overhaul.md) | In Progress | `initiative/i1-computer-vision-rl-overhaul` | Active | 9/16 core Stories done | S10 |
+| I1 | [Computer-Vision + RL Overhaul](initiatives/I1-computer-vision-rl-overhaul.md) | In Progress | `initiative/i1-computer-vision-rl-overhaul` | Active | 10/16 core Stories done | S10 |
 
 ## Epics
 
 | ID | Epic | Parent | Status | Branch | Branch state | Child Stories |
 |---|---|---|---|---|---|---|
-| E1 | [Vision Perception and Pipeline](epics/E1-vision-perception.md) | I1 | Planned | `epic/e1-vision-perception` | Active | S1, S7, S9, S12 |
+| E1 | [Vision Perception and Pipeline](epics/E1-vision-perception.md) | I1 | Planned | `epic/e1-vision-perception` | Merged into initiative/i1-computer-vision-rl-overhaul | S1, S7, S9, S12 |
 | E2 | [RL Training and Models](epics/E2-rl-training-and-models.md) | I1 | Planned | `epic/e2-rl-training-and-models` | Not created | S8, S22, S11, S13 |
 | E3 | [Emulator Integration and Runtime](epics/E3-emulator-integration-runtime.md) | I1 | Planned | `epic/e3-emulator-integration-runtime` | Not created | S3, S10 |
 | E4 | [Reliability and Validation](epics/E4-reliability-validation.md) | I1 | Planned | `epic/e4-reliability-validation` | Not created | S2, S4, S5, S6, S14, S15 |
@@ -48,7 +48,7 @@ Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S
 | S9 | Vision project and frame pipeline | E1 | Core | Done | S1, S3, S7 | S11, S12, S18 | `story/s9-vision-project-frame-pipeline` | Merged into epic/e1-vision-perception | [Archive](stories/archive/S9-vision-project-frame-pipeline.md) |
 | S10 | Protocol and RAM evidence verification | E3 | Core | Planned | S1 | S22, S11 | `story/s10-protocol-contract-test` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#child-user-stories) |
 | S11 | Visual policy and online trainer | E2 | Core | Planned | S7, S8, S9, S10, S22 | S13, S16, S19 | `story/s11-dual-modality-network-trainer` | Not created | [Epic detail](epics/E2-rl-training-and-models.md#child-user-stories) |
-| S12 | Optional bounded visual novelty | E1 | Core | Planned | S2, S9 | - | `story/s12-vision-aware-reward-shaping` | Active | [Plan](stories/S12-vision-aware-reward-shaping.md) |
+| S12 | Optional bounded visual novelty | E1 | Core | Done | S2, S9 | - | `story/s12-vision-aware-reward-shaping` | Merged into epic/e1-vision-perception | [Archive](stories/archive/S12-vision-aware-reward-shaping.md) |
 | S13 | Model persistence redesign | E2 | Core | Planned | S11, S22 | - | `story/s13-model-persistence-redesign` | Not created | [Epic detail](epics/E2-rl-training-and-models.md#child-user-stories) |
 | S22 | Verified progress rewards | E2 | Core | Planned | S10 | S11, S13 | `story/s22-verified-progress-rewards` | Not created | [Epic detail](epics/E2-rl-training-and-models.md#child-user-stories) |
 | S14 | Testing infrastructure | E4 | Core | Planned | - | - | `story/s14-testing-infrastructure` | Not created | [Epic detail](epics/E4-reliability-validation.md#child-user-stories) |
@@ -76,7 +76,7 @@ No active Bugs are registered. New Bugs use the next global `S<n>` and appear in
 
 ## Approved Course Correction (2026-10-30)
 
-The user approved visual/history-only policy input and RAM-backed environment rewards/metrics, authorizing affected hierarchy revisions. S22 is allocated under E2; S10 -> S22 -> S11 -> S13 is the priority path. S12 remains an active branch with a revised plan pending approval, optional and not a learner dependency. Existing branch names are retained as identifiers, not architecture descriptions. No branch switch/creation, commit, push or merge is part of this checkpoint. Start/resume S10 through the owning workflow when its parent branch prerequisites are met; do not automatically leave or stash this dirty S12 worktree. Completed records are not reopened.
+The user approved visual/history-only policy input and RAM-backed environment rewards/metrics, authorizing affected hierarchy revisions. S22 is allocated under E2; S10 -> S22 -> S11 -> S13 is the priority path. S12's revised plan and standalone implementation passed acceptance review on 2026-12-27; it remains optional and is not a learner dependency. Existing branch names are retained as identifiers, not architecture descriptions. No branch switch/creation, commit, push or merge is part of this checkpoint. Start/resume S10 through the owning workflow when its parent branch prerequisites are met; do not automatically leave or stash this dirty S12 worktree. Completed records are not reopened.
 
 ## Approved Interim Integration (2026-10-30)
 

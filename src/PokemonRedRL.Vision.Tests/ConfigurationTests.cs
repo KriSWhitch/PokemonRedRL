@@ -22,6 +22,41 @@ public class ConfigurationTests
         Assert.Equal(expected, AgentRuntimeConfiguration.IsDiagnostic(configuration));
     }
 
+    [Fact]
+    public void NoveltyEvaluatorIsAnExplicitVisionOnlyMode()
+    {
+        using var configuration = (ConfigurationRoot)new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?>
+            {
+                ["Vision:Enabled"] = "true",
+                ["vision-novelty-evaluator"] = "true"
+            }).Build();
+
+        Assert.Equal(VisionRuntimeMode.NoveltyEvaluator,
+            AgentRuntimeConfiguration.ResolveVisionMode(configuration));
+    }
+
+    [Fact]
+    public void VisionModesAreMutuallyExclusiveAndRequireEnablement()
+    {
+        using var conflicting = (ConfigurationRoot)new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?>
+            {
+                ["Vision:Enabled"] = "true",
+                ["vision-diagnostics"] = "true",
+                ["vision-novelty-evaluator"] = "true"
+            }).Build();
+        using var disabled = (ConfigurationRoot)new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?>
+            {
+                ["Vision:Enabled"] = "false",
+                ["vision-novelty-evaluator"] = "true"
+            }).Build();
+
+        Assert.Throws<InvalidOperationException>(() => AgentRuntimeConfiguration.ResolveVisionMode(conflicting));
+        Assert.Throws<InvalidOperationException>(() => AgentRuntimeConfiguration.ResolveVisionMode(disabled));
+    }
+
     [Theory]
     [InlineData("true", "false")]
     [InlineData("false", "true")]
