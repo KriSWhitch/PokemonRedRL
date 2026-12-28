@@ -1,0 +1,165 @@
+docs/CODEBASE_MAP.md
+  s_612bb54e93020e::t_dd02a6419afc79 5,73-128,145,156-163,181,198-199,201,214,232-237,239,269,279,287-288,295,303,344,350-351,353-354,359
+docs/PROJECT_SPEC.md
+  s_612bb54e93020e::t_5f12d4b57026a5 3,38-39,60-64,68-101,105-182,208,216,231
+docs/WORK_ITEMS.md
+  s_612bb54e93020e::t_39d7502b10abfa 3,16,49,85-260
+docs/adr/ADR-0006-bounded-emulator-evidence-protocol.md
+  s_612bb54e93020e::t_63b3b7108fe07d 1-129
+docs/adr/ADR-0007-native-environment-sampler.md
+  s_612bb54e93020e::t_6b65fa3970af0b 1-193
+docs/epics/E3-emulator-integration-runtime.md
+  s_612bb54e93020e::t_1bbf85c4300247 9,13,16,22-23,25,31
+docs/stories/archive/S10-protocol-contract-test.md
+  s_612bb54e93020e::t_7a03cc44f3c9d2 1-1854
+src/PokemonRedRL.Agent/Program.cs
+  s_612bb54e93020e::t_292f2e07af13d4 97-99,102-104
+src/PokemonRedRL.ControlPanel/Services/EmulatorPingProbe.cs
+  s_612bb54e93020e::t_c2224cfd531a35 1-2,24-30
+src/PokemonRedRL.Core/Emulator/ConnectionManager.cs
+  s_612bb54e93020e::t_6b455bbe00e2c5 9-15,17-65,67-92,94,96-100,102-103,105-106,109-117,120-123,125,127-140,146-153
+src/PokemonRedRL.Core/Emulator/MGBAEmulatorClient.cs
+  s_612bb54e93020e::t_18fb28f25a35e4 1-3,11,38-112
+src/PokemonRedRL.Core/Emulator/MGBAProgressEvidenceClient.cs
+  s_612bb54e93020e::t_19c6871c6c8360 1-517
+src/PokemonRedRL.Core/Emulator/SocketProtocol.cs
+  s_612bb54e93020e::t_f8fdfd76578e04 1-3,10-12,15-16,19-24,28,31-37,39-85,87-97,99-103,105-116,118
+src/PokemonRedRL.Core/Helpers/NetworkConfigFactory.cs
+  s_612bb54e93020e::t_ac398e09845991 1,48,50-57
+src/PokemonRedRL.Core/Interfaces/IButtonCommandClient.cs
+  s_612bb54e93020e::t_366984fe5fb44a 1-9
+src/PokemonRedRL.Core/Interfaces/IProgressEvidenceClient.cs
+  s_612bb54e93020e::t_e1e8e15dc43357 1-8
+src/PokemonRedRL.Core/PokemonRedRL.Core.csproj
+  s_612bb54e93020e::t_a608caaa2f0ae7 17
+src/PokemonRedRL.DAL/Models/ButtonCommandResult.cs
+  s_612bb54e93020e::t_55d7b78ea23556 1-11
+src/PokemonRedRL.DAL/Models/ProgressEvidence.cs
+  s_612bb54e93020e::t_360862024d2bbf 1-50
+src/PokemonRedRL.Utils/Helpers/GameStateSerializer.cs
+  s_612bb54e93020e::t_f474bec600bc0d 8-19,22,31-32,34,41-127
+src/PokemonRedRL.Utils/Helpers/ProgressEvidenceSerializer.cs
+  s_612bb54e93020e::t_c09f35c2b24013 1-149
+src/PokemonRedRL.Vision.Tests/LuaBridgeTransportTests.lua
+  s_612bb54e93020e::t_e06f14631767d6 1-683
+src/PokemonRedRL.Vision.Tests/PokemonRedRL.Vision.Tests.csproj
+  s_612bb54e93020e::t_361d782a063f3a 26
+src/PokemonRedRL.Vision.Tests/ProgressEvidenceTests.cs
+  s_612bb54e93020e::t_3a64825aacee75 1-878
+src/PokemonRedRL.Vision.Tests/SocketProtocolTests.cs
+  s_612bb54e93020e::t_48e36c3054a882 1-1065
+src/mGBA-0.10.5-win64/scripts/mgba_socket.lua
+  s_612bb54e93020e::t_cacdda41896ef1 21-40,120-125,254-263,265-311,313-318,321-414,416-493,506-514,519-530,585,590-595
+tools/s10-native/Invoke-Native.ps1
+  s_612bb54e93020e::t_d9455676224f2a 1-273
+tools/s10-native/Move-TemporaryArtifacts.ps1
+  s_612bb54e93020e::t_f877c852368014 1-82
+tools/s10-native/README.md
+  s_612bb54e93020e::t_e2b7bfa8b44f3a 1-82
+tools/s10-native/reference/checksum-source-current.inc
+  s_612bb54e93020e::t_8ff4d3e3ea1fb8 1-27
+tools/s10-native/reference/checksum-source-probe.c
+  s_612bb54e93020e::t_0e2805efff3a9d 1-114
+tools/s10-native/reference/completion-constants.asm
+  s_612bb54e93020e::t_14ffb881ffeff1 1
+tools/s10-native/reference/domain-read-probe.c
+  s_612bb54e93020e::t_8ac8437bc1483d 1-157
+tools/s10-native/reference/event-constants.asm
+  s_612bb54e93020e::t_f0f022f9df660c 1-8
+tools/s10-native/reference/native-core-prototype/CMakeLists.core-baseline.txt
+  s_612bb54e93020e::t_26600105558c97 1-10
+tools/s10-native/reference/native-core-prototype/CMakeLists.load-baseline.txt
+  s_612bb54e93020e::t_b62aca05b0e783 1-17
+tools/s10-native/reference/native-core-prototype/CMakeLists.txt
+  s_612bb54e93020e::t_e4c9469dcb7e25 1-54
+tools/s10-native/reference/native-core-prototype/build-lifecycle-probe.sh
+  s_612bb54e93020e::t_afe76ff056fe95 1-20
+tools/s10-native/reference/native-core-prototype/build-lifetime-probe.sh
+  s_612bb54e93020e::t_9ae8ac92c4b0ea 1-28
+tools/s10-native/reference/native-core-prototype/build-per-core-probe.sh
+  s_612bb54e93020e::t_0a2f4a81a2a1c4 1-26
+tools/s10-native/reference/native-core-prototype/build-probe.sh
+  s_612bb54e93020e::t_f44e67036bf9d4 1-18
+tools/s10-native/reference/native-core-prototype/build-reset-probe.sh
+  s_612bb54e93020e::t_c123a144dc4d81 1-23
+tools/s10-native/reference/native-core-prototype/build-unified-probe.sh
+  s_612bb54e93020e::t_8248134d61cb32 1-63
+tools/s10-native/reference/native-core-prototype/capture-probe.c
+  s_612bb54e93020e::t_bdaa8fc361fcc4 1-207
+tools/s10-native/reference/native-core-prototype/core-probe.c
+  s_612bb54e93020e::t_359787a410ecfd 1-78
+tools/s10-native/reference/native-core-prototype/lifecycle-probe.c
+  s_612bb54e93020e::t_28fc8c677258d3 1-107
+tools/s10-native/reference/native-core-prototype/lifetime-observer.h
+  s_612bb54e93020e::t_de4401e40f8463 1-29
+tools/s10-native/reference/native-core-prototype/lifetime-observer.patch
+  s_612bb54e93020e::t_c27f6c57483891 1-505
+tools/s10-native/reference/native-core-prototype/lifetime-probe.c
+  s_612bb54e93020e::t_ff9d62a193f7d1 1-373
+tools/s10-native/reference/native-core-prototype/named-load-observer.patch
+  s_612bb54e93020e::t_f08b76a139c840 1-40
+tools/s10-native/reference/native-core-prototype/per-core-probe.c
+  s_612bb54e93020e::t_d07f75d8433fbb 1-336
+tools/s10-native/reference/native-core-prototype/progress-evidence.patch
+  s_612bb54e93020e::t_82134c760a626f 1-876
+tools/s10-native/reference/native-core-prototype/reset-observer.patch
+  s_612bb54e93020e::t_c49a5acbca3b58 1-19
+tools/s10-native/reference/native-core-prototype/reset-probe.c
+  s_612bb54e93020e::t_a3cc3bb7a8f1f1 1-108
+tools/s10-native/reference/native-core-prototype/state-load-observer.patch
+  s_612bb54e93020e::t_4eb323773b410d 1-19
+tools/s10-native/reference/native-core-prototype/unified-probe.c
+  s_612bb54e93020e::t_499ce061e46ce8 1-2474
+tools/s10-native/reference/native-sampler-probe.c
+  s_612bb54e93020e::t_cc601a49110496 1-207
+tools/s10-native/reference/pinned-domain-read.inc
+  s_612bb54e93020e::t_243944a97c347e 1-27
+tools/s10-native/reference/wram-only.link
+  s_612bb54e93020e::t_8fd0472b2a9868 1-13
+tools/s10-research/C-SCRATCH-INVENTORY.csv
+  s_612bb54e93020e::t_631629a44d15af 1-26
+tools/s10-research/CANONICAL-SOURCES-SHA256.csv
+  s_612bb54e93020e::t_ba8c9bda8133ef 1-34
+tools/s10-research/COPIED-FILES.csv
+  s_612bb54e93020e::t_be0ae61ecd0077 1-9
+tools/s10-research/EXCLUDED-LOCAL-ARTIFACTS.md
+  s_612bb54e93020e::t_a71b79d86e2a5b 1-40
+tools/s10-research/NATIVE-PROVENANCE-INPUTS.csv
+  s_612bb54e93020e::t_53905a59a0218a 1-24
+tools/s10-research/README.md
+  s_612bb54e93020e::t_68bf4892d72fa9 1-39
+tools/s10-research/c-scratch/badge-trace-runtime/CAPTURE-PROCEDURE.md
+  s_612bb54e93020e::t_3d1e451bf93ad3 1-45
+tools/s10-research/c-scratch/badge-trace-runtime/STATE-EVIDENCE-MANIFEST-before-state5.md
+  s_612bb54e93020e::t_8131156a6e7ca2 1-38
+tools/s10-research/c-scratch/badge-trace-runtime/STATE-EVIDENCE-MANIFEST.md
+  s_612bb54e93020e::t_4bd1503c58c66c 1-40
+tools/s10-research/c-scratch/badge-trace-runtime/T5-COURSE-CORRECTION-PROPOSAL.md
+  s_612bb54e93020e::t_58b6cb7ff87efc 1-38
+tools/s10-research/c-scratch/badge-trace-runtime/capture-endpoint-once.ps1
+  s_612bb54e93020e::t_063769d15b9a9e 1-148
+tools/s10-research/c-scratch/badge-trace-runtime/capture-readonly.ps1
+  s_612bb54e93020e::t_b142de0207f5c2 1-219
+tools/s10-research/c-scratch/badge-trace-runtime/evidence/state4-endpoint-once-20261228T073833620Z.json
+  s_612bb54e93020e::t_37b07dd394e4d2 1-43
+tools/s10-research/c-scratch/badge-trace-runtime/evidence/state5-endpoint-once-20261228T080109068Z.json
+  s_612bb54e93020e::t_1c6da9d893516e 1-45
+tools/s10-research/c-scratch/badge-trace-runtime/trace.lua
+  s_612bb54e93020e::t_1c1aef6a57b15d 1-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "b217e4d9194e34fc9844454ed4570af29ba75042",
+  "prompts": {},
+  "sessions": {
+    "s_612bb54e93020e": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "35b1a731-af41-4378-85c0-44a16437cc2d",
+        "model": "unknown"
+      },
+      "human_author": "Aliaksei Mukavozchyk <krisfragerfeed@gmail.com>"
+    }
+  }
+}
