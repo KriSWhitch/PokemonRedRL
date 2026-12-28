@@ -107,7 +107,11 @@ internal class Program
                 services.AddScoped<EnvironmentProgressEvidenceConsumer>();
                 services.AddScoped<IRewardCalculatorService, RewardCalculatorService>();
                 services.AddScoped<IStatePreprocessorService, StatePreprocessorService>();
-                services.AddSingleton<IExperienceRepository, RedisExperienceRepository>();
+                services.AddSingleton<RedisExperienceRepository>();
+                services.AddSingleton<IExperienceRepository>(
+                    provider => provider.GetRequiredService<RedisExperienceRepository>());
+                services.AddSingleton<IProgressRewardCommitStore>(
+                    provider => provider.GetRequiredService<RedisExperienceRepository>());
             })
         .Build();
 

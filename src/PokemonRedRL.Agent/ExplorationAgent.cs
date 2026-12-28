@@ -140,7 +140,9 @@ public class ExplorationAgent
             Action = action,
             Reward = reward,
             NextState = _statePreprocessorService.StateToTensor(_currentState),
-            Weight = CalculatePriority(reward)
+            Weight = CalculatePriority(reward),
+            Done = false,
+            RewardContractVersion = RewardContractVersion.DisabledZero
         };
     }
 

@@ -11,6 +11,8 @@ public class RedisMaintenanceService : BackgroundService
     private readonly TimeSpan _maintenanceInterval;
     private readonly ILogger<RedisMaintenanceService> _logger;
     private readonly RedisConfig _config;
+    private string IndexName => $"{_config.KeyPrefix}idx:exp";
+    private string StreamName => $"{_config.KeyPrefix}exp:stream";
 
     public RedisMaintenanceService(
         ConnectionMultiplexer redis,
@@ -58,7 +60,7 @@ public class RedisMaintenanceService : BackgroundService
         // 2. Удаление старого индекса
         if (indexExists)
         {
-            await _db.ExecuteAsync("FT.DROPINDEX", "idx:exp", "DD");
+            await _db.ExecuteAsync("FT.DROPINDEX", IndexName, "DD");
             _logger.LogInformation("Dropped existing index");
         }
 
@@ -72,7 +74,7 @@ public class RedisMaintenanceService : BackgroundService
     {
         try
         {
-            await _db.ExecuteAsync("FT.INFO", "idx:exp");
+            await _db.ExecuteAsync("FT.INFO", IndexName);
             return true;
         }
         catch (RedisServerException ex) when (ex.Message.Contains("Unknown Index name"))
@@ -83,9 +85,9 @@ public class RedisMaintenanceService : BackgroundService
 
     private async Task CreateNewIndexAsync()
     {
-        var result = await _db.ExecuteAsync("FT.CREATE", "idx:exp",
+        var result = await _db.ExecuteAsync("FT.CREATE", IndexName,
             "ON", "STREAM",
-            "PREFIX", "1", "exp:stream",
+            "PREFIX", "1", StreamName,
             "SCHEMA",
             "priority", "NUMERIC", "SORTABLE",
             "timestamp", "NUMERIC", "SORTABLE"

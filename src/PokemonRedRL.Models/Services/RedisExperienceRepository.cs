@@ -1,5 +1,4 @@
-﻿using System.Collections.Concurrent;
-using MessagePack;
+﻿using MessagePack;
 using PokemonRedRL.Models.Configuration;
 using PokemonRedRL.Models.Experience;
 using PokemonRedRL.Models.Interfaces;
@@ -7,16 +6,82 @@ using StackExchange.Redis;
 
 namespace PokemonRedRL.Models.Services;
 
-public class RedisExperienceRepository : IExperienceRepository, IDisposable
+public class RedisExperienceRepository : IExperienceRepository, IProgressRewardCommitStore, IDisposable
 {
-    private const string MAIN_STREAM = "exp:stream";
+    private const string MainStreamSuffix = "exp:stream";
+    private const string PrioritySetSuffix = "exp:priorities";
+    private const string PROGRESS_COMMIT_SCRIPT = """
+        local keyType = redis.call('TYPE', KEYS[1]).ok
+        if keyType ~= 'none' and keyType ~= 'hash' then
+            return redis.error_reply('ledger_wrong_type')
+        end
+
+        local metadataFields = {'playthroughId', 'romSha256', 'readMapId', 'catalogVersion'}
+        local metadataCount = 0
+        for i = 1, 4 do
+            local value = redis.call('HGET', KEYS[1], metadataFields[i])
+            if value then
+                metadataCount = metadataCount + 1
+                if value ~= ARGV[i] then
+                    return redis.error_reply('ledger_metadata_conflict')
+                end
+            end
+        end
+        if metadataCount ~= 0 and metadataCount ~= 4 then
+            return redis.error_reply('ledger_metadata_incomplete')
+        end
+
+        local ledger = redis.call('HGET', KEYS[1], 'ledger')
+        local ledgerVersion = redis.call('HGET', KEYS[1], 'ledgerVersion')
+        if (metadataCount == 0 and (ledger or ledgerVersion))
+            or (metadataCount == 4 and (not ledger or not ledgerVersion)) then
+            return redis.error_reply('ledger_state_inconsistent')
+        end
+
+        local existingCommit = redis.call('HGET', KEYS[1], ARGV[9])
+        if existingCommit then
+            if existingCommit == ARGV[10] then
+                return 2
+            end
+            return redis.error_reply('commit_id_conflict')
+        end
+
+        local expectedVersion = tonumber(ARGV[5])
+        if metadataCount == 0 then
+            if expectedVersion ~= 0 or ARGV[8] ~= '' then
+                return 0
+            end
+        else
+            if tonumber(ledgerVersion) ~= expectedVersion or ledger ~= ARGV[8] then
+                return 0
+            end
+        end
+
+        redis.call(
+            'HSET', KEYS[1],
+            'playthroughId', ARGV[1],
+            'romSha256', ARGV[2],
+            'readMapId', ARGV[3],
+            'catalogVersion', ARGV[4],
+            'ledgerVersion', ARGV[6],
+            'ledger', ARGV[7],
+            ARGV[9], ARGV[10])
+        return 1
+        """;
     private readonly ConnectionMultiplexer _redis;
     private readonly IDatabase _db;
     private readonly RedisConfig _config;
+    private readonly string _mainStream;
+    private readonly string _prioritySet;
 
     public RedisExperienceRepository(RedisConfig config)
     {
+        if (!ProgressRewardCommitProtocol.IsSafeKeyPrefix(config.KeyPrefix))
+            throw new ArgumentException("Redis key prefix is malformed.", nameof(config));
+
         _config = config;
+        _mainStream = $"{config.KeyPrefix}{MainStreamSuffix}";
+        _prioritySet = $"{config.KeyPrefix}{PrioritySetSuffix}";
 
         var options = new ConfigurationOptions
         {
@@ -38,6 +103,8 @@ public class RedisExperienceRepository : IExperienceRepository, IDisposable
     {
         try
         {
+            TrainingExperiencePolicy.EnsureEligible([exp]);
+
             // Сохраняем в Stream с автоматическим ID
             var fields = new NameValueEntry[]
             {
@@ -45,10 +112,10 @@ public class RedisExperienceRepository : IExperienceRepository, IDisposable
             new("data", MessagePackSerializer.Serialize(exp)),
             new("priority", exp.Weight)
             };
-            await _db.StreamAddAsync(MAIN_STREAM, fields, messageId: "*");
+            await _db.StreamAddAsync(_mainStream, fields, messageId: "*");
 
             // Сохраняем приоритет в Sorted Set
-            await _db.SortedSetAddAsync("exp:priorities", exp.Id.ToString(), exp.Weight);
+            await _db.SortedSetAddAsync(_prioritySet, exp.Id.ToString(), exp.Weight);
         }
         catch (Exception ex)
         {
@@ -57,29 +124,267 @@ public class RedisExperienceRepository : IExperienceRepository, IDisposable
         }
     }
 
+    public async Task<ProgressRewardCommitResult> CommitProgressRewardAsync(
+        ProgressRewardCommitRequest request)
+    {
+        ProgressRewardCommitProtocol.Validate(request);
+        var commitId = ProgressRewardCommitProtocol.CreateCommitId(request);
+        var commitField = $"commit:{commitId}";
+        var ledgerKey = (RedisKey)ProgressRewardCommitProtocol.CreateLedgerKey(
+            request.NextLedger.PlaythroughId, _config.KeyPrefix);
+        var committedExperience = ProgressRewardCommitProtocol.CreateCommittedExperience(request, commitId);
+        var record = new ProgressRewardCommitRecord
+        {
+            CommitId = commitId,
+            PlaythroughId = request.NextLedger.PlaythroughId,
+            EvidenceSourceId = request.EvidenceSourceId,
+            EvidenceGeneration = request.EvidenceGeneration,
+            EvidenceSequence = request.EvidenceSequence,
+            LedgerVersion = request.NextLedger.Version,
+            ExperiencePayload = MessagePackSerializer.Serialize(committedExperience)
+        };
+        var payload = MessagePackSerializer.Serialize(record);
+        var expectedLedgerJson = request.ExpectedLedger is null
+            ? ""
+            : ProgressRewardCommitProtocol.SerializeLedger(request.ExpectedLedger);
+        var values = new RedisValue[]
+        {
+            request.NextLedger.PlaythroughId,
+            request.NextLedger.RomSha256,
+            request.NextLedger.ReadMapId,
+            request.NextLedger.RewardCatalogVersion,
+            (request.ExpectedLedger?.Version ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture),
+            request.NextLedger.Version.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ProgressRewardCommitProtocol.SerializeLedger(request.NextLedger),
+            expectedLedgerJson,
+            commitField,
+            payload
+        };
+
+        try
+        {
+            return MakeCommitResult(commitId, await ExecuteProgressCommitAsync(ledgerKey, values));
+        }
+        catch (Exception exception) when (exception is RedisTimeoutException or RedisConnectionException)
+        {
+            return await ReconcileProgressCommitAsync(
+                ledgerKey, commitField, payload, request.ExpectedLedger, commitId, values, exception, true);
+        }
+    }
+
+    public async Task<List<ModelExperience>> SampleCommittedProgressAsync(string playthroughId, int count)
+    {
+        if (count < 0) throw new ArgumentOutOfRangeException(nameof(count));
+        if (count == 0) return [];
+
+        var entries = await _db.HashGetAllAsync(
+            ProgressRewardCommitProtocol.CreateLedgerKey(playthroughId, _config.KeyPrefix));
+        if (entries.Length == 0) return [];
+
+        var ledger = DeserializeProgressRewardLedger(playthroughId, entries);
+        if (ledger is null) return [];
+        var ledgerVersion = ledger.Version;
+
+        return entries
+            .Where(entry => entry.Name.ToString().StartsWith("commit:", StringComparison.Ordinal))
+            .Select(entry =>
+            {
+                var payloadBytes = (byte[]?)entry.Value
+                    ?? throw new InvalidDataException("Progress reward commit record is missing.");
+                var record = MessagePackSerializer.Deserialize<ProgressRewardCommitRecord>(payloadBytes)
+                    ?? throw new InvalidDataException("Progress reward commit record is malformed.");
+                if (entry.Name != $"commit:{record.CommitId}"
+                    || record.PlaythroughId != playthroughId
+                    || record.LedgerVersion > ledgerVersion
+                    || record.CommitId != ProgressRewardCommitProtocol.CreateCommitId(
+                        playthroughId,
+                        record.EvidenceSourceId,
+                        record.EvidenceGeneration,
+                        record.EvidenceSequence))
+                    throw new InvalidDataException("Progress reward commit record identity is inconsistent.");
+
+                var experience = MessagePackSerializer.Deserialize<ModelExperience>(record.ExperiencePayload)
+                    ?? throw new InvalidDataException("Progress reward experience is malformed.");
+                if (experience.RewardContractVersion != RewardContractVersion.QualifiedProgressV1
+                    || !float.IsFinite(experience.Reward)
+                    || experience.Reward is < 0f or > 10f)
+                    throw new InvalidDataException("Progress reward commit contains an unsupported experience.");
+                return (record.LedgerVersion, Experience: experience);
+            })
+            .OrderByDescending(item => item.LedgerVersion)
+            .Take(count)
+            .Select(item => item.Experience)
+            .ToList();
+    }
+
+    public async Task<ProgressRewardLedgerSnapshot?> LoadProgressRewardLedgerAsync(string playthroughId)
+    {
+        var entries = await _db.HashGetAllAsync(
+            ProgressRewardCommitProtocol.CreateLedgerKey(playthroughId, _config.KeyPrefix));
+        return DeserializeProgressRewardLedger(playthroughId, entries);
+    }
+
+    private static ProgressRewardLedgerSnapshot? DeserializeProgressRewardLedger(
+        string playthroughId,
+        HashEntry[] entries)
+    {
+        if (entries.Length == 0) return null;
+
+        var fields = entries.ToDictionary(entry => entry.Name.ToString(), entry => entry.Value);
+        if (!fields.TryGetValue("playthroughId", out var storedPlaythrough)
+            || !fields.TryGetValue("romSha256", out var storedRom)
+            || !fields.TryGetValue("readMapId", out var storedReadMap)
+            || !fields.TryGetValue("catalogVersion", out var storedCatalog)
+            || !fields.TryGetValue("ledger", out var ledgerValue)
+            || !fields.TryGetValue("ledgerVersion", out var versionValue)
+            || storedPlaythrough != playthroughId
+            || storedRom != ProgressRewardCommitProtocol.RomSha256
+            || storedReadMap != ProgressRewardCommitProtocol.ReadMapId
+            || storedCatalog != ProgressRewardCommitProtocol.RewardCatalogVersion)
+            throw new InvalidDataException("Progress reward ledger metadata is incomplete or incompatible.");
+
+        var ledger = System.Text.Json.JsonSerializer.Deserialize<ProgressRewardLedgerSnapshot>(ledgerValue.ToString())
+            ?? throw new InvalidDataException("Progress reward ledger snapshot is malformed.");
+        if (!long.TryParse(versionValue.ToString(), out var ledgerVersion)
+            || ledger.Version != ledgerVersion
+            || ledger.PlaythroughId != playthroughId
+            || ledger.RomSha256 != storedRom
+            || ledger.ReadMapId != storedReadMap
+            || ledger.RewardCatalogVersion != storedCatalog
+            || !ledger.BaselineEstablished
+            || ledger.Version < 1
+            || ledger.AchievementIds is null
+            || ledger.AchievementIds.Count > 10
+            || ledger.AchievementIds.Distinct(StringComparer.Ordinal).Count() != ledger.AchievementIds.Count
+            || ledger.AchievementIds.Any(id => !ProgressRewardCommitProtocol.IsSupportedAchievement(id)))
+            throw new InvalidDataException("Progress reward ledger version is inconsistent.");
+
+        return ledger;
+    }
+
+    protected virtual Task<RedisResult> ExecuteProgressCommitAsync(RedisKey ledgerKey, RedisValue[] values) =>
+        _db.ScriptEvaluateAsync(PROGRESS_COMMIT_SCRIPT, [ledgerKey], values);
+
+    private static ProgressRewardCommitResult MakeCommitResult(string commitId, RedisResult result) =>
+        (int)result switch
+        {
+            1 => new ProgressRewardCommitResult(commitId, ProgressRewardCommitStatus.Committed),
+            2 => new ProgressRewardCommitResult(commitId, ProgressRewardCommitStatus.AlreadyCommitted),
+            0 => new ProgressRewardCommitResult(commitId, ProgressRewardCommitStatus.Conflict),
+            _ => throw new InvalidDataException("Redis returned an unknown progress reward commit status.")
+        };
+
+    private async Task<ProgressRewardCommitResult> ReconcileProgressCommitAsync(
+        RedisKey ledgerKey,
+        RedisValue commitField,
+        RedisValue payload,
+        ProgressRewardLedgerSnapshot? expectedLedger,
+        string commitId,
+        RedisValue[] values,
+        Exception cause,
+        bool allowRetry)
+    {
+        RedisValue storedCommit;
+        bool stateUnchanged;
+        try
+        {
+            storedCommit = await _db.HashGetAsync(ledgerKey, commitField);
+            stateUnchanged = storedCommit.HasValue
+                ? false
+                : await LedgerMatchesExpectedAsync(ledgerKey, expectedLedger);
+        }
+        catch (Exception exception) when (exception is RedisTimeoutException or RedisConnectionException)
+        {
+            throw new ProgressRewardCommitUncertainException(
+                commitId, new AggregateException(cause, exception));
+        }
+
+        if (storedCommit.HasValue)
+        {
+            if (storedCommit == payload)
+                return new ProgressRewardCommitResult(commitId, ProgressRewardCommitStatus.AlreadyCommitted);
+
+            throw new InvalidDataException("Deterministic progress reward commit ID contains different data.");
+        }
+
+        if (stateUnchanged && allowRetry)
+        {
+            try
+            {
+                return MakeCommitResult(commitId, await ExecuteProgressCommitAsync(ledgerKey, values));
+            }
+            catch (Exception exception) when (exception is RedisTimeoutException or RedisConnectionException)
+            {
+                return await ReconcileProgressCommitAsync(
+                    ledgerKey, commitField, payload, expectedLedger, commitId, values,
+                    new AggregateException(cause, exception), false);
+            }
+        }
+
+        throw new ProgressRewardCommitUncertainException(commitId, cause);
+    }
+
+    private async Task<bool> LedgerMatchesExpectedAsync(
+        RedisKey ledgerKey,
+        ProgressRewardLedgerSnapshot? expectedLedger)
+    {
+        var keyType = await _db.KeyTypeAsync(ledgerKey);
+        if (expectedLedger is null)
+            return keyType == RedisType.None;
+        if (keyType != RedisType.Hash) return false;
+
+        var values = await _db.HashGetAsync(
+            ledgerKey,
+            ["playthroughId", "romSha256", "readMapId", "catalogVersion", "ledgerVersion", "ledger"]);
+        return values[0] == expectedLedger.PlaythroughId
+            && values[1] == expectedLedger.RomSha256
+            && values[2] == expectedLedger.ReadMapId
+            && values[3] == expectedLedger.RewardCatalogVersion
+            && values[4] == expectedLedger.Version.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            && values[5] == ProgressRewardCommitProtocol.SerializeLedger(expectedLedger);
+    }
+
     public async Task<List<ModelExperience>> SamplePrioritizedAsync(int count)
     {
         try
         {
-            var entries = await _db.SortedSetRangeByScoreAsync(
-                "exp:priorities",
-                start: 0.5,
-                stop: double.PositiveInfinity,
-                exclude: Exclude.None,
-                order: Order.Descending,
-                skip: 0,
-                take: count
-            );
+            if (count <= 0) return new List<ModelExperience>();
 
-            // 4. Проверка на null и валидность данных
-            if (entries == null) return new List<ModelExperience>();
+            var byId = (await ReadTrainableExperiencesAsync(_config.MaxStreamLength))
+                .GroupBy(experience => experience.Id)
+                .ToDictionary(group => group.Key, group => group.First());
+            var result = new List<ModelExperience>(count);
+            const int pageSize = 500;
+            long skip = 0;
 
-            return entries
-                .Where(entry => entry.HasValue)
-                .Select(entry =>
-                    MessagePackSerializer.Deserialize<ModelExperience>((byte[])entry)
-                )
-                .ToList();
+            while (result.Count < count)
+            {
+                var ids = await _db.SortedSetRangeByScoreAsync(
+                    _prioritySet,
+                    start: 0.5,
+                    stop: double.PositiveInfinity,
+                    exclude: Exclude.None,
+                    order: Order.Descending,
+                    skip: skip,
+                    take: pageSize);
+
+                if (ids.Length == 0) break;
+
+                foreach (var id in ids)
+                {
+                    if (Guid.TryParse(id.ToString(), out var experienceId)
+                        && byId.TryGetValue(experienceId, out var experience))
+                    {
+                        result.Add(experience);
+                        if (result.Count == count) break;
+                    }
+                }
+
+                skip += ids.Length;
+                if (ids.Length < pageSize) break;
+            }
+
+            return result;
         }
         catch (RedisServerException ex) when (ex.Message.Contains("unknown command"))
         {
@@ -96,38 +401,53 @@ public class RedisExperienceRepository : IExperienceRepository, IDisposable
     {
         try
         {
-            const int PAGE_SIZE = 500; // Ограничиваем размер пачки
-            var entries = new List<StreamEntry>();
-            RedisValue lastId = "0-0"; // Начальный курсор
-
-            while (true)
-            {
-                var page = await _db.StreamRangeAsync(
-                    MAIN_STREAM,
-                    minId: lastId,
-                    maxId: "+", // Все записи после lastId
-                    count: PAGE_SIZE,
-                    messageOrder: Order.Descending
-                );
-
-                if (page.Length == 0) break;
-
-                entries.AddRange(page);
-                lastId = page.Last().Id;
-
-                if (count != -1 && entries.Count >= count) break;
-            }
-
-            return entries
-                .Take(count == -1 ? _config.BatchSize : count)
-                .Select(e => MessagePackSerializer.Deserialize<ModelExperience>(e["data"]))
-                .ToList();
+            var limit = count == -1 ? _config.BatchSize : Math.Max(0, count);
+            return await ReadTrainableExperiencesAsync(limit);
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"SampleAsync error: {ex.Message}");
-            return new List<ModelExperience>();
+            Console.WriteLine($"SampleAsync error: {ex}");
+            throw;
         }
+    }
+
+    private async Task<List<ModelExperience>> ReadTrainableExperiencesAsync(int limit)
+    {
+        var result = new List<ModelExperience>(Math.Max(0, limit));
+        if (limit <= 0) return result;
+
+        const int pageSize = 500;
+        RedisValue upperBound = "+";
+        var firstPage = true;
+
+        while (result.Count < limit)
+        {
+            var page = await _db.StreamRangeAsync(
+                _mainStream,
+                minId: "-",
+                maxId: upperBound,
+                count: pageSize,
+                messageOrder: Order.Descending);
+
+            if (page.Length == 0) break;
+
+            var startIndex = !firstPage && page[0].Id == upperBound ? 1 : 0;
+            for (var index = startIndex; index < page.Length && result.Count < limit; index++)
+            {
+                var experience = MessagePackSerializer.Deserialize<ModelExperience>(page[index]["data"]);
+                if (TrainingExperiencePolicy.IsEligible(experience))
+                    result.Add(experience);
+            }
+
+            if (page.Length < pageSize) break;
+
+            var nextUpperBound = page[^1].Id;
+            if (nextUpperBound == upperBound) break;
+            upperBound = nextUpperBound;
+            firstPage = false;
+        }
+
+        return result;
     }
 
     public async Task UpdatePrioritiesAsync(Dictionary<Guid, float> updates)
@@ -140,7 +460,7 @@ public class RedisExperienceRepository : IExperienceRepository, IDisposable
             {
                 // Добавляем команду в транзакцию БЕЗ await
                 _ = transaction.SortedSetAddAsync(
-                    "exp:priorities",
+                    _prioritySet,
                     id.ToString(),
                     priority,
                     When.Always, // Всегда перезаписывать

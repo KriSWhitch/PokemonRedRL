@@ -35,6 +35,9 @@ public class ModelExperience
     [Key(6)]
     public bool Done { get; set; }
 
+    [Key(7)]
+    public RewardContractVersion RewardContractVersion { get; set; }
+
     public ModelExperience()
     {
         Id = Guid.NewGuid(); // Гарантированная инициализация
