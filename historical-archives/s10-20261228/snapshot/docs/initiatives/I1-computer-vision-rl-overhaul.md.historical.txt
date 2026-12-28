@@ -1,0 +1,100 @@
+# I1 — Computer-Vision + RL Overhaul
+
+**ID:** I1
+**Tracking:** See [Work Items Registry](../WORK_ITEMS.md) for status, branch, progress, dependencies, and next work.
+
+## Outcome
+
+Build an agent that learns to play Pokemon Red from visual observations and its own interaction history. RAM is an environment-side source for verified progress rewards, termination and research metrics, not a policy input. Retain the .NET, TorchSharp, Redis and mGBA stack, deliberate learner selection, recoverable checkpoints and verified backend foundation. The objective is all eight badges and verified game completion; short learning runs demonstrate pipeline operation, not a promise of full-game mastery. Full headless-emulator Docker startup remains S16, outside the16 core-story completion gates.
+
+## Approved Course Correction (2026-10-30)
+
+The user explicitly approved pixels/history for the model and RAM for progress evaluation, and authorized revising the affected plans; [ADR-0005](../adr/ADR-0005-visual-policy-ram-progress-boundary.md) records the boundary. Replace the old mandatory14-feature fusion and hand-authored visual context classifier with that separation. S9 remains completed capture/preprocessing infrastructure; its historical compatibility checks are not new learner requirements. S12 becomes optional generic novelty. S10 verifies the emulator truth source; new S22 owns the progress/reward contract; S11 owns the visual learner, temporal memory and online interaction loop. Do not expand visual-template research or silently reuse old learner/reward behavior. Detailed design/build approvals remain required for the revised stories.
+
+## Approved Runtime Course Correction (2026-10-31)
+
+The user permitted live access, a project-owned mGBA build/fork if useful, and the proposed work-structure/document changes. mGBA is the current engineering basis, not a fixed 0.10.5 distribution or manual-attachment requirement. Prefer a suitable upstream build; S10 may include minimal native lifecycle integration needed for verified evidence, with reproducible provenance and actual build/capability/transition checks. Existing save/State files and user sessions remain protected; isolated working copies enable bounded verification without authorizing training or data migration.
+
+The future operator workflow is ControlPanel startup from an enabled saved profile, owned emulator instances, automatic ROM/State/battery-save/Lua bootstrap, then interactive emulator views inside the application. E3 owns S23 managed sessions and S24 embedded views as follow-on work, outside the unchanged 16 core-story gates. This is separate from S18 previews, S16 headless Docker and S17 P/Invoke. Historical S3/S9 delivery remains complete; changed capture/render/input integration requires its own approved design and evidence, not an assumed pass from old PrintWindow results.
+
+## Initiative Success Signals
+
+- Policy inputs contain only images and permitted own-interaction history; no RAM features, event IDs, progress counters or reward components enter action selection. A leakage test holds observations/history fixed while varying RAM and requires identical policy inputs and deterministic evaluation outputs.
+- The S1 capture mechanism is sustained and measured against the training cadence by S9; latency, dropped frames, and supported concurrency are reported rather than inferred from the 3-window spike.
+- Verified badge/story/completion rewards are attributed once per achievement in a logical playthrough; repeated reads and recovery/reload cannot manufacture payouts. Optional novelty is separately bounded and cannot be reported as story progress.
+- S11 demonstrates capture -> action -> observation -> reward -> actual parameter update against mGBA, with learning/evaluation modes and temporal-state boundaries tested. Full-game success is measured by verified achievements and completion across declared runs, not inferred from a short smoke test.
+- S11 measures actual visual/temporal training VRAM and Redis observation/sequence costs against a finite storage budget and records residual limits. Storage reduction must preserve encoder-gradient and version validity; cached embeddings are not an automatic fallback.
+- Versioned checkpoints resume with their training metadata; regression tests/manual checks cover the agreed high-risk boundaries.
+- The solution builds after each story. Docker Compose continues to start Redis and the Agent; full headless-mGBA-in-Docker remains explicitly assigned to S16, not silently counted as complete here.
+
+## Child Epics
+
+Each Epic owns its child user stories and has a long-lived branch cut from this Initiative branch. Story branches are cut from their Epic branch. Completed historical work is recorded in its Epic but is not replayed through the new branch hierarchy.
+
+| ID | Epic | Outcome |
+|---|---|---|
+| E1 | [Vision perception and pipeline](../epics/E1-vision-perception.md) | Reliable visual input and optional bounded generic novelty. |
+| E2 | [RL training and models](../epics/E2-rl-training-and-models.md) | Visual temporal learning, verified progress rewards and recoverable checkpoints. |
+| E3 | [Emulator integration and runtime](../epics/E3-emulator-integration-runtime.md) | Verified selected-build emulator contract; separate follow-on managed desktop runtime and interactive views. |
+| E4 | [Reliability and validation](../epics/E4-reliability-validation.md) | Buildable, testable, documented platform. |
+
+The Initiative is complete only after all four Epics are complete, archived, and merged into this branch. Then the Initiative itself is archived and merged into the configured base branch (`development`). Promotion from `development` to `main` is manual and outside this workflow.
+
+## Confirmed Decisions
+
+| Decision | Rationale |
+|---|---|
+| Keep mGBA as the basis and TorchSharp | Existing integration and C# ML stack remain useful; upstream upgrades or a minimal project-owned mGBA build/fork are permitted when simpler to verify. Pin each selected build, not the product permanently to 0.10.5. |
+| Retain S9's OS-level `PrintWindow` baseline | S1 measured ~141–145 Hz, versus ~1 Hz for `emu:screenshot()`. Future embedding/render changes need an explicit integration decision and new capture evidence; these historical rates are not promises for another build/path. |
+| Visual policy, environment-side RAM | Images and own-interaction history reach the model; validated RAM reaches reward/metrics/termination only. The previous14-feature fusion is historical, not the target. Reuse S9 preprocessing where suitable; S11 must settle temporal memory and measure its costs. |
+| Keep Redis | It supports the current replay and shared-parameter use cases without another datastore. |
+| Preserve historical runtime without making it the target | S9 diagnostics and the old disabled runtime remain available until deliberately changed; the new visual learner must not fall back to RAM policy input when capture fails. |
+| Use Double DQN + Dueling Heads + Noisy Nets for the vision-enabled learner | Accepted by the [RL algorithm ADR](../adr/ADR-0002-rl-algorithm-review.md); PPO remains a separate experiment. |
+| Treat P/Invoke as a later spike | Keep TCP+Lua as the working fallback until API stability is demonstrated. |
+
+## Source Artifacts
+
+- [Epic roadmap review brainstorm](../../_bmad-output/archive/brainstorms/BR-0001-epic-roadmap-review.md)
+- [Full architecture review brainstorm](../../_bmad-output/archive/brainstorms/BR-0002-full-architecture-review.md)
+- [Frame-capture evidence](../stories/archive/S1-frame-capture-spike.md)
+- [Vision representation ADR](../adr/ADR-0001-vision-representation.md)
+- [RL algorithm ADR](../adr/ADR-0002-rl-algorithm-review.md)
+
+## Completed Baseline
+
+- [S1 frame-capture spike](../stories/archive/S1-frame-capture-spike.md), [S2 pre-overhaul cleanup](../stories/archive/S2-pre-overhaul-cleanup.md), [S3 ControlPanel MVP](../stories/archive/S3-controlpanel-mvp.md), [S4 .NET modernization](../stories/archive/S4-net-package-modernization.md), [S5 Docker Compose](../stories/archive/S5-docker-containerization.md), [S6 OpenCV removal](../stories/archive/S6-remove-opencv-adopt-torchvision.md), [S7 vision representation](../stories/archive/S7-design-vision-representation.md), and [S8 RL algorithm review](../stories/archive/S8-rl-algorithm-review.md) are complete.
+- The selected learner is Double DQN + Dueling Heads + Noisy Nets. PPO remains an experiment, not the current implementation.
+
+## Future Candidates
+
+These are not part of the 16-story Initiative completion count. Start a new Initiative or explicitly add them through a scope update before implementation:
+
+- S16 — Headless mGBA in Docker.
+- S17 — P/Invoke spike for mGBA core.
+- S18 — ControlPanel screenshot grid.
+- S19 — PPO + LSTM experiment.
+- S23 — Managed emulator sessions: profile-based ControlPanel startup, owned instances and automatic ROM/save/State/Lua bootstrap.
+- S24 — Embedded interactive emulator views with verified input/focus, geometry, capture and cleanup.
+
+See WORK_ITEMS for the authoritative scope and dependency edges for these candidates.
+
+S16 evaluates a Linux headless mGBA build without Qt/SDL, container networking to the Agent, and the full-stack `docker compose up` target. S17 tests `mCoreInitConfig`/`mCoreLoadROM` through P/Invoke with TCP+Lua retained as fallback. S18 adds a Lua screenshot command and a single ControlPanel grid at the planned per-agent refresh rate. S19 ports CleanRL PPO with LSTM to TorchSharp and evaluates it against the navigation task; it is not the selected S11 algorithm.
+
+S23 and S24 have intent, observable done signals, constraints and non-goals in [E3](../epics/E3-emulator-integration-runtime.md#approved-desktop-runtime-envelopes-2026-10-31). They do not depend on S16/S17 and do not silently expand the current learner/evidence critical path. S24 is interactive runtime integration, not another name for S18's read-only grid.
+
+## Cross-Epic Risks
+
+| Risk | Severity | Mitigation |
+|---|---|---|
+| Tensor leaks grow with frame tensors | High | DisposeScope review and soak tests in S9/S11. |
+| Redis payload size grows with stored frames/history | High | Measure observation/sequence cost for the target workload against a finite memory budget in S11. Approve bounded retention/representation without silently replacing trainable-encoder replay with stale embeddings. |
+| S8 VRAM budget is theoretical rather than a measured live baseline | Medium | Measure peak CNN training memory in S11 when CUDA is available; if unavailable, record the blocker and keep the capacity assumption explicit. |
+| Broader test infrastructure and CI remain incomplete | Medium | Reuse Vision.Tests where available on the owning branch; otherwise approve suitable test infrastructure in that story's plan. S9 is available in the I1 baseline after the approved interim integration. S14 owns broader infrastructure. |
+| RAM fields are wrong, stale or ROM-specific | High | S10 pins ROM identity and validates reads against observed transitions; S22 rejects invalid evidence and versions the reward/event catalog. No guessed address, raw flag or old battle/HP field is trusted by default. |
+| Visual partial observability and sparse rewards impede learning | High | S11 verifies temporal context and records learning curves across declared seeds/checkpoints. S22 selects sparse meaningful milestones; optional S12 is an ablatable auxiliary, not proof of progress. |
+| Privileged data leaks into policy or replay observations | High | Separate actor and environment contracts; test RAM perturbations, serialized observations and evaluation. Progress diagnostics remain outside policy tensors and temporal inputs. |
+| mGBA C API changes | Medium | Pin version and retain TCP+Lua fallback. |
+
+## Scope Changes
+
+Material changes to this Initiative update this file and affected Epics before child stories proceed. Do not silently add scope to an active story.
