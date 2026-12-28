@@ -6,6 +6,8 @@ description: 'Start or resume a repository BMAD flow, choose Quick or Full deliv
 
 Use this prompt as the single entry point for starting or resuming an Initiative, Epic, User Story, or Bug flow. Resolve hierarchy paths, ID prefixes, and branch prefixes from `_bmad/config.toml` and project constraints from repository instructions. It creates or resumes a local branch and routes to repository prompts without external tracker, MCP, or Forge requirements.
 
+When this procedure is invoked as a project skill, follow the corresponding named skill at `[paths].skills_dir/<name>/SKILL.md` wherever the routing instructions below name a phase prompt. When invoked as a VS Code prompt, follow the named prompt under `[paths].prompts_dir`. Both representations contain the complete same procedure; do not claim a skill or prompt was invoked unless it actually was.
+
 ## Start or Resume
 
 1. Respond in the language the user is using. Keep that language for the rest of the flow unless they ask to switch.

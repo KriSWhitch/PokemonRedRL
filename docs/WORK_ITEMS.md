@@ -11,9 +11,9 @@ IDs are project-global, sequential by type, stable, and never reused or renumber
 |---|---|---|
 | Initiative | I1 | I2 |
 | Epic | E1-E4 | E5 |
-| Story/Bug | S0, S1-S19, S21-S22 | S23 |
+| Story/Bug | S0, S1-S19, S21-S25 | S26 |
 | Retired Story ID | S20 (mistaken migration allocation; never reuse) | - |
-| ADR | ADR-0001-ADR-0007 | ADR-0008 |
+| ADR | ADR-0001-ADR-0008 | ADR-0009 |
 | Brainstorm | BR-0001-BR-0002 | BR-0003 |
 
 Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S8, T6=S9, T7=S10, T8=S11, T9=S12, T10=S13, T11=S14, T12=S15, T13=S16, T14=S17, T15=S18, T16=S19. S0 is the historical repository refactor; S20 is retired and never reused; S21 is the Copilot BMAD workflow.
@@ -64,6 +64,8 @@ These IDs are allocated, but the work is outside I1 completion scope unless the 
 | S17 | P/Invoke spike for mGBA core | E3 | Follow-on | Planned | S16 | - | `story/s17-mgba-pinvoke-spike` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#future-candidates) |
 | S18 | ControlPanel screenshot grid | E3 | Follow-on | Planned | S9 | - | `story/s18-controlpanel-screenshot-grid` | Not created | [Initiative detail](initiatives/I1-computer-vision-rl-overhaul.md#future-candidates) |
 | S19 | PPO + LSTM experiment | E2 | Follow-on | Planned | S11 | - | `story/s19-ppo-lstm-spike` | Not created | [Epic detail](epics/E2-rl-training-and-models.md#future-candidate) |
+| S23 | Managed emulator sessions | E3 | Follow-on | Planned | - | - | - | Not created | [Allocation checkpoint](#approved-runtime-course-correction-2026-10-31) |
+| S24 | Embedded emulator views | E3 | Follow-on | Planned | - | - | - | Not created | [Allocation checkpoint](#approved-runtime-course-correction-2026-10-31) |
 
 ## Standalone and Historical Stories
 
@@ -71,6 +73,7 @@ These IDs are allocated, but the work is outside I1 completion scope unless the 
 |---|---|---|---|---|---|---|
 | S0 | Repository refactor and PROJECT_OVERVIEW documentation | Standalone, historical | - | Done | Historical; branch not tracked | [Archive](stories/archive/S0-repo-refactor-project-overview.md) |
 | S21 | GitHub Copilot BMAD workflow | Standalone | `story/s21-copilot-bmad-workflow` | Done | Merged into development | [Archive](stories/archive/S21-copilot-bmad-workflow.md) |
+| S25 | Copilot BMAD skills portability | Standalone | `story/s25-copilot-bmad-skills` | Done | Merged into `development` | [Archive](stories/archive/S25-copilot-bmad-skills.md) |
 
 No active Bugs are registered. New Bugs use the next global `S<n>` and appear in their owning Epic's child list and the corresponding section above.
 

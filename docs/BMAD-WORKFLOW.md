@@ -1,16 +1,32 @@
 # BMAD Workflow for PokemonRedRL
 
-This is the short operating guide for taking work from an idea to a reviewed commit with GitHub Copilot. The canonical entry point is `/start-flow`; the phase prompts in `.github/prompts/` contain the detailed procedures.
+This is the short operating guide for taking work from an idea to a reviewed commit with GitHub Copilot. The entry procedure is `start-flow`; complete matching procedures live in `.github/prompts/` and `.github/skills/`.
 
 ## Scope
 
-This repository uses the project-local BMAD adaptation in `.github/prompts/`, `.github/agents/`, and `_bmad/config.toml`. It does not install or depend on the AI Forge platform, `vsdlc`, external issue trackers, Figma, TMS, MCP servers, telemetry hooks, or Forge flow records. Work items, decisions, and plans are managed in this repository and in the conversation.
+This repository uses the project-local BMAD adaptation in `.github/prompts/`, `.github/skills/`, `.github/agents/`, and `_bmad/config.toml`. It does not install or depend on the AI Forge platform, `vsdlc`, external issue trackers, Figma, TMS, MCP servers, telemetry hooks, or Forge flow records. Work items, decisions, and plans are managed in this repository and in the conversation.
+
+## Client support and maintaining pairs
+
+The full prompt procedures remain available to VS Code's Local harness. Project skills contain the same complete procedures for skills-capable clients. In Local's slash menu, the generated skill entry has a `Skill: ` description prefix; select the desired entry rather than assuming a typed same-name command picks the prompt or skill. Where a client omits descriptions or resolves a name without selection, the distinction is not guaranteed. Skills can also load when relevant; behavior differs by harness. VS Code documents its Local harness as deprecated, with prompt files limited to that harness; see the [prompt-file reference](https://code.visualstudio.com/docs/agent-customization/prompt-files). [GitHub's skill documentation](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills) lists supported Copilot surfaces. A fresh client session may be needed after changes.
+
+| Surface | Documented support | S25 runtime evidence (2026-12-28) |
+|---|---|---|
+| VS Code Local | Prompt files and skills; Local is deprecated. | VS Code 1.144.1's customizations editor showed all 17 workspace prompts and skills. After labeling, `/start-flow` showed the original prompt description and a separately labeled `Skill:` description. Clicking the labeled suggestion closed the menu, but did not establish which procedure would execute. No command was submitted; invocation and other slash names remain unverified. |
+| VS Code Copilot harness | Project skills; prompt files do not run in this harness. | Not tested; same-name discovery and invocation remain unverified. |
+| Copilot CLI | Project skills. | Desktop-bundled CLI 1.0.126-4 discovers all 17 as enabled project skills using `skill list --json` from this worktree. In a separate synthetic fixture, authenticated runs invoked exact copies of `bmad-help`, `start-flow` and `bmad-commit` with no shell or write tool. Git-gate behavior under normal permissions remains unverified. The separate PATH shim reports the CLI is not installed. |
+| Copilot app | Project skills. | This S25 app session lists all 17 project skill names and loaded `bmad-correct-course` from this worktree. The coordinator reports that a separate fresh app session at commit `dcff89690c318d7b4292fcd42434b064d2552034` discovered all 17 project skills and loaded `bmad-help`; the other skills were not invoked in that session. New worktrees must start from a commit containing these skills; an existing session may retain its earlier catalog. |
+| Copilot cloud agent | Project skills. | Not tested; no cloud task was launched. |
+
+Maintain procedures in their complete `.github/prompts/<name>.prompt.md` files. After any prompt edit, run `pwsh -NoProfile -File tools/bmad/Sync-Skills.ps1 -Write` and review the generated `.github/skills/<name>/SKILL.md` changes. The generator adds `Skill: ` only to the skill description; prompt descriptions and both procedure bodies stay intact. Before review, run `pwsh -NoProfile -File tools/bmad/Sync-Skills.ps1` and `pwsh -NoProfile -File tools/bmad/Test-SyncSkills.ps1`. The check fails for missing, changed or unregistered BMAD pairs; update the inventory in both scripts when intentionally adding a workflow. It compares procedure text and metadata but does not prove a client actually discovers or executes it. Never weaken a human approval gate merely to make the copies match. See [ADR-0008](adr/ADR-0008-copilot-bmad-skills.md).
+
+For subsequent Copilot app work, start a repository session from a branch that contains the committed `.github/skills/` files, then use the relevant skill by name or request its workflow. Do not assume a worktree based on an older commit contains another session's uncommitted changes. The client decides when to load relevant skills; check the session's available skills if discovery is in doubt.
 
 The workflow adopts ForgeAI's useful delivery ideas: one clear route per work item, Quick/Full selection based on decisions needed before coding, explicit human approval gates, parent-based branches, and upward archive/merge. It does not import Forge-specific branch automation, artifact tracking, or integrations.
 
 ## Start or Resume
 
-Use `/start-flow`, or ask in natural language: "start flow", "begin work", "начни работу", "запусти процесс", "запусти BMAD", or a similar phrase. These phrases invoke the same prompt; Copilot does not provide multiple slash aliases for one prompt file.
+Use `start-flow`, or ask in natural language: "start flow", "begin work", "начни работу", "запусти процесс", "запусти BMAD", or a similar phrase. These requests refer to the same procedure; whether a prompt or skill loads depends on the client and selection. Prompt files do not create multiple slash aliases.
 
 The entry prompt reads `docs/PROJECT_SPEC.md` first, classifies the work level, checks the current branch and worktree, asks Quick/Full for User Stories, resolves the parent, and creates or resumes a local branch. It never stashes, commits, pushes, or merges automatically.
 
