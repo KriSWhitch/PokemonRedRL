@@ -23,5 +23,6 @@
     <Compile Include="..\PokemonRedRL.ControlPanel\Models\AgentSlot.cs" Link="ControlPanel\AgentSlot.cs" />
     <Compile Include="..\PokemonRedRL.ControlPanel\Models\Enums.cs" Link="ControlPanel\Enums.cs" />
     <Compile Include="..\PokemonRedRL.ControlPanel\Services\RunManifestService.cs" Link="ControlPanel\RunManifestService.cs" />
+    <Compile Include="..\PokemonRedRL.ControlPanel\Services\EmulatorPingProbe.cs" Link="ControlPanel\EmulatorPingProbe.cs" />
   </ItemGroup>
 </Project>

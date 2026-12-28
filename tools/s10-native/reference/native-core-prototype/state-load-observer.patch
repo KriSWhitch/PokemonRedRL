@@ -1,0 +1,19 @@
+--- a/src/gb/core.c
++++ b/src/gb/core.c
+@@ -769,3 +769,16 @@
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++static void (*s10StateLoadObserver)(struct mCore*);
++
++void S10ProbeSetStateLoadObserver(void (*observer)(struct mCore*)) {
++	s10StateLoadObserver = observer;
++}
++#endif
++
+ static bool _GBCoreLoadState(struct mCore* core, const void* state) {
++#ifdef S10_NATIVE_LIFECYCLE_PROBE
++	if (s10StateLoadObserver) {
++		s10StateLoadObserver(core);
++	}
++#endif
+ 	return GBDeserialize(core->board, state);
+ }

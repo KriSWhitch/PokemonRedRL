@@ -97,8 +97,14 @@ internal class Program
                 services.AddScoped<ConnectionManager>();
                 services.AddScoped<SocketProtocol>();
                 services.AddScoped<GameStateSerializer>();
+                services.AddScoped<ProgressEvidenceSerializer>();
+                services.AddScoped<ProgressEvidenceRuntimeAttestor>(provider =>
+                    new ProgressEvidenceRuntimeAttestor(provider.GetRequiredService<NetworkConfig>()));
                 services.AddScoped<ExplorationAgent>();
                 services.AddScoped<IEmulatorClient, MGBAEmulatorClient>();
+                services.AddScoped<IButtonCommandClient, MGBAEmulatorClient>();
+                services.AddScoped<IProgressEvidenceClient, MGBAProgressEvidenceClient>();
+                services.AddScoped<EnvironmentProgressEvidenceConsumer>();
                 services.AddScoped<IRewardCalculatorService, RewardCalculatorService>();
                 services.AddScoped<IStatePreprocessorService, StatePreprocessorService>();
                 services.AddSingleton<IExperienceRepository, RedisExperienceRepository>();

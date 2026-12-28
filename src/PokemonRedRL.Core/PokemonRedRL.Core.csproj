@@ -14,6 +14,7 @@
   <ItemGroup>
     <ProjectReference Include="..\PokemonRedRL.DAL\PokemonRedRL.DAL.csproj" />
     <ProjectReference Include="..\PokemonRedRL.Utils\PokemonRedRL.Utils.csproj" />
+    <InternalsVisibleTo Include="PokemonRedRL.Vision.Tests" />
   </ItemGroup>
 
 </Project>
