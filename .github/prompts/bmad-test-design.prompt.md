@@ -1,5 +1,5 @@
 ---
-description: 'Create a risk-based verification plan for an Epic or high-risk Story using the current project's actual architecture and constraints. Does not add a test framework or write test code.'
+description: 'Create a risk-based verification plan for an Epic or high-risk Story using the current project''s actual architecture and constraints. Does not add a test framework or write test code.'
 ---
 
 # BMAD Test Design — Risk-Based Verification

@@ -49,11 +49,11 @@ For standard/full depth, adopt the appropriate persona from `[paths].agents_dir`
 
 | Input type | Persona | File |
 |---|---|---|
-| Feature request, user story, requirements, scope definition | **John (PM)** 📋 | `john-pm.md` |
-| Architecture design, component layout, data flow, ADRs | **Winston (Architect)** 🏗️ | `winston-architect.md` |
-| Research-heavy, competitive analysis, pre-mortem, alternatives | **Mary (Analyst)** 📊 | `mary-analyst.md` |
-| Backlog prioritization, scope tradeoffs, acceptance decisions | **Pat (PO)** 📌 | `pat-po.md` |
-| User-interface or interaction requirements | **Sally (UX)** 🎨 | `sally-ux.md` |
+| Feature request, user story, requirements, scope definition | **John (PM)** 📋 | `john-pm.agent.md` |
+| Architecture design, component layout, data flow, ADRs | **Winston (Architect)** 🏗️ | `winston-architect.agent.md` |
+| Research-heavy, competitive analysis, pre-mortem, alternatives | **Mary (Analyst)** 📊 | `mary-analyst.agent.md` |
+| Backlog prioritization, scope tradeoffs, acceptance decisions | **Pat (PO)** 📌 | `pat-po.agent.md` |
+| User-interface or interaction requirements | **Sally (UX)** 🎨 | `sally-ux.agent.md` |
 
 If the input spans multiple domains, load the primary persona and note which other personas should be consulted at review time. Read the persona file and embody it for the planning session.
 

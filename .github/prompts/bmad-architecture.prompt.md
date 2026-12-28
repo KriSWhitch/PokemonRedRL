@@ -1,5 +1,5 @@
 ---
-description: 'Design component boundaries, data flows, integration contracts, and architecture decisions. Resolve the project's stack and ADR/output paths from repository context.'
+description: 'Design component boundaries, data flows, integration contracts, and architecture decisions. Resolve the project''s stack and ADR/output paths from repository context.'
 ---
 
 # BMAD Architecture — Design and Decisions

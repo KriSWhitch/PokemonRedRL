@@ -2,7 +2,7 @@
 
 ## Current Entry Point
 
-Start or resume project work with GitHub Copilot's `/start-flow` prompt. It checks project state and routes to the existing phase prompts. Russian natural-language requests such as "начни работу" or "запусти BMAD" activate the same entry point; they are not separate slash aliases.
+Start or resume project work with GitHub Copilot's `start-flow` procedure. The full prompt remains available to VS Code's supported Local harness; an equivalent project skill is available to skills-capable clients. Russian natural-language requests such as "начни работу" or "запусти BMAD" describe the same entry point; client invocation and discovery vary.
 
 The authoritative process is [BMAD-WORKFLOW.md](BMAD-WORKFLOW.md). This file records the migration from the original custom prompts and is not a second workflow specification.
 
@@ -46,13 +46,14 @@ _bmad/
 _bmad-output/                ← future BMAD artifacts go here
 .github/
 ├── agents/
-│   ├── amelia-dev.md        ← Developer persona (💻)
-│   ├── john-pm.md           ← PM persona (📋)
-│   ├── winston-architect.md ← Architect persona (🏗️)
-│   ├── mary-analyst.md      ← Analyst persona (📊)
-│   ├── sally-ux.md          ← UX Designer persona (🎨)
-│   ├── pat-po.md            ← Product Owner persona (📌) — NEW
-│   └── quinn-qa.md          ← QA persona (🧪) — NEW
+│   ├── amelia-dev.agent.md        ← Developer persona (💻)
+│   ├── john-pm.agent.md           ← PM persona (📋)
+│   ├── winston-architect.agent.md ← Architect persona (🏗️)
+│   ├── mary-analyst.agent.md      ← Analyst persona (📊)
+│   ├── sally-ux.agent.md          ← UX Designer persona (🎨)
+│   ├── pat-po.agent.md            ← Product Owner persona (📌)
+│   └── quinn-qa.agent.md          ← QA persona (🧪)
+├── skills/                  ← Independent SKILL.md copy per procedure
 ├── prompts/
 │   ├── start-flow.prompt.md      ← Start/resume router for the BMAD workflow
 │   ├── bmad-help.prompt.md       ← Current-state and next-command guide
@@ -131,4 +132,4 @@ For new work, start with `/start-flow`. The examples below show the phase prompt
 
 ## No Dependencies
 
-This is a **pure file-based adaptation**. No `npm install`, no `npx`, no Python/`uv`, no external tools. Everything works through GitHub Copilot's native `.github/prompts/` mechanism.
+The workflow artifacts are file-based and do not require an external BMAD runtime. The optional maintenance and parity checks use PowerShell; prompt and skill use do not run the generator. See [BMAD-WORKFLOW.md](BMAD-WORKFLOW.md#client-support-and-maintaining-pairs) for client limits and synchronization.

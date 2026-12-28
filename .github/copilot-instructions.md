@@ -114,13 +114,13 @@ Environment variables for the Agent container:
 
 Generic Copilot agents must load project-specific facts from this section and the referenced documents; do not copy this project's stack, paths, risks, metrics, or status into reusable persona files. When reusing the agent files in another repository, adapt this section and the repository's instructions only.
 
-`_bmad/config.toml [paths]` is the authoritative document/path map. It covers repository instructions, agents/prompts, project state and overview, codebase/workflow maps, ADRs, Initiative/Epic/Story records and archives, solution entry point, and brainstorm/spec/retrospective/UX artifacts. `[ids]` defines separate stable sequences for work items, ADRs, and brainstorms; `docs/PROJECT_SPEC.md` is the registry for allocated IDs and artifact status. Resolve exact paths and ID policy there rather than duplicating them in reusable agents or prompts. Repository rules, stack, build/test commands, and verified engineering constraints live in this file. When reusing the agents or prompts in another repository, adapt the repo instructions and `[paths]`/`[ids]` map rather than editing role or workflow logic.
+`_bmad/config.toml [paths]` is the authoritative document/path map. It covers repository instructions, agents, prompts and skills, project state and overview, codebase/workflow maps, ADRs, Initiative/Epic/Story records and archives, solution entry point, and brainstorm/spec/retrospective/UX artifacts. `[ids]` defines separate stable sequences for work items, ADRs, and brainstorms; `docs/WORK_ITEMS.md` owns ID allocation and `docs/PROJECT_SPEC.md` records decision artifact status. Resolve exact paths and ID policy there rather than duplicating them in reusable agents or procedures. Repository rules, stack, build/test commands, and verified engineering constraints live in this file.
 
-Agents should read only the mapped sources relevant to the request. The configured project-state file is the status source of truth; source code remains authoritative for implementation behavior.
+Agents should read only the mapped sources relevant to the request. The configured work-items file is the status source of truth; source code remains authoritative for implementation behavior.
 
 ## Agentic workflow for this repo (BMAD-adapted)
 
-This project uses a **BMAD-adapted workflow** (Breakthrough Method for Agile Ai Driven Development) through GitHub Copilot's native prompts and agents. Start or resume work with `/start-flow`; the concise end-to-end guide is [docs/BMAD-WORKFLOW.md](../docs/BMAD-WORKFLOW.md). No ForgeAI runtime, `vsdlc`, MCP server, tracker integration, or external BMAD package is required.
+This project uses a **BMAD-adapted workflow** (Breakthrough Method for Agile Ai Driven Development) through GitHub Copilot prompts, project skills, and agents. Start or resume work with `start-flow` on a supported surface; the concise end-to-end guide is [docs/BMAD-WORKFLOW.md](../docs/BMAD-WORKFLOW.md). The full VS Code prompts are retained; skills contain the same procedures. After changing a prompt, run `pwsh -NoProfile -File tools/bmad/Sync-Skills.ps1 -Write` and then `pwsh -NoProfile -File tools/bmad/Sync-Skills.ps1` to update and verify all pairs. Review the resulting changes and approval gates. No ForgeAI runtime, `vsdlc`, MCP server, tracker integration, or external BMAD package is required.
 
 The workflow has these phases:
 
@@ -176,13 +176,13 @@ Load a persona by reading its file from `.github/agents/`:
 
 | Agent | File | Icon | Role |
 |---|---|---|---|
-| Amelia (Developer) | `.github/agents/amelia-dev.md` | 💻 | Implements code strictly to spec, test-first discipline |
-| John (PM) | `.github/agents/john-pm.md` | 📋 | Creates plans, specs, user stories; outcome-driven |
-| Winston (Architect) | `.github/agents/winston-architect.md` | 🏗️ | Designs components, data flow, ADRs; trade-offs over verdicts |
-| Mary (Analyst) | `.github/agents/mary-analyst.md` | 📊 | Brainstorms, researches, pre-mortems; evidence-based |
-| Sally (UX Designer) | `.github/agents/sally-ux.md` | 🎨 | Designs researcher-facing UI/UX for ControlPanel; human-centered |
-| Pat (Product Owner) | `.github/agents/pat-po.md` | 📌 | Owns backlog, priorities, scope decisions; value-maximizing |
-| Quinn (QA) | `.github/agents/quinn-qa.md` | 🧪 | Verifies quality, catches regressions, designs test scenarios |
+| Amelia (Developer) | `.github/agents/amelia-dev.agent.md` | 💻 | Implements code strictly to spec, test-first discipline |
+| John (PM) | `.github/agents/john-pm.agent.md` | 📋 | Creates plans, specs, user stories; outcome-driven |
+| Winston (Architect) | `.github/agents/winston-architect.agent.md` | 🏗️ | Designs components, data flow, ADRs; trade-offs over verdicts |
+| Mary (Analyst) | `.github/agents/mary-analyst.agent.md` | 📊 | Brainstorms, researches, pre-mortems; evidence-based |
+| Sally (UX Designer) | `.github/agents/sally-ux.agent.md` | 🎨 | Designs researcher-facing UI/UX for ControlPanel; human-centered |
+| Pat (Product Owner) | `.github/agents/pat-po.agent.md` | 📌 | Owns backlog, priorities, scope decisions; value-maximizing |
+| Quinn (QA) | `.github/agents/quinn-qa.agent.md` | 🧪 | Verifies quality, catches regressions, designs test scenarios |
 
 ### BMAD Configuration
 
