@@ -1,0 +1,228 @@
+# Copilot Instructions — PokemonRedRL
+
+These are repository-wide custom instructions for GitHub Copilot / AI coding agents working in this repo. Read this before making changes.
+
+## What this project is
+
+PokemonRedRL trains a Reinforcement Learning (DQN) agent to play **Pokémon Red** through the **mGBA** emulator. A Lua script running inside mGBA exposes game memory over a TCP socket; a .NET 10 application reads game state, decides actions, executes them back through the socket, and trains a neural network (TorchSharp) from the resulting experience, persisted in Redis.
+
+This describes the historical runtime. The approved target in [ADR-0005](../docs/adr/ADR-0005-visual-policy-ram-progress-boundary.md) is a visual/own-history policy, with verified RAM restricted to environment reward, termination and access-separated metrics. Existing learner behavior and emulator-version limitations are evidence, not immutable target requirements.
+
+```mermaid
+flowchart LR
+    subgraph mGBA["mGBA emulator"]
+        Lua["mgba_socket.lua / pokemon.lua\n(reads emulator RAM, exposes TCP server)"]
+    end
+    subgraph NET[".NET 10 process (PokemonRedRL.Agent)"]
+        CM["ConnectionManager + SocketProtocol\n(PokemonRedRL.Core.Emulator)"]
+        MGC["MGBAEmulatorClient\n(IEmulatorClient)"]
+        EA["ExplorationAgent\n(runs episodes, epsilon-greedy)"]
+        SP["StatePreprocessorService\n(GameState -> Tensor)"]
+        RC["RewardCalculatorService\n(reward shaping)"]
+        DQN["DQNTrainer + PokeDQN\n(TorchSharp neural net)"]
+    end
+    subgraph Redis["Redis"]
+        ER["RedisExperienceRepository\n(prioritized replay, ModelExperience)"]
+        PS["ParameterServer / AdaptiveLRScheduler\n(shared hyperparameters across agents)"]
+    end
+
+    Lua <-->|TCP, newline-terminated text commands| CM
+    CM --> MGC --> EA
+    EA --> SP
+    EA --> RC
+    EA --> DQN
+    DQN <--> ER
+    EA <--> ER
+    DQN <--> PS
+```
+
+Multiple `ExplorationAgent` instances can run concurrently (see `NUMBER_OF_AGENTS` in `Program.cs`), each talking to its own mGBA instance/port, sharing experience and hyperparameters through Redis.
+
+## Solution / project layout
+
+Root solution: [src/PokemonRedRL.sln](../src/PokemonRedRL.sln)
+
+| Project | Responsibility |
+|---|---|
+| `PokemonRedRL.Agent` | Entry point (`Program.cs`), DI composition root, `ExplorationAgent` (episode loop, epsilon-greedy action selection, experience creation) |
+| `PokemonRedRL.Core` | Emulator I/O: `ConnectionManager` (TCP connect/retry), `SocketProtocol` (command/response framing), `MGBAEmulatorClient` (`IEmulatorClient`), `ActionExecutor`, `NetworkConfig(Factory)`, `RewardCalculatorService`, `StatePreprocessorService` |
+| `PokemonRedRL.Models` | RL core: `PokeDQN` (TorchSharp `Module`, 3-layer MLP), `DQNTrainer` (training step, action selection, TD-error/priority updates), `AdaptiveLRScheduler`, `ExperienceReplay`, `SumTree` (prioritized replay), `ParameterServer`, `RedisExperienceRepository` (`IExperienceRepository`), `RedisMaintenanceService`, `RedisConfig` |
+| `PokemonRedRL.DAL` | Plain data models: `GameState`, `GameStateResponse`, `PokemonData` |
+| `PokemonRedRL.Utils` | Cross-cutting helpers: `Enums` (`Buttons`, `ActionType`), `GameStateSerializer`, `TensorExtensions` |
+| `src/scripts/mgba_socket.lua`, `src/mGBA-0.10.5-win64/scripts/*.lua` | Lua side of the bridge, loaded inside mGBA (`pokemon.lua` reads party/species/memory, `mgba_socket.lua` runs the socket server) |
+| `src/data/` | ROMs, save states, and JSON metadata (`events_data.json`, `map_data.json`) used by the emulator/agent |
+| `programs/` | Third-party installers/archives (Lua, LuaRocks, luasocket, mGBA, TDM-GCC) used to set up the local environment — not project source |
+
+A full, generated file-by-file map lives in [docs/CODEBASE_MAP.md](../docs/CODEBASE_MAP.md). **Regenerate it (via the `/cartograph` prompt) whenever you add, remove, or move files/projects** — do not let it go stale.
+
+A narrative "what/why" companion doc — motivation, RL approach, design tradeoffs, and known gaps/inconsistencies — lives in [docs/PROJECT_OVERVIEW.md](../docs/PROJECT_OVERVIEW.md). Read it before making non-trivial changes; update it if you discover a new design-level inconsistency or resolve a listed one.
+
+The **single source of truth for work status, hierarchy, dependencies, branch state, and next actions** is [docs/WORK_ITEMS.md](../docs/WORK_ITEMS.md). **Read it first** when starting or resuming work; update it only at the checkpoints defined by the owning workflow prompt. [docs/PROJECT_SPEC.md](../docs/PROJECT_SPEC.md) is the source for project context, architecture decisions, and risks; do not duplicate its narrative into the work registry or duplicate registry status tables here. Never hand-edit status fields outside the workflow prompts.
+
+Work is organized as **Initiative → Epic → User Story/Bug**. IDs are project-global (`I<n>`, `E<n>`, `S<n>`), sequential, never reused or renumbered, and allocated from `_bmad/config.toml [ids]` plus [docs/WORK_ITEMS.md](../docs/WORK_ITEMS.md). Canonical records use `<ID>-<slug>.md`; the registry includes migration aliases for legacy T-numbers and is authoritative for parent/child assignment. Initiative records live in `docs/initiatives/`, Epic records in `docs/epics/`, and detailed Story/Bug plans in `docs/stories/`; Epic records contain story intent and acceptance detail. A story belongs to one Epic unless explicitly standalone.
+
+Each new work flow has its own ID-bearing branch: `initiative/i<n>-<slug>` from the configured base, `epic/e<n>-<slug>` from its Initiative branch, `story/s<n>-<slug>` or `bug/s<n>-<slug>` from its Epic branch (or the configured base when standalone). `_bmad/config.toml` is the source of ID prefixes, branch prefixes, and default base; this repository uses `development` as its default base. BMAD merges Initiative roots and standalone work back into `development`; it never promotes to `main`, which the user merges manually when ready. `/start-flow` creates or resumes the branch; it must not stash, commit, push, or merge without explicit user approval.
+
+**Archiving and merging:** `/bmad-archive` moves a completed Story plan to `docs/stories/archive/`, or an eligible Epic/Initiative record to its level's `archive/` folder; it can also archive a dispositioned brainstorm under `_bmad-output/archive/brainstorms/`. It does not commit. ADRs are not moved when superseded; update status and successor links in place. `/bmad-commit` commits reviewed implementation and prepared work-record archive changes together. `/bmad-merge` only merges that committed archived branch into its immediate parent. Each command has one responsibility and its own approval gate.
+
+## Conventions actually used in this codebase
+
+- Target framework: **.NET 10.0**, `Nullable` and `ImplicitUsings` enabled in every `.csproj`.
+- Dependency injection via `Microsoft.Extensions.Hosting` `Host.CreateDefaultBuilder` in `Program.cs`. New services should be registered there, following the existing `AddSingleton`/`AddScoped` pattern (services that hold per-agent/per-connection state are `Scoped`; shared infra like `ParameterServer`, `AdaptiveLRScheduler` are `Singleton`).
+- Interfaces live in an `Interfaces/` folder next to the code they abstract (`IEmulatorClient`, `IRewardCalculatorService`, `IStatePreprocessorService`, `IExperienceRepository`) and are implemented in a sibling `Services/`/`Emulator/` folder.
+- TorchSharp is used directly (`static TorchSharp.torch`, `TorchSharp.Modules`); tensors are created/disposed manually — watch for tensor leaks when editing training code (wrap in `using`/`DisposeScope` where reasonable instead of introducing new leaks).
+- The emulator protocol is a simple newline-terminated text command/response over a raw `TcpClient` (`SocketProtocol.SendCommand`). Any new command must be handled on both the C# side and the Lua side.
+- Existing code comments/log messages are a mix of Russian and English (the author's working language). Match the surrounding file's language when editing an existing block; new files/comments should default to concise English.
+- Reuse the existing `PokemonRedRL.Vision.Tests` xUnit project (`net10.0`) for suitable focused contracts. Justify another test project only when the owning boundary requires it; do not skip verification or duplicate existing infrastructure.
+- `src/data/roms/` (ROMs, `.sav`/`.ss*` save states) and model backups under `src/data/models/` are **intentionally committed** to this repo as working backups — do not add them to `.gitignore` or untrack them without explicit user confirmation.
+
+### Emulator runtime direction and live verification
+
+- The user-approved 2026-10-31 correction permits live access and an upstream upgrade or minimal project-owned mGBA build/fork/native integration when useful. Neither 0.10.5 nor manual attachment is a permanent requirement. Source is the official `external/mgba` submodule; record selected source/build provenance and review MPL-2.0/third-party obligations before distribution. Verify actual binary capabilities rather than assuming a newer source API exists in an older host.
+- Bounded S10 live diagnostics/checks are permitted. Startup/reset/restore and necessary transition/gameplay checks use isolated instances, separate ports and working-copy ROM/State/battery-save inputs. Preserve original files and existing user sessions; mutating an existing session, overwriting originals, training and data migration need separate approval. Keep the existing per-command test limits and clean up only owned resources. Native hooks or a fork do not waive independent lifecycle/ROM/read-map/transition evidence or plan/design approval.
+- Future ControlPanel startup should own configured emulator instances, load selected ROM/State/battery save and required Lua scripts, and show interactive emulator views inside the app. E3's S23/S24 own this follow-on scope, outside current I1 core gates and distinct from screenshot previews, headless Docker and P/Invoke. Read their acceptance envelopes before implementation; changed render/input/capture paths need an approved architecture/UX contract and new verification, not historical S9 passes.
+
+## Build & run
+
+### Quick start (Docker Compose — recommended)
+
+```bash
+# Start Redis + Agent (backend only; mGBA + ControlPanel still run on Windows host)
+docker compose up -d
+
+# Check logs
+docker compose logs -f agent
+
+# Stop (preserves training data)
+docker compose down
+
+# Nuclear option (deletes all training data)
+docker compose down -v
+```
+
+The `docker-compose.yml` defines two services:
+- **`redis`** — `redis/redis-stack-server:latest` with RediSearch, port 6379, persistent named volume
+- **`agent`** — the .NET Agent built from `Dockerfile`, connects to Redis at `redis:6379` and mGBA at `host.docker.internal`
+
+Environment variables for the Agent container:
+- `REDIS_CONNECTION` (default: `redis:6379`) — DI singleton connection
+- `REDIS_HOST` / `REDIS_PORT` (default: `redis` / `6379`) — `RedisExperienceRepository` connection
+- CLI args: `--host host.docker.internal --port 12345 --agent-index 0`
+
+### Manual host-native run (fallback / advanced)
+
+- Current legacy host baseline: .NET 10 SDK, Redis on `localhost:6379`, and mGBA 0.10.5 with `mgba_socket.lua` loaded. The target may use another verified upstream/project-owned build; FireRed assets do not establish verified support for its different ROM/read-map.
+- Build: `dotnet build src/PokemonRedRL.sln`
+- Run the agent: `dotnet run --project src/PokemonRedRL.Agent`
+- Run with custom Redis: `REDIS_CONNECTION=localhost:6379 REDIS_HOST=localhost REDIS_PORT=6379 dotnet run --project src/PokemonRedRL.Agent`
+- Run with custom mGBA host: `dotnet run --project src/PokemonRedRL.Agent -- --host 127.0.0.1 --port 12345`
+- There is currently no CI workflow in `.github/` — builds/tests are run locally.
+
+## Project Context Sources
+
+Generic Copilot agents must load project-specific facts from this section and the referenced documents; do not copy this project's stack, paths, risks, metrics, or status into reusable persona files. When reusing the agent files in another repository, adapt this section and the repository's instructions only.
+
+`_bmad/config.toml [paths]` is the authoritative document/path map. It covers repository instructions, agents/prompts, project state and overview, codebase/workflow maps, ADRs, Initiative/Epic/Story records and archives, solution entry point, and brainstorm/spec/retrospective/UX artifacts. `[ids]` defines separate stable sequences for work items, ADRs, and brainstorms; `docs/WORK_ITEMS.md` owns ID allocation and work status, while `docs/PROJECT_SPEC.md` records artifact decision status and technical context. Resolve exact paths and ID policy there rather than duplicating them in reusable agents or prompts. Repository rules, stack, build/test commands, and verified engineering constraints live in this file. When reusing the agents or prompts in another repository, adapt the repo instructions and `[paths]`/`[ids]` map rather than editing role or workflow logic.
+
+Agents should read only the mapped sources relevant to the request. The configured work-items file owns work status; the project-state file owns technical context. Source code remains authoritative for implementation behavior.
+
+## Agentic workflow for this repo (BMAD-adapted)
+
+This project uses a **BMAD-adapted workflow** (Breakthrough Method for Agile Ai Driven Development) through GitHub Copilot's native prompts and agents. Start or resume work with `/start-flow`; the concise end-to-end guide is [docs/BMAD-WORKFLOW.md](../docs/BMAD-WORKFLOW.md). No ForgeAI runtime, `vsdlc`, MCP server, tracker integration, or external BMAD package is required.
+
+The workflow has these phases:
+
+```mermaid
+flowchart LR
+    S["Start / Resume<br/>start-flow"] --> D["Decompose<br/>bmad-decompose"]
+    D -->|"Initiative / Epic children"| S
+    S -->|"Quick Story / Bug"| B["🔨 Build<br/>bmad-build"]
+    S -->|"Full Story"| P["📋 Plan<br/>bmad-plan"]
+    P --> A["Architecture<br/>bmad-architecture"]
+    A --> B
+    B --> R["✅ Review<br/>bmad-review"]
+    R --> AR["Archive record<br/>bmad-archive"]
+    AR --> M["💾 Commit<br/>bmad-commit"]
+    M --> G["Merge upward<br/>bmad-merge"]
+    G --> L["🔄 Learn (optional)<br/>bmad-retrospective"]
+```
+
+### Quick Reference
+
+| Phase | Prompt | Agent Persona | Output |
+|---|---|---|---|
+| Start / Resume | `/start-flow` | Routes to the next phase | Existing plan or next BMAD phase |
+| Help / Status | `/bmad-help` | Reads PROJECT_SPEC, branch, and active artifacts | Current phase and one next action |
+| Decompose | `/bmad-decompose` | Analyst / PM | Initiative → Epics or Epic → User Stories |
+| Brainstorm (optional) | `/bmad-brainstorm` | Mary (Analyst) | `_bmad-output/brainstorm-<topic>.md` for unclear ideas only |
+| Plan | `/bmad-plan` | John (PM) / Winston (Architect) | `docs/stories/<slug>.md` or `_bmad-output/spec-<slug>/` |
+| Correct Course | `/bmad-correct-course` | John (PM) / Winston (Architect) | Impact analysis and approved plan revision |
+| Test Design (optional) | `/bmad-test-design` | Quinn (QA) | Risk-based verification strategy in the plan |
+| UX Design (optional) | `/bmad-ux` | Sally (UX Designer) | Approved WPF interaction contract for material UI changes |
+| Build | `/bmad-build` | Amelia (Developer) | Code changes |
+| Acceptance Review | `/bmad-review` | Quinn (QA) | Required plan/verification acceptance gate |
+| Archive | `/bmad-archive` | — | Move a completed Story/Epic/Initiative record; do not commit |
+| Commit | `/bmad-commit` | Pat (Product Owner) | Commit reviewed implementation plus archive changes |
+| Merge | `/bmad-merge` | — | Merge the archived branch into its immediate parent |
+| Code Review (optional) | `/bmad-code-review` | Quinn (QA) | Additional correctness/performance/security/testability audit |
+| Architecture | `/bmad-architecture` | Winston (Architect) | `docs/adr/<date>-<slug>.md` |
+| Retrospective | `/bmad-retrospective` | — | `_bmad-output/retro-<slug>.md` |
+
+`/bmad-review` is the required plan-acceptance gate. `/bmad-code-review` is an optional additional source-level audit for correctness, performance, security, and testability; it does not replace or automatically repeat the required review.
+
+### Planning Depths
+
+| Depth | When | Prompts |
+|---|---|---|
+| **Quick Flow** | Well-understood User Story; Bugs always use Quick | `/bmad-build` (spec + approval; optional `/bmad-ux` for unclear UI and `/bmad-test-design` for high-risk verification) → `/bmad-review` → `/bmad-archive` → `/bmad-commit` → `/bmad-merge` |
+| **Full Flow** | User Story with requirements/architecture to settle first | `/bmad-plan` → optional `/bmad-ux` for unclear UI → `/bmad-architecture` → optional `/bmad-test-design` for high risk → `/bmad-build` → `/bmad-review` → `/bmad-archive` → `/bmad-commit` → `/bmad-merge` |
+| **Initiative/Epic** | Strategic scope or parent-level decomposition | `/bmad-decompose`; child Epics/Stories each start their own branch with `/start-flow` |
+
+### Agent Personas
+
+Load a persona by reading its file from `.github/agents/`:
+
+| Agent | File | Icon | Role |
+|---|---|---|---|
+| Amelia (Developer) | `.github/agents/amelia-dev.md` | 💻 | Implements code strictly to spec, test-first discipline |
+| John (PM) | `.github/agents/john-pm.md` | 📋 | Creates plans, specs, user stories; outcome-driven |
+| Winston (Architect) | `.github/agents/winston-architect.md` | 🏗️ | Designs components, data flow, ADRs; trade-offs over verdicts |
+| Mary (Analyst) | `.github/agents/mary-analyst.md` | 📊 | Brainstorms, researches, pre-mortems; evidence-based |
+| Sally (UX Designer) | `.github/agents/sally-ux.md` | 🎨 | Designs researcher-facing UI/UX for ControlPanel; human-centered |
+| Pat (Product Owner) | `.github/agents/pat-po.md` | 📌 | Owns backlog, priorities, scope decisions; value-maximizing |
+| Quinn (QA) | `.github/agents/quinn-qa.md` | 🧪 | Verifies quality, catches regressions, designs test scenarios |
+
+### BMAD Configuration
+
+- `_bmad/config.toml` — project configuration (output folders, active initiative, language)
+- `_bmad/custom/` — team/personal overrides (survives updates)
+- `_bmad-output/` — generated BMAD artifacts (briefs, PRDs, specs, retrospectives, brainstorms)
+
+### Spec Law (applies to all plans)
+
+Every plan (standard/full depth) must satisfy:
+1. Each capability has both `intent` (WHAT) and `success signal` (how to verify)
+2. Intents describe WHAT, not HOW — implementation goes in Steps
+3. Constraints actually bend design decisions — decoration gets removed
+4. Non-goals are explicit — at least one
+5. Success signal is concrete enough to test against
+6. Capability IDs are stable and unique — never reused or renumbered
+7. Every load-bearing claim from the input lands in the plan
+8. Lean prose — every sentence carries load-bearing content
+
+### Memlog (full depth plans)
+
+Full-depth plans (`_bmad-output/spec-<slug>/`) include a `.memlog.md` — an append-only, chronological decision log. Format: `<timestamp> | <type> | <text>`. Types: `decision`, `constraint`, `capability`, `assumption`, `question`, `direction`, `note`, `event`. Never edit or reorder existing entries — only append.
+
+### Key Rules
+
+1. **Never skip planning** for multi-step or architecturally-risky changes
+2. **Build after each step** — `dotnet build src/PokemonRedRL.sln`
+3. **Update `docs/CODEBASE_MAP.md`** when files are added/removed/moved
+4. **Match existing file language** — Russian comments stay Russian; new files default to English. All docs, specs, plans, and configs are in English.
+5. **Tensor safety** — wrap TorchSharp tensors in `using`/`DisposeScope`
+6. **Never push without explicit user confirmation**
+7. **Self-validate plans** against Spec Law before presenting
+8. **Evidence-based retrospectives** — every finding links to a commit, file, or event
+9. **Keep `docs/PROJECT_SPEC.md` in sync** — every BMAD phase updates it at its checkpoint (see each prompt's "Update PROJECT_SPEC.md" step). Task statuses use these exact values: `✅ Done`, `🔄 In Progress`, `🔜 Next`, `⬜ Planned`, `⏸️ Blocked`, `❌ Cancelled`. Never reuse or renumber task IDs.
+10. **Read `docs/PROJECT_SPEC.md` first** — before any task, check the active Initiative, child Epics/Stories, completed work, and open risks to avoid duplicating work or repeating known mistakes.
