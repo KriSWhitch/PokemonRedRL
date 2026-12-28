@@ -1,0 +1,19 @@
+docs/WORK_ITEMS.md
+  s_d838e93f93565a::t_dddaa4a6504497 264-266
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "5999d15a5a6b9baaba8443fbfe89a95fbcde6963",
+  "prompts": {},
+  "sessions": {
+    "s_d838e93f93565a": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "0fbf9a6e-e246-47a3-8344-c0f8bb131c9a",
+        "model": "unknown"
+      },
+      "human_author": "Aliaksei Mukavozchyk <krisfragerfeed@gmail.com>"
+    }
+  }
+}
