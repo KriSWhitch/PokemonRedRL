@@ -616,17 +616,13 @@ public sealed class RedisVisualExperienceRepositoryTests
         }
     }
 
-    [RedisIntegrationFact]
+    [Fact]
     public void DeterministicActorActionIsInvariantToEnvironmentOnlyPerturbations()
     {
-        var port = GetRedisPort();
-        var prefix = CreatePrefix();
-        using var connection = ConnectionMultiplexer.Connect($"127.0.0.1:{port},connectTimeout=3000");
-        var config = new RedisConfig { KeyPrefix = prefix };
-        using var repository = new RedisVisualExperienceRepository(connection, config,
-            new VisualReplaySettings(1_000_000));
-        using var trainer = new VisualDqnTrainer(repository, new ParameterServer(connection), config,
-            batchSize: 4, device: torch.CPU);
+        var config = new RedisConfig();
+        using var trainer = new VisualDqnTrainer(
+            new NeverUsedVisualExperienceRepository(), new NeverUsedParameterServer(), config,
+            batchSize: 4, device: torch.CPU, randomSeed: 7);
         var environments = new[] { CreateEnvironmentFixture(0), CreateEnvironmentFixture(1) };
         var observations = new[] { CreateVisualObservation(), CreateVisualObservation() };
 
@@ -789,6 +785,36 @@ public sealed class RedisVisualExperienceRepositoryTests
         Assert.NotEqual(first.Ledger.LastEvidenceSequence, second.Ledger.LastEvidenceSequence);
         Assert.NotEqual(first.Ledger, second.Ledger);
         Assert.NotEqual(first.Reward, second.Reward);
+    }
+
+    private sealed class NeverUsedVisualExperienceRepository : IVisualExperienceRepository
+    {
+        public Task AddAsync(VisualExperienceV1 experience, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("Actor evaluation must not access replay.");
+
+        public Task<IReadOnlyList<VisualExperienceV1>> SampleAsync(
+            int count, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("Actor evaluation must not access replay.");
+
+        public Task<IReadOnlyList<VisualExperienceV1>> SamplePrioritizedAsync(
+            int count, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("Actor evaluation must not access replay.");
+
+        public Task UpdatePrioritiesAsync(
+            IEnumerable<VisualExperienceV1> experiences, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("Actor evaluation must not access replay.");
+
+        public Task<long> GetMemoryUsageBytesAsync(CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("Actor evaluation must not access replay.");
+    }
+
+    private sealed class NeverUsedParameterServer : IParameterServer
+    {
+        public Task<Dictionary<string, torch.Tensor>?> PullStateDict(string key) =>
+            throw new InvalidOperationException("Actor evaluation must not access the parameter server.");
+
+        public void PushStateDict(Dictionary<string, torch.Tensor> stateDict, string key) =>
+            throw new InvalidOperationException("Actor evaluation must not access the parameter server.");
     }
 
     private sealed record EnvironmentFixture(
