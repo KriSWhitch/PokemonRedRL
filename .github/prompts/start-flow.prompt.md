@@ -32,6 +32,12 @@ Never bypass actual tool permissions, policy or branch protection; never force-p
 
 Manual mode retains the approval gates below. Independently invoked phases recover the recorded authority or standing delegation unless an explicit narrower instruction applies.
 
+## Documentation Reconciliation
+
+Treat documentation as part of each delivery transition, not as optional cleanup. At Story/Bug delivery, reconcile its canonical record, the owning Epic's affected child details and links, I1 progress, WORK_ITEMS, and shared project documents whose facts changed. At Epic delivery, inspect E1-E5, I1, WORK_ITEMS, affected child/parent links, and shared project documents; update only facts that changed. Update CODEBASE_MAP when structure changes, PROJECT_SPEC for technical state/risks, and PROJECT_OVERVIEW or top-level docs only when their descriptions become inaccurate.
+
+Use freshly verified branch/ref/merge evidence for branch state and integration links. Keep unfinished work In Progress and update statuses only at their owning workflow phase; never infer completion from a branch existing or a child being merged. Before archive or merge, verify every changed record/link target exists and run `pwsh -NoProfile -File tools\bmad\Test-DocumentationLinks.ps1 -Path <changed-markdown-files>`. Resolve broken links before proceeding. This is required work under the recorded authority, not a new approval gate; Automated mode proceeds without routine questions.
+
 ## Continuous selection and blockers
 
 After an item completes, select independent ready work from the registry: honor

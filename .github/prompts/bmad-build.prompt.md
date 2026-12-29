@@ -65,6 +65,7 @@ Before finalizing:
 - Confirm all approved capabilities and acceptance signals are covered.
 - Check the project-specific resource lifecycle, dependency wiring, protocol/data contracts, and documentation rules identified in context.
 - Update the configured codebase map when files or components moved/changed structurally.
+- Reconcile documentation with verified implementation facts: the Story plan, affected owning-Epic and Initiative descriptions, WORK_ITEMS only at its owning status/branch checkpoint, and shared documents only where their facts changed. Verify changed relative links and targets before handing off.
 - Set the plan status to `Implemented`; leave review, archive, commit, and merge to their separate commands.
 
 Never commit, archive, merge, or push in this prompt. After implementation, hand off to `/bmad-review`; in Automated mode continue the recorded delivery route without waiting for another request.
