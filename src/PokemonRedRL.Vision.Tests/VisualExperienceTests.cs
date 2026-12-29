@@ -83,6 +83,22 @@ public class VisualExperienceTests
     }
 
     [Fact]
+    public void VisualExperienceV1RejectsNonzeroPaddingAndReservedActionMaskBits()
+    {
+        var padded = CreateExperience();
+        padded.ActionValidityMask = 0b0011;
+        padded.ActionHistory = [1, 2, 0, 0];
+        Assert.True(VisualExperiencePolicy.IsEligible(padded));
+
+        padded.ActionHistory[2] = 1;
+        Assert.False(VisualExperiencePolicy.IsEligible(padded));
+
+        var reservedBit = CreateExperience();
+        reservedBit.ActionValidityMask = 0b1_0000;
+        Assert.False(VisualExperiencePolicy.IsEligible(reservedBit));
+    }
+
+    [Fact]
     public void NextObservationShiftsFramesAndAppendsActionChronologically()
     {
         var experience = CreateExperience();
