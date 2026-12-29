@@ -71,6 +71,14 @@ partial-observability comparison, or GPU measurement was established.
 All five current Epic success signals have scenarios above; open High risks
 remain blockers to claiming the unchanged Epic contract is fully verified.
 
+The bounded CPU resource test was subsequently run separately against another
+disposable Redis Stack instance with `S11_RUN_EXTENDED_TESTS=1` and filter
+`FullyQualifiedName~RepeatedTrainerCreationTrainingAndDisposalSoak`: **1
+passed**. For 1,000 sequential trainer create/evaluate/train/dispose cycles,
+private bytes were 471,625,728 at baseline, 755,159,040 at the sampled peak,
+and 618,938,368 at the final checkpoint. These are test-only guardrails, not a
+production memory limit or evidence of long-duration agent stability.
+
 ## Future Candidate
 
 S19 — Port CleanRL PPO + LSTM to TorchSharp and evaluate it against the navigation task (`story/s19-ppo-lstm-spike`) is outside the current Initiative completion scope and requires a separately approved scope update or follow-on Initiative; it does not replace the S8-selected learner for S11. See WORK_ITEMS for dependency edges.
