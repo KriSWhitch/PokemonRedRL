@@ -12,6 +12,7 @@ using PokemonRedRL.Models.Interfaces;
 using PokemonRedRL.Models.ReinforcementLearning;
 using PokemonRedRL.Models.Services;
 using PokemonRedRL.Utils.Helpers;
+using PokemonRedRL.Vision;
 using StackExchange.Redis;
 
 namespace PokemonRedRL.Agent;
@@ -21,32 +22,44 @@ internal class Program
     private static async Task Main(string[] args)
     {
         using var configuration = AgentRuntimeConfiguration.Load(args);
+        var explicitPort = ParseIntArg(args, "--port") ?? configuration.GetValue<int?>("port");
+        var explicitHost = ParseStringArg(args, "--host") ?? configuration["host"] ?? "127.0.0.1";
+        var agentIndex = ParseIntArg(args, "--agent-index") ?? configuration.GetValue<int?>("agent-index") ?? 0;
+        var visionMode = VisionRuntimeMode.Normal;
+        FrameBinding? visualBinding = null;
+        VisualReplaySettings? replaySettings = null;
+        VisualTrainingCheckpointOptions? checkpointOptions = null;
         try
         {
-            var visionMode = AgentRuntimeConfiguration.ResolveVisionMode(configuration);
-            if (visionMode != VisionRuntimeMode.Normal)
+            visionMode = AgentRuntimeConfiguration.ResolveVisionMode(configuration);
+            checkpointOptions = AgentRuntimeConfiguration.ParseCheckpointOptions(args, visionMode, agentIndex);
+            if (visionMode == VisionRuntimeMode.Diagnostics)
             {
-                Environment.ExitCode = visionMode == VisionRuntimeMode.Diagnostics
-                    ? await VisionDiagnostics.RunAsync(configuration)
-                    : await VisionDiagnostics.RunNoveltyEvaluatorAsync(configuration);
+                Environment.ExitCode = await VisionDiagnostics.RunAsync(configuration);
                 return;
+            }
+            if (visionMode == VisionRuntimeMode.NoveltyEvaluator)
+            {
+                Environment.ExitCode = await VisionDiagnostics.RunNoveltyEvaluatorAsync(configuration);
+                return;
+            }
+            if (visionMode == VisionRuntimeMode.VisualLearning)
+            {
+                if (!OperatingSystem.IsWindows())
+                    throw new PlatformNotSupportedException("Visual learning requires the Windows S9 window capture backend.");
+                visualBinding = AgentRuntimeConfiguration.LoadVisualFrameBinding(
+                    configuration, explicitHost, explicitPort, agentIndex);
+                replaySettings = VisualReplaySettings.Parse(configuration["S11_REPLAY_BUDGET_BYTES"]);
             }
         }
         catch (Exception error) when (error is InvalidOperationException or ArgumentException or IOException or
-            System.Text.Json.JsonException or FormatException or PlatformNotSupportedException or KeyNotFoundException)
+            System.Text.Json.JsonException or FormatException or PlatformNotSupportedException or KeyNotFoundException or
+            InvalidDataException)
         {
             Console.Error.WriteLine($"Vision startup failed: {error.Message}");
             Environment.ExitCode = 2;
             return;
         }
-
-        // Single-agent mode: used by PokemonRedRL.ControlPanel, one process per emulator slot.
-        // --port <n> binds directly to a known mGBA bridge port (skips NetworkConfigFactory scanning).
-        // --host <ip> sets the mGBA host address (default 127.0.0.1; use host.docker.internal for containerized Agent).
-        // --agent-index <n> is only used for console/telemetry tagging.
-        var explicitPort = ParseIntArg(args, "--port");
-        var explicitHost = ParseStringArg(args, "--host") ?? "127.0.0.1";
-        var agentIndex = ParseIntArg(args, "--agent-index") ?? 0;
 
         // Настройка хоста с DI
         var host = Host.CreateDefaultBuilder(args)
@@ -62,21 +75,25 @@ internal class Program
 
                 services.AddSingleton<NetworkConfigFactory>(_ => new NetworkConfigFactory(host: explicitHost));
                 services.AddSingleton<ParameterServer>();
+                services.AddSingleton<IParameterServer>(provider =>
+                    provider.GetRequiredService<ParameterServer>());
                 services.AddSingleton<RedisConfig>(new RedisConfig());
                 services.AddSingleton<ConnectionMultiplexer>(provider =>
                     ConnectionMultiplexer.Connect(
                         Environment.GetEnvironmentVariable("REDIS_CONNECTION") ?? "localhost:6379"));
-                services.AddSingleton<AdaptiveLRScheduler>(provider =>
+                if (visionMode != VisionRuntimeMode.VisualLearning)
                 {
-                    var paramServer = provider.GetRequiredService<ParameterServer>();
-                    return new AdaptiveLRScheduler(
-                        baseLR: 0.001f,
-                        windowSize: 20,
-                        paramServer: paramServer // Передаем ParameterServer
-                    );
-                });
-
-                services.AddHostedService<RedisMaintenanceService>();
+                    services.AddSingleton<AdaptiveLRScheduler>(provider =>
+                    {
+                        var paramServer = provider.GetRequiredService<ParameterServer>();
+                        return new AdaptiveLRScheduler(
+                            baseLR: 0.001f,
+                            windowSize: 20,
+                            paramServer: paramServer
+                        );
+                    });
+                    services.AddHostedService<RedisMaintenanceService>();
+                }
 
                 if (explicitPort.HasValue)
                 {
@@ -100,24 +117,57 @@ internal class Program
                 services.AddScoped<ProgressEvidenceSerializer>();
                 services.AddScoped<ProgressEvidenceRuntimeAttestor>(provider =>
                     new ProgressEvidenceRuntimeAttestor(provider.GetRequiredService<NetworkConfig>()));
-                services.AddScoped<ExplorationAgent>();
                 services.AddScoped<IEmulatorClient, MGBAEmulatorClient>();
                 services.AddScoped<IButtonCommandClient, MGBAEmulatorClient>();
                 services.AddScoped<IProgressEvidenceClient, MGBAProgressEvidenceClient>();
                 services.AddScoped<EnvironmentProgressEvidenceConsumer>();
-                services.AddScoped<IRewardCalculatorService, RewardCalculatorService>();
-                services.AddScoped<IStatePreprocessorService, StatePreprocessorService>();
-                services.AddSingleton<IExperienceRepository, RedisExperienceRepository>();
+                if (visionMode == VisionRuntimeMode.VisualLearning)
+                {
+                    services.AddSingleton(replaySettings!);
+                    services.AddScoped<IWindowCaptureBackend, Win32CaptureBackend>();
+                    services.AddScoped<IFrameProvider>(provider =>
+                        new WindowFrameProvider(visualBinding!,
+                            provider.GetRequiredService<IWindowCaptureBackend>()));
+                    services.AddScoped<IVisionPreprocessorService, VisionPreprocessorService>();
+                    services.AddScoped<VisualAgentState>();
+                    services.AddSingleton<RedisVisualExperienceRepository>();
+                    services.AddSingleton<IVisualExperienceRepository>(
+                        provider => provider.GetRequiredService<RedisVisualExperienceRepository>());
+                    services.AddScoped<VisualDqnTrainer>();
+                    services.AddSingleton<IVisualTrainingCheckpointStore>(
+                        provider => new FileVisualTrainingCheckpointStore(
+                            provider.GetRequiredService<RedisConfig>()));
+                    if (checkpointOptions is not null)
+                        services.AddSingleton(checkpointOptions);
+                    services.AddScoped<VisualExplorationAgent>();
+                }
+                else
+                {
+                    services.AddScoped<ExplorationAgent>();
+                    services.AddScoped<IRewardCalculatorService, RewardCalculatorService>();
+                    services.AddScoped<IStatePreprocessorService, StatePreprocessorService>();
+                    services.AddSingleton<RedisExperienceRepository>();
+                    services.AddSingleton<IExperienceRepository>(
+                        provider => provider.GetRequiredService<RedisExperienceRepository>());
+                    services.AddSingleton<IProgressRewardCommitStore>(
+                        provider => provider.GetRequiredService<RedisExperienceRepository>());
+                }
             })
         .Build();
 
-        using var scope = host.Services.CreateScope();
-        var lrScheduler = scope.ServiceProvider.GetRequiredService<AdaptiveLRScheduler>();
-        await lrScheduler.LoadStateAsync(); // Вызов после регистрации
+        if (visionMode != VisionRuntimeMode.VisualLearning)
+        {
+            using var scope = host.Services.CreateScope();
+            var lrScheduler = scope.ServiceProvider.GetRequiredService<AdaptiveLRScheduler>();
+            await lrScheduler.LoadStateAsync();
+        }
 
         if (explicitPort.HasValue)
         {
-            await RunSingleAgentAsync(host, agentIndex, explicitPort.Value);
+            if (visionMode == VisionRuntimeMode.VisualLearning)
+                await RunSingleVisualAgentAsync(host, agentIndex, explicitPort.Value);
+            else
+                await RunSingleAgentAsync(host, agentIndex, explicitPort.Value);
             return;
         }
 
@@ -176,6 +226,35 @@ internal class Program
         {
             if (agent is IDisposable disposable)
                 disposable.Dispose();
+        }
+    }
+
+    private static async Task RunSingleVisualAgentAsync(IHost host, int agentIndex, int port)
+    {
+        using var cts = new CancellationTokenSource();
+        Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
+
+        using var agentScope = host.Services.CreateScope();
+        var agent = agentScope.ServiceProvider.GetRequiredService<VisualExplorationAgent>();
+        Console.WriteLine($"Visual agent {agentIndex} initialized on port {port}");
+
+        try
+        {
+            agent.InitializeCheckpoint();
+            while (!cts.Token.IsCancellationRequested)
+            {
+                Console.WriteLine($"Visual agent {agentIndex} starting a new episode");
+                await agent.RunEpisodeAsync(cts);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            Console.WriteLine($"Visual agent {agentIndex} stopped gracefully");
+        }
+        finally
+        {
+            if (cts.IsCancellationRequested)
+                agent.SaveCheckpoint();
         }
     }
 
