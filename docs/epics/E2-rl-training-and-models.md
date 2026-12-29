@@ -32,6 +32,45 @@ Validate emulator evidence in S10 before implementing S22; complete the approved
 
 S27 is a separate workflow Bug that enables archiving Full-depth story plans; it does not change S11's scope, status, dependencies, or implementation session.
 
+## Verification Strategy
+
+The E2 Automated-mode decision is to retain the following cross-story checks;
+they do not authorize rewards from unqualified evidence. The Epic owner is
+responsible for unresolved checks until explicit follow-up ownership is recorded.
+Child-story reviews alone do not satisfy Epic acceptance.
+
+| Requirement | Risk (impact / likelihood / priority) | Scenario and boundary | Oracle and evidence | Setup and disposition |
+|---|---|---|---|---|
+| Pixels and own history only | Privileged input leak / critical / medium / High | Hold visual history and weights fixed while perturbing environment-only data; inspect replay observation fields. | Identical policy inputs and deterministic actions; run `DeterministicActorActionIsInvariantToEnvironmentOnlyPerturbations` and `VisualExperienceTests`. | Disposable Redis Stack and CPU; passed in the checkpoint below. |
+| Progress rewards and termination | Invalid source pays or terminates / critical / medium / High | Exercise unqualified, stale, discontinuous, baseline, duplicate, reload and visual replay boundaries. | Unqualified inputs are zero and nonterminal; synthetic qualified claims pay once; run `ProgressRewardSafetyTests`, `ProgressRewardCommitTests` and `VisualExperienceTests`. | CPU and disposable Redis Stack; fixture checks passed. They do not prove an eligible production reward path. |
+| Actual S10 evidence and transitions | Restore or misattribution fakes progress / critical / high / High | Qualify runtime/lifecycle and attributed badge, starter and post-credits transitions, then verify reward and termination end to end. | Pinned source and session continuity, independently observed transitions, one payout and no reload duplicate; completion independent of badge count. | Not executed. Requires an isolated emulator, eligible producer and attributable fixtures; do not touch user saves. |
+| Temporal learner and evaluation | Stale history or no-op training / high / medium / High | Test chronological windows, reset, synthetic update, evaluation and checkpoint restore. | Four fresh frames after reset, finite loss and changed parameters, deterministic evaluation and round-trip/next-update equality; run `VisualAgentStateTests`, `VisualExperienceTests`, and `VisualTrainingCheckpointTests`. | CPU and temporary files; fixture checks passed. A single capture-to-replay-to-restart integration is not established by these separate tests. |
+| Learner and partial observability | Wrong learner or insufficient context / high / medium / High | Check the selected Double DQN, Dueling and Noisy architecture and compare temporal-window conditions across repeatable seeds. | Algorithm-specific evidence plus a declared comparison protocol and measured outcomes; an update alone is not the comparison. | Comparison protocol and measurements remain open. |
+| Redis compatibility and ten-agent costs | Incompatible samples or exceeded budget / critical / medium / High | Test isolated writers/readers, schema rejection, eviction and lost-response reconciliation with a finite byte cap. | Unknown/legacy samples excluded without rewriting; index and atomic ledger remain consistent; measured key memory stays within the stated test cap. | Disposable Redis Stack; focused checks passed. The bounded pilot is not a deployment capacity determination. |
+| Checkpoint and achievement ledger | Partial restore or duplicate achievement / critical / medium / High | Round-trip compatible state, reject corruption and incompatible identity, reset temporal state, then test a qualified reward-enabled resume. | Restore preserves the next update, rejects incompatible data before mutation and never duplicates an achievement. | CPU temporary files for current mode; reward-enabled resume remains unsupported and unverified. |
+| Native lifecycle and GPU capacity | Native memory growth / high / medium / High; unmeasured VRAM / medium / medium / Medium | Repeated start, train, failure, cancellation and dispose; measure native/private memory and peak GPU VRAM where applicable. | Report time series and baseline/plateau against thresholds set before execution; report device and peak or an explicit blocker. | Long-duration cleanup and GPU measurements remain open; the bounded CPU soak is not proof of long-term release. |
+
+### Integrated checkpoint
+
+On the merged E2 branch, the solution build succeeded with existing package
+warnings. With a disposable Redis Stack container on a loopback-only ephemeral
+port, temporary `/data`, and no user data, this focused run reported **47
+passed, 5 skipped, 0 failed**:
+
+```powershell
+dotnet test src\PokemonRedRL.Vision.Tests\PokemonRedRL.Vision.Tests.csproj --no-build --no-restore --filter 'FullyQualifiedName~ProgressRewardSafetyTests|FullyQualifiedName~ProgressRewardCommitTests|FullyQualifiedName~VisualExperienceTests|FullyQualifiedName~VisualAgentStateTests|FullyQualifiedName~VisualTrainingCheckpointTests|FullyQualifiedName~RedisVisualExperienceRepositoryTests' --verbosity minimal
+```
+
+Set `S11_TEST_REDIS_PORT` and `S22_TEST_REDIS_PORT` to the disposable instance's
+port, leave `S11_RUN_EXTENDED_TESTS` and `S11_RUN_LIVE_MGBA` unset, verify
+Redis readiness, and remove only the instance created for this run. The five
+skips include the extended soak, live mGBA smoke, extended ten-agent workload,
+and two subprocess entry points. No live transition, production reward,
+reward-enabled resume, deployment capacity, long-duration native cleanup,
+partial-observability comparison, or GPU measurement was established.
+All five current Epic success signals have scenarios above; open High risks
+remain blockers to claiming the unchanged Epic contract is fully verified.
+
 ## Future Candidate
 
 S19 — Port CleanRL PPO + LSTM to TorchSharp and evaluate it against the navigation task (`story/s19-ppo-lstm-spike`) is outside the current Initiative completion scope and requires a separately approved scope update or follow-on Initiative; it does not replace the S8-selected learner for S11. See WORK_ITEMS for dependency edges.
