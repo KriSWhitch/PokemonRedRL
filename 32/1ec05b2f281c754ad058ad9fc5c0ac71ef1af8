@@ -1,0 +1,77 @@
+_bmad-output/spec-S11-dual-modality-network-trainer/.memlog.md
+  s_872a282317d15a::t_7efc7175a87648 1-45
+_bmad-output/spec-S11-dual-modality-network-trainer/architecture.md
+  s_872a282317d15a::t_c621d9c98f6937 1-107
+_bmad-output/spec-S11-dual-modality-network-trainer/spec-S11-dual-modality-network-trainer.md
+  s_872a282317d15a::t_57996063e4576a 1-82
+_bmad-output/spec-S11-dual-modality-network-trainer/tickets.toml
+  s_872a282317d15a::t_1689c15f6a15eb 1-44
+_bmad-output/spec-S11-dual-modality-network-trainer/verification.md
+  s_872a282317d15a::t_43d5d6a71685ac 1-53
+docs/CODEBASE_MAP.md
+  s_872a282317d15a::t_ea47dfda8b2b52 5,15,18-19,40-41,46,69,71-77,98,166,170,173,188-196,202,205-208,210,266,274,278,280,289-294,316,319,323,326,328,334,434-435,444,455,457,469,473
+docs/PROJECT_SPEC.md
+  s_872a282317d15a::t_5235bb45d1afb1 42,48,60,62,70,214,227-229,231-232
+docs/WORK_ITEMS.md
+  s_aa77517cb8e9a0::t_776ea270ac3f20 16,50
+docs/adr/ADR-0010-visual-temporal-dqn-bounded-replay.md
+  s_872a282317d15a::t_baa91164475f91 1-60
+src/PokemonRedRL.Agent/AgentRuntimeConfiguration.cs
+  s_872a282317d15a::t_83582c5d419c2e 2,10-11,49,52-75
+src/PokemonRedRL.Agent/Program.cs
+  s_872a282317d15a::t_17da6658a16d79 15,25-30,33-34,36,39-51,54-55,80,82-92,120-145,149-154,158-161,223-245
+src/PokemonRedRL.Agent/VisualAgentState.cs
+  s_872a282317d15a::t_a49c1cd2a8b89c 1-126
+src/PokemonRedRL.Agent/VisualEpisodeMetrics.cs
+  s_872a282317d15a::t_5c101a3ffb6792 1-62
+src/PokemonRedRL.Agent/VisualExplorationAgent.cs
+  s_872a282317d15a::t_18ff95a5ec6bf2 1-124
+src/PokemonRedRL.Models/Configuration/VisualReplaySettings.cs
+  s_872a282317d15a::t_bb002a3d253158 1-14
+src/PokemonRedRL.Models/Experience/VisualExperienceV1.cs
+  s_872a282317d15a::t_d9434302def7ba 1-119
+src/PokemonRedRL.Models/Interfaces/IVisualExperienceRepository.cs
+  s_872a282317d15a::t_7f43091e3eaf28 1-13
+src/PokemonRedRL.Models/ReinforcementLearning/VisualDqnTrainer.cs
+  s_872a282317d15a::t_cfa3d12e14e325 1-252
+src/PokemonRedRL.Models/ReinforcementLearning/VisualPokeDQN.cs
+  s_872a282317d15a::t_80c50fa47148ad 1-85
+src/PokemonRedRL.Models/Services/RedisVisualExperienceRepository.cs
+  s_872a282317d15a::t_bf4af9f623ec1f 1-355
+src/PokemonRedRL.Vision.Tests/ConfigurationTests.cs
+  s_872a282317d15a::t_0441864f9ba2f0 39-48,70-71,75
+src/PokemonRedRL.Vision.Tests/RedisVisualExperienceRepositoryTests.cs
+  s_872a282317d15a::t_a17688faff6ff4 1-970
+src/PokemonRedRL.Vision.Tests/StartupTests.cs
+  s_872a282317d15a::t_780e4b4e3541e8 34,38-40
+src/PokemonRedRL.Vision.Tests/VisualAgentStateTests.cs
+  s_872a282317d15a::t_60f993a9d66e79 1-134
+src/PokemonRedRL.Vision.Tests/VisualExperienceTests.cs
+  s_872a282317d15a::t_f3f359dad91712 1-244
+docs/stories/archive/S11-dual-modality-network-trainer.md
+  s_872a282317d15a::t_99648b546e1b57 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "321ec05b2f281c754ad058ad9fc5c0ac71ef1af8",
+  "prompts": {},
+  "sessions": {
+    "s_872a282317d15a": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "34a72c5e-1990-4c64-82ca-91ead9024bc0",
+        "model": "unknown"
+      },
+      "human_author": "Aliaksei Mukavozchyk <krisfragerfeed@gmail.com>"
+    },
+    "s_aa77517cb8e9a0": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "928df885-c0e6-4be9-a637-88d9660fe23f",
+        "model": "unknown"
+      },
+      "human_author": "Aliaksei Mukavozchyk <krisfragerfeed@gmail.com>"
+    }
+  }
+}
