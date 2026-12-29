@@ -86,6 +86,90 @@ public sealed class RedisVisualExperienceRepositoryTests
     }
 
     [RedisIntegrationFact]
+    public async Task SamplingWaitsForConcurrentReplayMutation()
+    {
+        var port = GetRedisPort();
+        var prefix = CreatePrefix();
+        using var connection = ConnectionMultiplexer.Connect($"127.0.0.1:{port},connectTimeout=3000");
+        var database = connection.GetDatabase();
+        using var repository = new RedisVisualExperienceRepository(connection,
+            new RedisConfig { KeyPrefix = prefix }, new VisualReplaySettings(200_000));
+        var streamKey = $"{prefix}s11:visual:v1:experiences";
+        var priorityKey = $"{prefix}s11:visual:v1:priorities";
+        var priorityValuesKey = $"{prefix}s11:visual:v1:priority-values";
+        var lockKey = $"{prefix}s11:visual:v1:write-lock";
+
+        try
+        {
+            foreach (var prioritized in new[] { false, true })
+            {
+                var evicted = CreateExperience(1);
+                var retained = CreateExperience(2);
+                await repository.AddAsync(evicted);
+                await repository.AddAsync(retained);
+
+                var token = Guid.NewGuid().ToString("N");
+                Assert.True(await database.LockTakeAsync(lockKey, token, TimeSpan.FromSeconds(30)));
+                Task<IReadOnlyList<VisualExperienceV1>> sampling;
+                try
+                {
+                    await database.StreamDeleteAsync(streamKey, [evicted.StreamId]);
+                    sampling = prioritized ? repository.SamplePrioritizedAsync(2) : repository.SampleAsync(2);
+                    Assert.NotSame(sampling, await Task.WhenAny(sampling, Task.Delay(1_000)));
+                    await database.SortedSetRemoveAsync(priorityKey, evicted.StreamId);
+                    await database.HashDeleteAsync(priorityValuesKey, evicted.StreamId);
+                }
+                finally
+                {
+                    await database.LockReleaseAsync(lockKey, token);
+                }
+
+                var result = await sampling;
+                Assert.Contains(result, item => item.StreamId == retained.StreamId);
+                Assert.DoesNotContain(result, item => item.StreamId == evicted.StreamId);
+                await database.StreamDeleteAsync(streamKey, [retained.StreamId]);
+                await database.SortedSetRemoveAsync(priorityKey, retained.StreamId);
+                await database.HashDeleteAsync(priorityValuesKey, retained.StreamId);
+            }
+        }
+        finally
+        {
+            await DeletePrefixAsync(database, prefix);
+        }
+    }
+
+    [RedisIntegrationFact]
+    public async Task SamplingFailsIfReplayLockIsLostBeforeCompletion()
+    {
+        var port = GetRedisPort();
+        var prefix = CreatePrefix();
+        using var connection = ConnectionMultiplexer.Connect($"127.0.0.1:{port},connectTimeout=3000");
+        using var observer = ConnectionMultiplexer.Connect($"127.0.0.1:{port},connectTimeout=3000");
+        var database = observer.GetDatabase();
+        using var repository = new RedisVisualExperienceRepository(connection,
+            new RedisConfig { KeyPrefix = prefix }, new VisualReplaySettings(2_000_000));
+        var lockKey = $"{prefix}s11:visual:v1:write-lock";
+
+        try
+        {
+            foreach (var value in Enumerable.Range(0, 32))
+                await repository.AddAsync(CreateExperience((byte)value));
+
+            var sampling = repository.SamplePrioritizedAsync(32);
+            while (!sampling.IsCompleted && (await database.StringGetAsync(lockKey)).IsNull)
+                await Task.Yield();
+
+            Assert.False(sampling.IsCompleted, "Sampling completed before the test could replace its lock.");
+            await database.StringSetAsync(lockKey, "replacement-owner", TimeSpan.FromSeconds(30));
+            await Assert.ThrowsAsync<TimeoutException>(() => sampling);
+        }
+        finally
+        {
+            await DeletePrefixAsync(database, prefix);
+        }
+    }
+
+    [RedisIntegrationFact]
     public async Task PriorityUpdateIgnoresSampleEvictedByConcurrentReplayWrites()
     {
         var port = GetRedisPort();

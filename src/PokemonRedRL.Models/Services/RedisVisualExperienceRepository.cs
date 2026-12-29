@@ -75,25 +75,29 @@ public sealed class RedisVisualExperienceRepository : IVisualExperienceRepositor
         CancellationToken cancellationToken = default)
     {
         ValidateBatchSize(count);
-        await EnsureIndexReadyUnderLockIfNeededAsync(cancellationToken);
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var ids = await _database.SortedSetRandomMembersAsync(_prioritySetKey, count);
-        return await ReadEligibleExperiencesAsync(ids, cancellationToken);
+        return await WithWriteLockAsync(async () =>
+        {
+            await EnsureIndexReadyAsync();
+            cancellationToken.ThrowIfCancellationRequested();
+            var ids = await _database.SortedSetRandomMembersAsync(_prioritySetKey, count);
+            return await ReadEligibleExperiencesAsync(ids, cancellationToken);
+        }, cancellationToken);
     }
 
     public async Task<IReadOnlyList<VisualExperienceV1>> SamplePrioritizedAsync(int count,
         CancellationToken cancellationToken = default)
     {
         ValidateBatchSize(count);
-        await EnsureIndexReadyUnderLockIfNeededAsync(cancellationToken);
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var poolSize = Math.Min(MaximumBatchSize, checked(count * 4));
-        var candidates = await _database.SortedSetRangeByScoreWithScoresAsync(
-            _prioritySetKey, order: Order.Descending, take: poolSize);
-        var selected = ChooseWeighted(candidates, count);
-        return await ReadEligibleExperiencesAsync(selected, cancellationToken);
+        return await WithWriteLockAsync(async () =>
+        {
+            await EnsureIndexReadyAsync();
+            cancellationToken.ThrowIfCancellationRequested();
+            var poolSize = Math.Min(MaximumBatchSize, checked(count * 4));
+            var candidates = await _database.SortedSetRangeByScoreWithScoresAsync(
+                _prioritySetKey, order: Order.Descending, take: poolSize);
+            var selected = ChooseWeighted(candidates, count);
+            return await ReadEligibleExperiencesAsync(selected, cancellationToken);
+        }, cancellationToken);
     }
 
     public async Task UpdatePrioritiesAsync(IEnumerable<VisualExperienceV1> experiences,
@@ -147,18 +151,6 @@ public sealed class RedisVisualExperienceRepository : IVisualExperienceRepositor
                 total = checked(total + (long)result);
         }
         return total;
-    }
-
-    private async Task EnsureIndexReadyUnderLockIfNeededAsync(CancellationToken cancellationToken)
-    {
-        await EnsureKeyTypesAsync();
-        if (await _database.StringGetAsync(_statusKey) == "ready")
-            return;
-
-        await WithWriteLockAsync(async () =>
-        {
-            await EnsureIndexReadyAsync();
-        }, cancellationToken);
     }
 
     private async Task EnsureIndexReadyAsync()
@@ -277,7 +269,14 @@ public sealed class RedisVisualExperienceRepository : IVisualExperienceRepositor
         }
     }
 
-    private async Task WithWriteLockAsync(Func<Task> action, CancellationToken cancellationToken)
+    private Task WithWriteLockAsync(Func<Task> action, CancellationToken cancellationToken) =>
+        WithWriteLockAsync(async () =>
+        {
+            await action();
+            return true;
+        }, cancellationToken);
+
+    private async Task<T> WithWriteLockAsync<T>(Func<Task<T>> action, CancellationToken cancellationToken)
     {
         await _localGate.WaitAsync(cancellationToken);
         try
@@ -294,7 +293,10 @@ public sealed class RedisVisualExperienceRepository : IVisualExperienceRepositor
 
             try
             {
-                await action();
+                var result = await action();
+                if (await _database.LockQueryAsync(_lockKey) != token)
+                    throw new TimeoutException("The visual replay Redis lock expired before the operation completed.");
+                return result;
             }
             finally
             {

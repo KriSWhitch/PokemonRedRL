@@ -59,8 +59,8 @@ resource release.
 learner pilot so that its real updates and finite replay budget can be verified
 reliably before E2 closes. S32 depends on S11 and S13, blocks E2 archive and
 integration, and has the reserved branch
-`bug/s32-ten-agent-learner-update-failure` and future Quick plan
-`S32-ten-agent-learner-update-failure.md`.
+`bug/s32-ten-agent-learner-update-failure` and
+[Quick plan](../stories/archive/S32-ten-agent-learner-update-failure.md).
 
 **Evidence:** The integrated test failed at worker 0's update 37 with a 6 GiB
 container limit, no swap, six CPUs and `OMP_NUM_THREADS=1`; peak container
