@@ -7,6 +7,8 @@ description: "Skill: Assess a material change to an approved Initiative, Epic, o
 
 Reconcile new evidence with the approved work contract. This command proposes and updates planning artifacts only; it does not implement code, review, archive, commit, merge, or push.
 
+Recover the exact item's recorded mode under `/start-flow`'s automated delivery contract. In Automated mode decide and record an in-scope revision under delegated authority and resume without routine approval; the approval requests below apply to Manual mode. Do not silently expand the user outcome or override hard safety and permission boundaries.
+
 Load John from `[paths].agents_dir` for scope and acceptance impacts, and Winston from the same directory when architecture or integration boundaries are affected.
 
 ## Gather Evidence
@@ -24,16 +26,16 @@ Summarize:
 - Smallest viable options: revise this Story, split/reassign stories using `/bmad-decompose`, defer the new request, or stop/re-scope.
 - Recommended option and what must change in the plan records.
 
-Show exact proposed edits (old → new) and wait for explicit approval. Do not edit records before approval.
+Document exact proposed edits (old → new). In Manual mode wait for explicit approval; in Automated mode record the delegated in-scope decision before editing.
 
 ## Apply the Approved Revision
 
-After the user approves an option:
+After the option is authorized under the applicable mode:
 
 1. Update the existing Story plan and affected Epic/Initiative records only where required. Preserve stable IDs; never silently renumber or duplicate a Story.
 2. Update success signals, non-goals, dependencies, risks, and verification to reflect the approved change.
 3. Update WORK_ITEMS only if the approved hierarchy, scope, dependency, next work item, or status changed. Update Project Spec only when technical decisions or risks change.
-4. Set the revised Story plan back to `Status: Planned` and wait for explicit approval of that revised plan before resuming `/bmad-build`.
-5. Report changed files and the next required approval. Do not implement the revised work in this command.
+4. Set the revised Story plan back to `Status: Planned`; obtain manual approval or record the delegated automated decision before resuming `/bmad-build`.
+5. Report changed files and the decision provenance. Do not implement the revised work in this command.
 
 If the change exceeds the current Epic or Initiative, pause and use `/bmad-decompose` with the user rather than expanding the Story silently.

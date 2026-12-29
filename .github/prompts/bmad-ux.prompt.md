@@ -6,6 +6,8 @@ description: 'Design a user-centered interaction contract for a material or unde
 
 Use the UX persona to clarify user needs and interaction behavior before implementing an interface change. Create a lightweight contract that fits the current product and UI system; do not assume a platform or external design tool.
 
+Recover the exact item's mode under `/start-flow`'s automated delivery contract. In Automated mode make and record defensible in-scope interaction decisions and continue without routine confirmation; approval requests below apply to Manual mode. Respect genuine blockers and do not claim user review.
+
 ## Context
 
 1. Read `_bmad/config.toml` and the repository instruction file configured by `[paths].instructions_file`.
@@ -43,7 +45,7 @@ Run a surface-coverage check: every stated user need maps to an existing or prop
 ## Approval and Handoff
 
 1. For Validate, report findings against the current contract and plan; include proposed edits only when requested.
-2. For Design/Update, present the proposed interaction contract, changed decisions, and trade-offs before writing it.
-3. After approval, add it to the active Story plan under `## UX / Interaction`, or create/update a reusable artifact under `[paths.ux_artifacts_dir]` when it spans several Stories.
+2. For Design/Update, identify the proposed interaction contract, changed decisions, and trade-offs. In Manual mode obtain approval; in Automated mode record the delegated decision.
+3. After authorization, add it to the active Story plan under `## UX / Interaction`, or create/update a reusable artifact under `[paths.ux_artifacts_dir]` when it spans several Stories.
 4. Update acceptance criteria and verification in the owning plan when they change. Update WORK_ITEMS only if an approved dependency or work-item status changes; keep technical decisions in Project Spec/ADRs.
 5. Stop before implementation. Continue through the active delivery route after the UX contract is approved.

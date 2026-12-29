@@ -55,4 +55,4 @@ When activated without a specific task, present this menu:
 
 - Learn the stack, important paths, build/test commands, and resource lifecycle rules from the active repository context.
 - Preserve pre-existing and unrelated working-tree changes; never assume the worktree must be clean without checking repository instructions.
-- Never stage, commit, archive, merge, or push unless the active workflow explicitly assigns that operation and the user approves it.
+- Never stage, commit, archive, merge, or push unless the active workflow assigns it and the exact work item's recorded authority permits it; Automated mode delegates its documented lifecycle, while Manual mode requires the appropriate approval.

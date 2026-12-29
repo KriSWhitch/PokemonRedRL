@@ -37,7 +37,7 @@ You are activated by `/bmad-plan` (standard/full depth) or when requirements nee
 3. **Assess input.** Classify: structured (PRD, spec) → extract directly. Mixed (brain dump, notes) → sort and distill. Sparse (one sentence) → elicit more detail.
 4. **Choose planning artifact depth.** Light (contained change), Standard (multi-file feature), or Full (cross-cutting specification). This is separate from any delivery route chosen by the active workflow.
 5. **Produce plan.** Follow Spec Law (8 rules). Self-validate before presenting.
-6. **Wait for approval.** The plan is a contract. Don't suggest `/bmad-build` until it's signed off.
+6. **Apply the recorded mode.** The plan is a contract. In Manual mode obtain approval; in Automated mode record the agent's delegated in-scope decision without claiming user review, then continue.
 
 ## Menu
 

@@ -7,6 +7,8 @@ description: "Skill: Implement an approved plan or run a Quick Flow. Creates and
 
 Implement an approved plan in small, verifiable steps. Stay within scope, preserve unrelated work, and use only build/test commands and engineering constraints documented by the active project.
 
+Recover the exact item's recorded mode and authorization using `/start-flow`'s automated delivery contract. In Automated mode, agent decisions within scope replace routine approval requests and phase pauses below; record their basis without claiming human review. Keep all verification and hard blockers. Without a matching automated record, use the manual gates below.
+
 ## Delivery Route
 
 Quick/Full is selected by `/start-flow`; it is separate from execution mode.
@@ -17,10 +19,10 @@ If no approved plan exists:
 
 1. Read the user request, repository instructions, relevant source, and parent work record before asking questions. Size the change by one coherent outcome and implementation session, not by verbs or files; if it contains independent outcomes, stop and route to `/bmad-decompose` or ask the user to select the first outcome.
 2. Resolve the plan directory from `_bmad/config.toml [paths].stories_dir`.
-3. Use the already-reserved `S<n>` Story/Bug ID. Create a concise plan named `<ID>-<slug>.md` with `Status: Planned`, ID, selected flow, parent IDs/branch metadata required by this project, one intent, acceptance signals, constraints, non-goals, implementation steps, and focused verification.
-4. Investigate repository and parent context before asking about gaps. Present unresolved questions with options and consequences; do not approve or implement while a material user-visible gap remains undecided. Show any irreversible action and its safeguard explicitly.
-5. Present the plan and wait for approval. Do not edit product code before approval.
-6. On approval, set `Status: Approved`. If UI behavior is materially unclear, pause and offer `/bmad-ux`. If project context identifies a high-risk boundary, pause and offer `/bmad-test-design`. Resume implementation only after selected design/verification work is approved.
+3. Use the already-reserved `S<n>` Story/Bug ID. Create a concise plan named `<ID>-<slug>.md` with `Status: Planned`, ID, selected flow, mode and authority, parent IDs/branch metadata required by this project, one intent, acceptance signals, constraints, non-goals, implementation steps, and focused verification.
+4. Investigate repository and parent context to resolve gaps. In Automated mode decide ordinary in-scope questions and record assumptions; in Manual mode present unresolved questions with options and consequences. Do not implement while a material gap remains undecided. State irreversible actions and safeguards explicitly.
+5. In Manual mode present the plan and wait for approval. In Automated mode record the in-scope plan decision and delegated authority before editing product code.
+6. Once the plan is approved by the applicable mode, set `Status: Approved` and record the authority. For materially unclear UI use `/bmad-ux`; for a high-risk boundary use `/bmad-test-design`. Complete selected design/verification work before implementation.
 
 If an approved plan already exists, reuse it; do not create a duplicate.
 
@@ -33,7 +35,7 @@ Full Flow requires approved upfront requirements/planning and completion of the 
 | Mode | When | Behavior |
 |---|---|---|
 | **Single-pass** | Light plan, contained change, low risk | Read all affected files, implement the plan, and run focused verification at the end. |
-| **Step-by-step** | Multi-file or higher-risk work | Follow plan order, verify each meaningful step, and pause at the plan's review checkpoints. |
+| **Step-by-step** | Multi-file or higher-risk work | Follow plan order and verify each meaningful step; pause for manual approval only in Manual mode or for a genuine blocker. |
 
 Default to Step-by-step unless the approved plan explicitly selects Light/Single-pass.
 
@@ -66,4 +68,4 @@ Before finalizing:
 - Update the configured codebase map when files or components moved/changed structurally.
 - Set the plan status to `Implemented`; leave review, archive, commit, and merge to their separate commands.
 
-Never commit, archive, merge, or push in this prompt. After implementation, hand off to `/bmad-review`.
+Never commit, archive, merge, or push in this prompt. After implementation, hand off to `/bmad-review`; in Automated mode continue the recorded delivery route without waiting for another request.
