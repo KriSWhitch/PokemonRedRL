@@ -1,0 +1,43 @@
+.github/skills/bmad-archive/SKILL.md
+  s_a5633c0a4e188f::t_419b3b01357c34 8,36-40,61
+.github/skills/bmad-commit/SKILL.md
+  s_a5633c0a4e188f::t_e7b254d9a824b2 12,22,27-28,37
+.github/skills/bmad-merge/SKILL.md
+  s_a5633c0a4e188f::t_dd2a8dc1607000 15,31
+.github/copilot-instructions.md
+  s_a5633c0a4e188f::t_e0b8c65e394163 60,64,156
+.github/prompts/bmad-archive.prompt.md
+  s_a5633c0a4e188f::t_16d009de105dd2 7,35-39,60
+.github/prompts/bmad-commit.prompt.md
+  s_a5633c0a4e188f::t_0ea6fd58efc180 11,21,26-27,36
+.github/prompts/bmad-merge.prompt.md
+  s_a5633c0a4e188f::t_8d9c12690cb97d 14,30
+docs/BMAD-WORKFLOW.md
+  s_a5633c0a4e188f::t_eabaa26712a695 39-40,69,73,94-95,121
+docs/CODEBASE_MAP.md
+  s_a5633c0a4e188f::t_01a4c1770292a4 391-392,435-436
+docs/PROJECT_SPEC.md
+  s_a5633c0a4e188f::t_15e317fd3a306d 221
+docs/epics/E2-rl-training-and-models.md
+  s_a5633c0a4e188f::t_57fe1624fa356d 27,33-34,41
+docs/stories/archive/S27-full-flow-story-archive.md
+  s_a5633c0a4e188f::t_e6c44e4391d2a5 1-61
+docs/WORK_ITEMS.md
+  s_a5633c0a4e188f::t_40951c1109133a 14,69,80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "fbae30b6381d8ff2940597b2872c716ff67d85bc",
+  "prompts": {},
+  "sessions": {
+    "s_a5633c0a4e188f": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "70a6eaf4-6ab6-4b88-a199-84de054faeb1",
+        "model": "unknown"
+      },
+      "human_author": "Aliaksei Mukavozchyk <krisfragerfeed@gmail.com>"
+    }
+  }
+}
