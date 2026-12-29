@@ -1,0 +1,44 @@
+[[tickets]]
+id = "ITEM-1"
+title = "Settle temporal and replay architecture"
+capability = "CAP-2"
+description = "Compare bounded temporal-state and replay approaches, choose lifecycle/reset/resume rules, and specify the finite Redis budget and measured observation representation for the bounded 10-agent workload."
+files = ["_bmad-output/spec-S11-dual-modality-network-trainer/architecture.md"]
+depends_on = []
+estimated_hours = 4
+
+[[tickets]]
+id = "ITEM-2"
+title = "Build visual history policy"
+capability = "CAP-1"
+description = "Connect S9 visual observations and permitted own-action history to action selection; preserve strict RAM isolation and explicit capture failure behavior."
+files = ["src/PokemonRedRL.Agent/ExplorationAgent.cs", "src/PokemonRedRL.Models/ReinforcementLearning/"]
+depends_on = ["ITEM-1"]
+estimated_hours = 8
+
+[[tickets]]
+id = "ITEM-3"
+title = "Implement online learner and replay"
+capability = "CAP-3"
+description = "Implement the ADR-0002 starting learner, version-compatible sequence replay, online updates, and deterministic non-learning evaluation with bounded tensor ownership."
+files = ["src/PokemonRedRL.Models/ReinforcementLearning/", "src/PokemonRedRL.Models/Experience/", "src/PokemonRedRL.Models/Services/RedisExperienceRepository.cs"]
+depends_on = ["ITEM-1"]
+estimated_hours = 12
+
+[[tickets]]
+id = "ITEM-4"
+title = "Verify isolation and storage limits"
+capability = "CAP-4"
+description = "Add focused tests for actor/RAM isolation, sequence boundaries, legacy-record exclusion, actual parameter updates, evaluation behavior, resource disposal, and measured serialized storage cost; distinguish measured per-transition bytes from 10-agent capacity projections."
+files = ["src/PokemonRedRL.Vision.Tests/"]
+depends_on = ["ITEM-2", "ITEM-3"]
+estimated_hours = 8
+
+[[tickets]]
+id = "ITEM-5"
+title = "Keep reward and progress reporting separate"
+capability = "CAP-5"
+description = "Verify that only currently eligible S22 contract outputs can affect learning; with qualification unresolved, retain disabled production rewards/termination and report progress, novelty, and loss separately."
+files = ["src/PokemonRedRL.Agent/ExplorationAgent.cs", "src/PokemonRedRL.Models/Experience/", "src/PokemonRedRL.Vision.Tests/"]
+depends_on = ["ITEM-3"]
+estimated_hours = 5
