@@ -61,20 +61,20 @@ S27 is a separate workflow Bug that enables archiving Full-depth story plans; it
 ## Verification Strategy
 
 The E2 Automated-mode decision is to retain the following cross-story checks;
-they do not authorize rewards from unqualified evidence. The Epic owner is
-responsible for unresolved checks until explicit follow-up ownership is recorded.
-Child-story reviews alone do not satisfy Epic acceptance.
+they do not authorize rewards from unqualified evidence. S29-S31 own the
+explicitly deferred I1 checks below. Child-story reviews alone do not satisfy
+Epic acceptance.
 
 | Requirement | Risk (impact / likelihood / priority) | Scenario and boundary | Oracle and evidence | Setup and disposition |
 |---|---|---|---|---|
 | Pixels and own history only | Privileged input leak / critical / medium / High | Hold visual history and weights fixed while perturbing environment-only data; inspect replay observation fields. | Identical policy inputs and deterministic actions; run `DeterministicActorActionIsInvariantToEnvironmentOnlyPerturbations` and `VisualExperienceTests`. | Disposable Redis Stack and CPU; passed in the checkpoint below. |
 | Progress rewards and termination | Invalid source pays or terminates / critical / medium / High | Exercise unqualified, stale, discontinuous, baseline, duplicate, reload and visual replay boundaries. | Unqualified inputs are zero and nonterminal; synthetic qualified claims pay once; run `ProgressRewardSafetyTests`, `ProgressRewardCommitTests` and `VisualExperienceTests`. | CPU and disposable Redis Stack; fixture checks passed. They do not prove an eligible production reward path. |
-| Actual S10 evidence and transitions | Restore or misattribution fakes progress / critical / high / High | Qualify runtime/lifecycle and attributed badge, starter and post-credits transitions, then verify reward and termination end to end. | Pinned source and session continuity, independently observed transitions, one payout and no reload duplicate; completion independent of badge count. | Not executed. Requires an isolated emulator, eligible producer and attributable fixtures; do not touch user saves. |
+| Actual S10 evidence and transitions | Restore or misattribution fakes progress / critical / high / High | Qualify runtime/lifecycle and attributed badge, starter and post-credits transitions, then verify reward and termination end to end. | Pinned source and session continuity, independently observed transitions, one payout and no reload duplicate; completion independent of badge count. | **S29 / I1 gate, not revised E2 acceptance:** not executed. Requires an isolated emulator, eligible producer and attributable fixtures; do not touch user saves. |
 | Temporal learner and evaluation | Stale history or no-op training / high / medium / High | Test chronological windows, reset, synthetic update, evaluation and checkpoint restore. | Four fresh frames after reset, finite loss and changed parameters, deterministic evaluation and round-trip/next-update equality; run `VisualAgentStateTests`, `VisualExperienceTests`, and `VisualTrainingCheckpointTests`. | CPU and temporary files; fixture checks passed. A single capture-to-replay-to-restart integration is not established by these separate tests. |
-| Learner and partial observability | Wrong learner or insufficient context / high / medium / High | Check the selected Double DQN, Dueling and Noisy architecture and compare temporal-window conditions across repeatable seeds. | Algorithm-specific evidence plus a declared comparison protocol and measured outcomes; an update alone is not the comparison. | Comparison protocol and measurements remain open. |
+| Learner and partial observability | Wrong learner or insufficient context / high / medium / High | Check the selected Double DQN, Dueling and Noisy architecture and compare temporal-window conditions across repeatable seeds. | Algorithm-specific evidence plus a declared comparison protocol and measured outcomes; an update alone is not the comparison. | Selected learner and bounded update checked for E2; **S31 / I1 gate:** comparison protocol and measurements remain open. |
 | Redis compatibility and ten-agent costs | Incompatible samples or exceeded budget / critical / medium / High | Test isolated writers/readers, schema rejection, eviction and lost-response reconciliation with a finite byte cap. | Unknown/legacy samples excluded without rewriting; index and atomic ledger remain consistent; measured key memory stays within the stated test cap. | Disposable Redis Stack; focused checks passed. The bounded pilot is not a deployment capacity determination. |
-| Checkpoint and achievement ledger | Partial restore or duplicate achievement / critical / medium / High | Round-trip compatible state, reject corruption and incompatible identity, reset temporal state, then test a qualified reward-enabled resume. | Restore preserves the next update, rejects incompatible data before mutation and never duplicates an achievement. | CPU temporary files for current mode; reward-enabled resume remains unsupported and unverified. |
-| Native lifecycle and GPU capacity | Native memory growth / high / medium / High; unmeasured VRAM / medium / medium / Medium | Repeated start, train, failure, cancellation and dispose; measure native/private memory and peak GPU VRAM where applicable. | Report time series and baseline/plateau against thresholds set before execution; report device and peak or an explicit blocker. | Long-duration cleanup and GPU measurements remain open; the bounded CPU soak is not proof of long-term release. |
+| Checkpoint and achievement ledger | Partial restore or duplicate achievement / critical / medium / High | Round-trip compatible state, reject corruption and incompatible identity, reset temporal state, then test a qualified reward-enabled resume. | Restore preserves the next update, rejects incompatible data before mutation and never duplicates an achievement. | CPU temporary files passed for current mode; **S30 / I1 gate:** reward-enabled resume remains unsupported and unverified. |
+| Native lifecycle and GPU capacity | Native memory growth / high / medium / High; unmeasured VRAM / medium / medium / Medium | Repeated start, train, failure, cancellation and dispose; measure native/private memory and peak GPU VRAM where applicable. | Report time series and baseline/plateau against thresholds set before execution; report device and peak or an explicit blocker. | Bounded CPU soak passed for E2; **S31 / I1 gate:** long-duration cleanup and GPU measurements remain open. |
 
 ### Integrated checkpoint
 
@@ -119,6 +119,17 @@ production memory limit or evidence of long-duration agent stability.
 | Selected temporal learner | The integrated CPU tests passed temporal/reset, parameter-update and evaluation checks. `VisualPokeDQN` and `VisualDqnTrainer` implement the selected dueling/noisy network and Double DQN update. The archived [S11 verification](../../_bmad-output/spec-S11-dual-modality-network-trainer/verification.md) records the one-step live disabled-reward wiring smoke. |
 | Finite ten-agent pilot costs | S11's recorded disposable Redis 2,000,000-byte pilot used ten independent CPU learner processes; 48 records remained at 1,999,800 bytes after the bounded workload. It is not a production capacity estimate. |
 | Disabled-reward checkpoint resume | `VisualTrainingCheckpointTests` passed CPU round-trip, compatibility rejection and next-update checks with temporary files. Reward-enabled ledger resume remains unsupported and belongs to S30. |
+
+### Acceptance review
+
+**Verdict: Pass with Notes** for the revised, bounded E2 contract. The five
+signals map to the integrated checks and historical pilot evidence above; all
+non-historical child branches are ancestors of E2. Notes are explicitly
+deferred to S29-S31 and remain I1 blockers: no qualified live reward or
+termination, reward-enabled resume, sustained deployment capacity or native
+cleanup, GPU measurement, or partial-observability comparison is claimed.
+The user-authorized Automated mode permits this scoped decision; it does not
+represent a human review or approval of the evidence.
 
 ## Future Candidate
 
