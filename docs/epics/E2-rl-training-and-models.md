@@ -51,6 +51,44 @@ resource release.
 | S11 | Visual policy and online trainer | Build the selected learner using images and own-interaction history with fail-closed progress and optional S12 kept separate. | Verify temporal/replay/reset rules, actor isolation, real CPU updates, deterministic evaluation, bounded disposal and finite ten-agent pilot storage. The one-step live smoke is wiring evidence, not completion or learning. Trainable embeddings cannot silently replace observations; missing capture cannot fall back to RAM. S29 and S31 own the remaining live and sustained qualifications. |
 | S13 | Model persistence redesign | Save and resume compatible visual-policy checkpoints and experiment state. | Round-trip supported disabled-reward model/optimizer/RNG and version metadata, reject incompatible contracts, and reset temporal history before fresh frames. S30 owns the compatible reward-enabled ledger identity and no-duplicate proof. |
 | S27 (Bug) | [Full Flow story archive contract](../stories/archive/S27-full-flow-story-archive.md) | Restore archive support for Full-depth plans whose detailed specification and companions live in `_bmad-output`. | A lightweight canonical record under `docs/stories/archive/` links to the preserved full spec; Light/Standard movement and review/status/permission gates remain unchanged. |
+| S32 (Bug) | [Ten-agent learner update failure](#s32-ten-agent-learner-update-failure) | Diagnose and resolve the integrated pilot's missing learner update without weakening its acceptance oracle. | Establish the cause with a repeatable focused regression; pass the original ten-agent workload twice against the E2-derived fix under the documented bounded conditions. |
+
+### S32: Ten-agent learner update failure
+
+**Intent:** Resolve the observed failure of the bounded concurrent visual
+learner pilot so that its real updates and finite replay budget can be verified
+reliably before E2 closes. S32 depends on S11 and S13, blocks E2 archive and
+integration, and has the reserved branch
+`bug/s32-ten-agent-learner-update-failure` and future Quick plan
+`S32-ten-agent-learner-update-failure.md`.
+
+**Evidence:** The integrated test failed at worker 0's update 37 with a 6 GiB
+container limit, no swap, six CPUs and `OMP_NUM_THREADS=1`; peak container
+memory was 4,660,203,520 bytes and cgroup reported no OOM or OOM kill. The
+cause is not established; replay sampling overlap or concurrent eviction are
+hypotheses, not findings. The earlier 3 GiB attempts also failed with OOM.
+
+**Done signals:**
+
+- Identify the observed failure mechanism and distinguish product behavior
+  from an invalid test assumption using recorded evidence. Add a focused,
+  repeatable regression demonstrating the diagnosed case and its resolution;
+  do not rely on a passing retry alone.
+- Preserve the original pilot oracle: ten independent CPU workers each perform
+  50 real learner updates, with final isolated Redis replay key memory at or
+  below 2,000,000 bytes and its existing retention and index assertions intact.
+  Run the workload twice successfully against the E2-derived fix with the
+  documented 6 GiB/no-swap, six-CPU and `OMP_NUM_THREADS=1` setup, record
+  per-run outcome and memory/OOM measurements, and report any unavailable
+  evidence honestly. Rerun E2's required integrated-branch check after merge.
+- Preserve eligible replay and fail-closed reward/termination contracts, and
+  run focused tests for any changed behavior. Do not silently weaken the
+  per-update assertion or treat skipped updates as completed training.
+
+S32 does not qualify live game transitions, enable production rewards or
+termination, or replace S31's sustained memory and deployment-capacity work.
+The implementation plan and any child delivery authority are determined when
+the child flow starts; this decomposition alone does not create its branch.
 
 ## Delivery Order and Boundaries
 

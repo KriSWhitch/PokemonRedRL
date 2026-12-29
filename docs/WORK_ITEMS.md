@@ -11,7 +11,7 @@ IDs are project-global, sequential by type, stable, and never reused or renumber
 |---|---|---|
 | Initiative | I1 | I2 |
 | Epic | E1-E5 | E6 |
-| Story/Bug | S0, S1-S19, S21-S31 | S32 |
+| Story/Bug | S0, S1-S19, S21-S32 | S33 |
 | Retired Story ID | S20 (mistaken migration allocation; never reuse) | - |
 | ADR | ADR-0001-ADR-0011 | ADR-0012 |
 | Brainstorm | BR-0001-BR-0002 | BR-0003 |
@@ -28,14 +28,14 @@ Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S
 
 | ID | Initiative | Status | Branch | Branch state | Progress | Next |
 |---|---|---|---|---|---|---|
-| I1 | [Computer-Vision + RL Overhaul](initiatives/I1-computer-vision-rl-overhaul.md) | In Progress | `initiative/i1-computer-vision-rl-overhaul` | Active; prior baseline merged into development | 11/16 original core Stories done; E5 adds 3 qualification gates | Integrate E2 through its own flow, then S29/S31 |
+| I1 | [Computer-Vision + RL Overhaul](initiatives/I1-computer-vision-rl-overhaul.md) | In Progress | `initiative/i1-computer-vision-rl-overhaul` | Active; prior baseline merged into development | 11/16 original core Stories done; E5 adds 3 qualification gates | Resolve S32 and integrate E2 through its own flow, then S29/S31 |
 
 ## Epics
 
 | ID | Epic | Parent | Status | Branch | Branch state | Child Stories |
 |---|---|---|---|---|---|---|
 | E1 | [Vision Perception and Pipeline](epics/E1-vision-perception.md) | I1 | Planned | `epic/e1-vision-perception` | Merged into initiative/i1-computer-vision-rl-overhaul | S1, S7, S9, S12 |
-| E2 | [RL Training and Models](epics/E2-rl-training-and-models.md) | I1 | Planned | `epic/e2-rl-training-and-models` | Active | S8, S22, S11, S13 |
+| E2 | [RL Training and Models](epics/E2-rl-training-and-models.md) | I1 | Planned | `epic/e2-rl-training-and-models` | Active | S8, S22, S11, S13, S27, S32 |
 | E3 | [Emulator Integration and Runtime](epics/E3-emulator-integration-runtime.md) | I1 | Planned | `epic/e3-emulator-integration-runtime` | Merged into initiative/i1-computer-vision-rl-overhaul | S3, S10 |
 | E4 | [Reliability and Validation](epics/E4-reliability-validation.md) | I1 | Planned | `epic/e4-reliability-validation` | Not created | S2, S4, S5, S6, S14, S15 |
 | E5 | [Runtime and Training Qualification](epics/E5-runtime-training-qualification.md) | I1 | Planned | `epic/e5-runtime-training-qualification` | Not created | S29, S30, S31 |
@@ -63,6 +63,7 @@ Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S
 | S29 | Runtime evidence and progress qualification | E5 | Core | Planned | S10, S22, S11; E2 delivery integrated into I1 | S30, S15 | `story/s29-runtime-evidence-progress-qualification` | Not created | [Epic detail](epics/E5-runtime-training-qualification.md#child-user-stories) |
 | S30 | Reward-enabled resume qualification | E5 | Core | Planned | S29, S13; E2 delivery integrated into I1 | S15 | `story/s30-reward-enabled-resume-qualification` | Not created | [Epic detail](epics/E5-runtime-training-qualification.md#child-user-stories) |
 | S31 | Sustained native memory and replay capacity | E5 | Core | Planned | S11, S13; E2 delivery integrated into I1 | S15 | `story/s31-native-memory-replay-capacity` | Not created | [Epic detail](epics/E5-runtime-training-qualification.md#child-user-stories) |
+| S32 | Ten-agent learner update failure | E2 | Core | Planned | S11, S13 | E2 archive and integration | `bug/s32-ten-agent-learner-update-failure` | Not created | [Epic detail](epics/E2-rl-training-and-models.md#s32-ten-agent-learner-update-failure) |
 
 ## Follow-on Stories
 
@@ -104,6 +105,14 @@ native-memory, applicable GPU and partial-observability measurement to S31.
 This delegated planning decision does not change completed Story history,
 qualify those gates, or weaken I1's success signals. E2 must still pass its
 revised integration checks before archive.
+
+## E2 Bug Decomposition
+
+Under E2's recorded Automated authority, the agent reserved S32 to investigate
+and resolve the failed integrated ten-agent pilot. Its scope and done signals
+are recorded in E2; this decision does not claim user review of the individual
+artifact or authorize creation or delivery of the child branch. Its canonical
+future Quick plan is `S32-ten-agent-learner-update-failure.md`.
 
 ## Approved Course Correction (2026-10-30)
 
