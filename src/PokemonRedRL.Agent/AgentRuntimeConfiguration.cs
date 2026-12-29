@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Configuration;
+using PokemonRedRL.Vision;
 
 namespace PokemonRedRL.Agent;
 
@@ -6,7 +7,8 @@ public enum VisionRuntimeMode
 {
     Normal,
     Diagnostics,
-    NoveltyEvaluator
+    NoveltyEvaluator,
+    VisualLearning
 }
 
 public static class AgentRuntimeConfiguration
@@ -44,7 +46,31 @@ public static class AgentRuntimeConfiguration
         if (noveltyEvaluator)
             return VisionRuntimeMode.NoveltyEvaluator;
         if (enabled)
-            throw new InvalidOperationException("Vision learning is not available until S11; use --vision-diagnostics true.");
+            return VisionRuntimeMode.VisualLearning;
         return VisionRuntimeMode.Normal;
+    }
+
+    public static FrameBinding LoadVisualFrameBinding(IConfiguration configuration,
+        string host, int? port, int agentIndex)
+    {
+        if (!port.HasValue)
+            throw new InvalidOperationException("Visual learning requires an explicit emulator --port.");
+        var manifestPath = configuration["Vision:ManifestPath"];
+        if (string.IsNullOrWhiteSpace(manifestPath))
+            throw new InvalidOperationException("Vision:ManifestPath must identify the S9 run manifest.");
+
+        var region = new FrameRegion(
+            RequireViewportCoordinate(configuration, "Vision:Viewport:X"),
+            RequireViewportCoordinate(configuration, "Vision:Viewport:Y"),
+            RequireViewportCoordinate(configuration, "Vision:Viewport:Width"),
+            RequireViewportCoordinate(configuration, "Vision:Viewport:Height"));
+        return FrameBinding.Load(manifestPath, agentIndex, host, port.Value, region);
+    }
+
+    private static int RequireViewportCoordinate(IConfiguration configuration, string key)
+    {
+        if (!int.TryParse(configuration[key], out var value))
+            throw new InvalidOperationException($"{key} must be an integer.");
+        return value;
     }
 }

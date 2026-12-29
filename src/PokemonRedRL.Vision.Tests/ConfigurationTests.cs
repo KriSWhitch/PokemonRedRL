@@ -37,6 +37,16 @@ public class ConfigurationTests
     }
 
     [Fact]
+    public void EnabledVisionSelectsVisualLearningMode()
+    {
+        using var configuration = (ConfigurationRoot)new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?> { ["Vision:Enabled"] = "true" }).Build();
+
+        Assert.Equal(VisionRuntimeMode.VisualLearning,
+            AgentRuntimeConfiguration.ResolveVisionMode(configuration));
+    }
+
+    [Fact]
     public void VisionModesAreMutuallyExclusiveAndRequireEnablement()
     {
         using var conflicting = (ConfigurationRoot)new ConfigurationBuilder().AddInMemoryCollection(
@@ -57,14 +67,12 @@ public class ConfigurationTests
         Assert.Throws<InvalidOperationException>(() => AgentRuntimeConfiguration.ResolveVisionMode(disabled));
     }
 
-    [Theory]
-    [InlineData("true", "false")]
-    [InlineData("false", "true")]
-    public void UnsupportedModesFailBeforeServices(string enabled, string diagnostic)
+    [Fact]
+    public void VisionToolsStillRequireVisionEnablement()
     {
         using var configuration = (ConfigurationRoot)new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["Vision:Enabled"] = enabled, ["vision-diagnostics"] = diagnostic
+            ["Vision:Enabled"] = "false", ["vision-diagnostics"] = "true"
         }).Build();
         Assert.Throws<InvalidOperationException>(() => AgentRuntimeConfiguration.IsDiagnostic(configuration));
     }
