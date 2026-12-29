@@ -17,6 +17,7 @@ For a `BR-<4-digit-sequence>` target, use the dedicated **Archive a Brainstorm A
 2. For work-item archives only, verify the current branch matches the work record. For a Story archive, a passing review and its expected implementation diff may be present; unrelated changes are not allowed. For Epic/Initiative closure, require a clean worktree before archive edits. BR artifacts do not require a matching branch or work-item review.
 3. If any precondition fails, explain the blocker and stop without changing files.
 4. Identify the exact archive/status/path changes. In Manual mode wait for approval; in Automated mode proceed under the recorded authority.
+5. Complete Documentation reconciliation for work-item records and affected parent/child links using verified facts. Confirm each changed Markdown link target exists and run `pwsh -NoProfile -File tools\bmad\Test-DocumentationLinks.ps1 -Path <changed-markdown-files>` before moving or creating a canonical record. Do not update completion status ahead of its owning commit phase.
 
 ## Archive a Brainstorm Artifact
 
@@ -61,7 +62,7 @@ Children marked historical/baseline in WORK_ITEMS are complete baseline work and
 ## Complete the Archive
 
 1. Perform only the approved record move or canonical-record creation and archive metadata/status/link updates. Do not edit implementation code or the full spec/companions.
-2. Inspect the exact changed paths and `git diff`; run `git diff --check`.
+2. Inspect the exact changed paths and `git diff`; run `git diff --check` and the Documentation reconciliation link check for changed Markdown records.
 3. Report the archived paths and state that all archive changes remain uncommitted for `/bmad-commit`.
 
 Finish this phase here. `/bmad-commit` commits the reviewed implementation plus archive changes; `/bmad-merge` follows only after that commit succeeds. Automated mode continues without a new user request.

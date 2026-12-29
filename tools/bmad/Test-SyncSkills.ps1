@@ -10,18 +10,18 @@ $names = @(
 
 $root = Join-Path $PSScriptRoot '..\..'
 $contracts = @{
-    'start-flow' = @('standing project delegation', 'Explicit Manual', 'Never bypass actual tool permissions', 'select independent ready work', 'Coordinator decisions')
+    'start-flow' = @('standing project delegation', 'Explicit Manual', 'Never bypass actual tool permissions', 'select independent ready work', 'Coordinator decisions', 'Documentation Reconciliation')
     'bmad-correct-course' = @('crosses an Epic or Initiative', 'never weaken success signals')
     'bmad-decompose' = @('standing project delegation', 'child delivery')
     'bmad-brainstorm' = @('independent ideation', 'continue `/start-flow` in Automated mode')
     'bmad-retrospective' = @('standing project delegation', 'in Manual mode wait for approval')
     'bmad-architecture' = @('In Automated mode select Fast', 'In Manual mode present architecture')
     'bmad-ux' = @('in Automated mode', 'in Manual mode')
-    'bmad-build' = @("item's recorded mode", '/bmad-review', 'delegated authority')
-    'bmad-review' = @('actual evidence', 'rerun review', 'Stop on unresolved blockers')
-    'bmad-archive' = @("exact work item's recorded mode", 'same prerequisites')
-    'bmad-commit' = @('Never force-push', 'separate approval', 'recorded authority')
-    'bmad-merge' = @('immediate parent', 'separate approval', 'never force-push')
+    'bmad-build' = @("item's recorded mode", '/bmad-review', 'delegated authority', 'Reconcile documentation')
+    'bmad-review' = @('actual evidence', 'rerun review', 'Stop on unresolved blockers', 'Documentation reconciliation')
+    'bmad-archive' = @("exact work item's recorded mode", 'same prerequisites', 'Documentation reconciliation')
+    'bmad-commit' = @('Never force-push', 'separate approval', 'recorded authority', 'Documentation reconciliation')
+    'bmad-merge' = @('immediate parent', 'separate approval', 'never force-push', 'Documentation reconciliation')
 }
 foreach ($entry in @(
     @('start-flow', 'For the recorded item only'),
@@ -42,6 +42,14 @@ foreach ($name in $contracts.Keys) {
     foreach ($required in $contracts[$name]) {
         if (-not $text.Contains($required)) {
             throw "Missing workflow contract in ${name}: $required"
+        }
+        $linkChecker = Join-Path $PSScriptRoot 'Test-DocumentationLinks.ps1'
+        if (-not (Test-Path -LiteralPath $linkChecker -PathType Leaf)) {
+            throw 'The Documentation reconciliation link checker is missing.'
+        }
+        $guide = [IO.File]::ReadAllText((Join-Path $root 'docs/BMAD-WORKFLOW.md'))
+        if (-not $guide.Contains('Documentation Reconciliation') -or -not $guide.Contains('Test-DocumentationLinks.ps1')) {
+            throw 'The BMAD workflow guide is missing the required documentation reconciliation gate.'
         }
     }
 }

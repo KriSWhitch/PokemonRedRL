@@ -12,7 +12,8 @@ Commit the reviewed implementation and archive changes prepared by `/bmad-archiv
 2. For implementation changes, require a passing `/bmad-review` verdict. Parent-only archive commits may rely on `/bmad-archive`'s completed-child checks.
 3. Require `/bmad-archive` to have prepared the archive/status changes for this work level.
 4. Run the project's documented verification commands when applicable. Do not invent a build or test command.
-5. Inspect `git status`; preserve unrelated changes. Stop on merge conflicts, detached HEAD, or ambiguous worktree ownership.
+5. Verify the required Documentation reconciliation is included for facts changed by this delivery, and validate changed Markdown links with `pwsh -NoProfile -File tools\bmad\Test-DocumentationLinks.ps1 -Path <changed-markdown-files>`.
+6. Inspect `git status`; preserve unrelated changes. Stop on merge conflicts, detached HEAD, or ambiguous worktree ownership.
 
 ## Review the Proposed Commit
 
