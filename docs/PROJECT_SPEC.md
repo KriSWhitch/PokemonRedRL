@@ -218,6 +218,7 @@ The active Initiative, completed history, child Epics/Stories/Bugs, statuses, de
 | Redis stays (Kafka rejected) | [BR-0002](../_bmad-output/archive/brainstorms/BR-0002-full-architecture-review.md) | Redis covers the reviewed use cases without another datastore |
 | mGBA basis with replaceable builds | [E3 runtime correction](epics/E3-emulator-integration-runtime.md); historical [BR-0002](../_bmad-output/archive/brainstorms/BR-0002-full-architecture-review.md) | Reuse existing integration; upstream upgrades or minimal project-owned forks are permitted. Verify the selected binary, not assumptions from another version. |
 | Long-term full-stack Docker target | [BR-0002](../_bmad-output/archive/brainstorms/BR-0002-full-architecture-review.md) | Current Compose starts Redis + Agent; S16 evaluates adding headless mGBA so `docker compose up` can start the full runtime, with P/Invoke remaining a later S17 spike. |
+| Full-depth Story archive record | [S27](stories/archive/S27-full-flow-story-archive.md) | Preserve the detailed spec and companions in `_bmad-output`; use a concise canonical record under the Story archive directory while Light/Standard plans continue to move as before. |
 
 ### Open Risks
 

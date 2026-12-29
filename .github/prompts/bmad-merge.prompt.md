@@ -11,7 +11,7 @@ Merge the current completed branch into exactly one immediate parent branch. Aft
 1. Read `_bmad/config.toml`, `[paths].work_items_file`, the ID registry, and current/parent work records and archive paths resolved from `[paths]`.
 2. Verify the current branch matches the work record and the worktree is clean.
 3. Require a successful commit on the child branch that includes the archive changes for this work level:
-   - Story/Bug: its plan is under `[paths].story_archive_dir`.
+   - Story/Bug: its canonical record is under `[paths].story_archive_dir`. For Full depth, its detailed spec kernel and every declared companion must remain at the linked paths under `[paths].full_specs_dir`; verify the archive record's links resolve. For Light/Standard, the archived record remains the moved plan.
    - Epic: its record is under `[paths].epic_archive_dir`.
    - Initiative: its record is under `[paths].initiative_archive_dir`.
 4. Require the exact child branch and commit to be published to `[git].remote_name`; the fetched remote child ref must point at the local child HEAD. If it is absent or behind, stop and route to `/bmad-commit` to publish it. Never force-push.
@@ -27,7 +27,7 @@ Merge the current completed branch into exactly one immediate parent branch. Aft
 
 ## Validate and Approve
 
-1. Fetch remote refs. Resolve the parent from the work record, not from a guessed slug. Verify the child's stable ID matches its archive filename and branch; for child work also verify the parent's child list, while standalone work must match its standalone WORK_ITEMS row. Verify the fetched remote child ref equals the local child HEAD. Stop on mismatch.
+1. Fetch remote refs. Resolve the parent from the work record, not from a guessed slug. Verify the child's stable ID matches its canonical archive filename and branch; for Full depth, also verify the linked spec folder and kernel filenames carry the same ID. For child work verify the parent's child list, while standalone work must match its standalone WORK_ITEMS row. Verify the fetched remote child ref equals the local child HEAD. Stop on mismatch.
 2. Confirm the parent branch exists locally; if it exists only on `[git].remote_name`, create a local tracking branch without changing its history. If the local parent is behind or diverged from its remote, stop and ask the user to synchronize it.
 3. Show the published child branch, immediate parent branch, commit containing its archive changes, merge command, and the parent branch that would be pushed after a successful merge. Ask for explicit approval before switching branches or merging. The push requires a second, separate approval after the merge commit exists.
 
