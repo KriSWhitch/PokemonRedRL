@@ -30,6 +30,27 @@ S10 supplies a bounded contract and source-backed candidates, but under the user
 - S17 — Build mGBA as a shared library and spike `mCoreInitConfig`/`mCoreLoadROM` from C# (`story/s17-mgba-pinvoke-spike`); retain TCP+Lua as fallback.
 - S18 — Read-only ControlPanel screenshot grid (`story/s18-controlpanel-screenshot-grid`); this is not ownership/bootstrap or interactive embedding.
 
+### Approved Desktop Runtime Envelopes (2026-10-31)
+
+| ID | User Story | Intent | Done Signal |
+|---|---|---|---|
+| S23 | Managed emulator sessions | Open a configured emulator workspace without manual process, ROM/save or script setup. | Starting ControlPanel with an explicitly enabled saved startup profile launches the configured owned instances and loads the chosen ROM, selected State and/or battery save with explicit restore ordering, and required Lua scripts. One-slot and at least two concurrent-slot checks verify distinct directories/ports, attributable process/core identity, readiness before agent operations, bounded startup/failure/cancellation and cleanup. Missing files, incompatible builds/State, port conflict, script failure and restart cannot silently attach another instance or leave owned orphans. Original inputs remain unchanged; training never starts merely because ControlPanel opens. |
+| S24 | Embedded emulator views | Inspect and interact with each managed game inside ControlPanel rather than external emulator windows. | One-slot and at least two concurrent-slot runs show the correct live interactive game surfaces inside the application; focused keyboard input reaches only the selected slot. Verify resize/DPI, focus loss, close/restart, unavailable capture and process replacement with correct identity/history invalidation and cleanup. Validate game-only training pixels against the chosen render path, preserving bounded frame ownership and platform guards. Screenshots, external floating windows or successful SetParent alone cannot pass. |
+
+**Constraints:** choose a reproducible upstream or minimal project-owned build, not a permanent 0.10.5 requirement. Review MPL-2.0 and third-party obligations before distributing modified binaries. Use working copies and per-slot save/config directories; do not overwrite originals or kill unowned instances. Distinguish battery saves from emulator State and fail explicitly on incompatible formats. Select and approve the concrete startup/render/input/capture architecture and WPF UX contract in the owning Full Flow; cross-process window hosting and native framebuffer/IPC are options to compare, not decisions already made. Preserve manual attachment only where useful as an explicitly separate mode.
+
+**Non-goals:** neither desktop story delivers headless Linux/Docker, requires S16/S17 or enables the learner/training pipeline. S23 does not implement embedded views; S24 does not replace S10's evidence semantics. S18's read-only preview scope is not silently renamed or counted as S24 delivery. Historical S3/S9 acceptance is not reopened, and a new capture path needs its own measured evidence.
+
+Detailed plans will be S23-managed-emulator-sessions.md and S24-embedded-emulator-views.md when their flows start; the acceptance envelopes above are their current canonical records. S23 consumes S3/S10; S24 consumes S9/S23. Do not promote either into I1 core completion or make future UI delivery a prerequisite for S10.
+
+See WORK_ITEMS for the authoritative dependency edges for these candidates.
+
+These items are outside the current Initiative completion scope and require a separately approved scope update or follow-on Initiative.
+
+The approved envelopes above are restored from historical checkpoint `6c843d646170e2bb29813ee3cf0a142bf99db7d8`; their omission from the I1 baseline did not cancel or weaken them. On 2026-12-29, the user prioritized S23 and delegated preparation of its E3 parent in Automated mode; this restoration does not start a Story flow or implement a launcher.
+
+The prioritized S23 Windows slice must launch owned sessions without separate system emulator windows, with explicit ROM, optional State and script selection. Its Full Flow determines the architecture and verifies this outcome; embedded interactive views remain S24.
+
 ## Branch and Delivery
 
 Create each story branch from `epic/e3-emulator-integration-runtime`. Quick/Full selection applies to stories and bugs; this Epic itself is decomposed rather than built as one change.

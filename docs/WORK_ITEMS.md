@@ -37,7 +37,7 @@ Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S
 |---|---|---|---|---|---|---|
 | E1 | [Vision Perception and Pipeline](epics/E1-vision-perception.md) | I1 | Planned | `epic/e1-vision-perception` | Merged into initiative/i1-computer-vision-rl-overhaul | S1, S7, S9, S12 |
 | E2 | [RL Training and Models](epics/archive/E2-rl-training-and-models.md) | I1 | Done | `epic/e2-rl-training-and-models` | Merged into initiative/i1-computer-vision-rl-overhaul | S8, S22, S11, S13, S27, S32 |
-| E3 | [Emulator Integration and Runtime](epics/E3-emulator-integration-runtime.md) | I1 | Planned | `epic/e3-emulator-integration-runtime` | Merged into initiative/i1-computer-vision-rl-overhaul | S3, S10 |
+| E3 | [Emulator Integration and Runtime](epics/E3-emulator-integration-runtime.md) | I1 | Planned | `epic/e3-emulator-integration-runtime` | Active | S3, S10, S16, S17, S18, S23, S24 |
 | E4 | [Reliability and Validation](epics/E4-reliability-validation.md) | I1 | Planned | `epic/e4-reliability-validation` | Not created | S2, S4, S5, S6, S14, S15 |
 | E5 | [Runtime and Training Qualification](epics/E5-runtime-training-qualification.md) | I1 | Planned | `epic/e5-runtime-training-qualification` | Not created | S29, S30, S31 |
 
@@ -47,14 +47,14 @@ Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S
 |---|---|---|---|---|---|---|---|---|---|
 | S1 | Frame-capture spike | E1 | Core | Done | - | S7, S9 | - | Historical; branch not tracked | [Archive](stories/archive/S1-frame-capture-spike.md) |
 | S2 | Pre-overhaul cleanup | E4 | Core | Done | - | S12 | - | Historical; branch not tracked | [Archive](stories/archive/S2-pre-overhaul-cleanup.md) |
-| S3 | ControlPanel MVP | E3 | Core | Done | - | S9 | - | Historical; branch not tracked | [Archive](stories/archive/S3-controlpanel-mvp.md) |
+| S3 | ControlPanel MVP | E3 | Core | Done | - | S9, S23 | - | Historical; branch not tracked | [Archive](stories/archive/S3-controlpanel-mvp.md) |
 | S4 | .NET and package modernization | E4 | Core | Done | - | - | - | Historical; branch not tracked | [Archive](stories/archive/S4-net-package-modernization.md) |
 | S5 | Docker Compose for Redis and Agent | E4 | Core | Done | - | S7 (hard gate) | - | Historical; branch not tracked | [Archive](stories/archive/S5-docker-containerization.md) |
 | S6 | Remove OpenCV, adopt torchvision | E4 | Core | Done | - | S7 | - | Historical; branch not tracked | [Archive](stories/archive/S6-remove-opencv-adopt-torchvision.md) |
 | S7 | Vision-memory representation | E1 | Core | Done | S1, S5, S6 | S9, S11 | - | Historical; branch not tracked | [Archive](stories/archive/S7-design-vision-representation.md) |
 | S8 | RL algorithm review | E2 | Core | Done | - | S11 | - | Historical; branch not tracked | [Archive](stories/archive/S8-rl-algorithm-review.md) |
-| S9 | Vision project and frame pipeline | E1 | Core | Done | S1, S3, S7 | S11, S12, S18 | `story/s9-vision-project-frame-pipeline` | Merged into epic/e1-vision-perception | [Archive](stories/archive/S9-vision-project-frame-pipeline.md) |
-| S10 | Protocol and RAM evidence verification | E3 | Core | Done | S1 | S22, S11, S29 | `story/s10-protocol-contract-test-closeout` | Merged into epic/e3-emulator-integration-runtime | [Archive](stories/archive/S10-protocol-contract-test.md) |
+| S9 | Vision project and frame pipeline | E1 | Core | Done | S1, S3, S7 | S11, S12, S18, S24 | `story/s9-vision-project-frame-pipeline` | Merged into epic/e1-vision-perception | [Archive](stories/archive/S9-vision-project-frame-pipeline.md) |
+| S10 | Protocol and RAM evidence verification | E3 | Core | Done | S1 | S22, S11, S29, S23 | `story/s10-protocol-contract-test-closeout` | Merged into epic/e3-emulator-integration-runtime | [Archive](stories/archive/S10-protocol-contract-test.md) |
 | S11 | Visual policy and online trainer | E2 | Core | Done | S7, S8, S9, S10, S22 | S13, S16, S19, S29, S31 | `story/s11-dual-modality-network-trainer` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S11-dual-modality-network-trainer.md); [Full spec](../_bmad-output/spec-S11-dual-modality-network-trainer/spec-S11-dual-modality-network-trainer.md); [Architecture](../_bmad-output/spec-S11-dual-modality-network-trainer/architecture.md); [Verification results](../_bmad-output/spec-S11-dual-modality-network-trainer/verification.md); [ADR-0010](adr/ADR-0010-visual-temporal-dqn-bounded-replay.md); [Epic](epics/archive/E2-rl-training-and-models.md#child-user-stories) |
 | S12 | Optional bounded visual novelty | E1 | Core | Done | S2, S9 | - | `story/s12-vision-aware-reward-shaping` | Merged into epic/e1-vision-perception | [Archive](stories/archive/S12-vision-aware-reward-shaping.md) |
 | S13 | Model persistence redesign | E2 | Core | Done | S11, S22 | S30, S31 | `kriswhitch-s13-training-persistence` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S13-model-persistence-redesign.md); [Full spec](../_bmad-output/spec-S13-model-persistence-redesign/spec-S13-model-persistence-redesign.md); [Architecture](../_bmad-output/spec-S13-model-persistence-redesign/architecture.md); [Verification](../_bmad-output/spec-S13-model-persistence-redesign/verification.md); [ADR-0011](adr/ADR-0011-versioned-visual-training-checkpoints.md); [Epic detail](epics/archive/E2-rl-training-and-models.md#child-user-stories) |
@@ -76,8 +76,8 @@ These IDs are allocated, but the work is outside I1 completion scope unless the 
 | S17 | P/Invoke spike for mGBA core | E3 | Follow-on | Planned | S16 | - | `story/s17-mgba-pinvoke-spike` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#future-candidates) |
 | S18 | ControlPanel screenshot grid | E3 | Follow-on | Planned | S9 | - | `story/s18-controlpanel-screenshot-grid` | Not created | [Initiative detail](initiatives/I1-computer-vision-rl-overhaul.md#future-candidates) |
 | S19 | PPO + LSTM experiment | Standalone | Follow-on | Planned | S11 | - | `story/s19-ppo-lstm-spike` | Not created | [Scope and E2 provenance](epics/archive/E2-rl-training-and-models.md#future-candidate) |
-| S23 | Managed emulator sessions | E3 | Follow-on | Planned | - | - | - | Not created | [Allocation checkpoint](#approved-runtime-course-correction-2026-10-31) |
-| S24 | Embedded emulator views | E3 | Follow-on | Planned | - | - | - | Not created | [Allocation checkpoint](#approved-runtime-course-correction-2026-10-31) |
+| S23 | Managed emulator sessions | E3 | Follow-on | Planned | S3, S10 | S24 | `story/s23-managed-emulator-sessions` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#approved-desktop-runtime-envelopes-2026-10-31) |
+| S24 | Embedded emulator views | E3 | Follow-on | Planned | S9, S23 | - | `story/s24-embedded-emulator-views` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#approved-desktop-runtime-envelopes-2026-10-31) |
 | S27 | Full Flow story archive contract | E2 | Follow-on | Done | - | - | `bug/s27-full-flow-story-archive` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S27-full-flow-story-archive.md) |
 
 ## Standalone and Historical Stories
