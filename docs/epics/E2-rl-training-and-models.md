@@ -57,16 +57,16 @@ resource release.
 
 **Intent:** Resolve the observed failure of the bounded concurrent visual
 learner pilot so that its real updates and finite replay budget can be verified
-reliably before E2 closes. S32 depends on S11 and S13, blocks E2 archive and
-integration, and has the reserved branch
+reliably before E2 closes. S32 depends on S11 and S13 and was delivered on
 `bug/s32-ten-agent-learner-update-failure` and
 [Quick plan](../stories/archive/S32-ten-agent-learner-update-failure.md).
 
 **Evidence:** The integrated test failed at worker 0's update 37 with a 6 GiB
 container limit, no swap, six CPUs and `OMP_NUM_THREADS=1`; peak container
 memory was 4,660,203,520 bytes and cgroup reported no OOM or OOM kill. The
-cause is not established; replay sampling overlap or concurrent eviction are
-hypotheses, not findings. The earlier 3 GiB attempts also failed with OOM.
+exact interleaving is not established. The S32 plan records a reproduced
+sampling/eviction race and a focused regression. The earlier 3 GiB attempts
+also failed with OOM.
 
 **Done signals:**
 
@@ -87,8 +87,6 @@ hypotheses, not findings. The earlier 3 GiB attempts also failed with OOM.
 
 S32 does not qualify live game transitions, enable production rewards or
 termination, or replace S31's sustained memory and deployment-capacity work.
-The implementation plan and any child delivery authority are determined when
-the child flow starts; this decomposition alone does not create its branch.
 
 ## Delivery Order and Boundaries
 
@@ -155,18 +153,22 @@ production memory limit or evidence of long-duration agent stability.
 | Actor isolation | The integrated Redis/CPU run passed the environment-only perturbation oracle and `VisualExperienceTests`; the actor input and replay observation contracts exclude RAM evidence. |
 | Fail-closed reward and separate reporting | `ProgressRewardSafetyTests`, `ProgressRewardCommitTests` and `VisualEpisodeMetricsTests` passed with synthetic fixtures and isolated Redis. Production reward and termination remain disabled. |
 | Selected temporal learner | The integrated CPU tests passed temporal/reset, parameter-update and evaluation checks. `VisualPokeDQN` and `VisualDqnTrainer` implement the selected dueling/noisy network and Double DQN update. The archived [S11 verification](../../_bmad-output/spec-S11-dual-modality-network-trainer/verification.md) records the one-step live disabled-reward wiring smoke. |
-| Finite ten-agent pilot costs | S11's recorded disposable Redis 2,000,000-byte pilot used ten independent CPU learner processes; 48 records remained at 1,999,800 bytes after the bounded workload. That historical evidence is not a production capacity estimate. The new integrated-branch rerun failed under the resource limit described below, so this required integrated check is not passed. |
+| Finite ten-agent pilot costs | The post-S32 integrated E2 pilot passed all original assertions: ten independent CPU learners each completed 50 real batch updates; 48 records remained at 1,997,360 bytes under the 2,000,000-byte cap, with matching index counts. The bounded synthetic result is not a production capacity estimate. |
 | Disabled-reward checkpoint resume | `VisualTrainingCheckpointTests` passed CPU round-trip, compatibility rejection and next-update checks with temporary files. Reward-enabled ledger resume remains unsupported and belongs to S30. |
 
 ### Acceptance review
 
-**Verdict: Blocked.** The five signals map to the checks and historical pilot
-evidence above, and all non-historical child branches are ancestors of E2.
-However, the required integrated-branch ten-agent rerun failed in the bounded
+**Verdict: Pass.** The five revised signals map to the checks above, including
+the post-S32 integrated pilot below, and all non-historical child branches are
+ancestors of E2. On the merged S32 branch, the solution build passed and the
+focused Linux CPU/Redis regression run reported 43 passed and 5 skipped; the
+extended pilot was run separately on the integrated E2 branch. No live or
+sustained qualification is inferred from this bounded result.
+
+An earlier integrated-branch ten-agent rerun failed in the bounded
 environment: with a 3 GiB container memory limit and no swap, a worker test host
 crashed. Cgroup counters reported `oom 16` and `oom_kill 3`; no successful
-workload or memory measurement was produced. This does not establish a product
-defect, but it is not a pass and the Epic must not be archived on this evidence.
+workload or memory measurement was produced in that run.
 The runner initially failed before execution because its Linux VSTest expected
 `additionalProbingPaths` in the generated development runtime configuration;
 an isolated read-only configuration override resolved that setup issue before
@@ -174,15 +176,29 @@ the resource-limited test was attempted. The Redis and test containers were
 disposable; no user Redis data was used. A second 3 GiB attempt using
 `DOTNET_GCConserveMemory=9`, `DOTNET_GCHeapHardLimit=8000000` (hex),
 `DOTNET_gcServer=0` and `MALLOC_ARENA_MAX=2` also failed, with cgroup
-`oom 7` and `oom_kill 2`. The failure remains unresolved.
+`oom 7` and `oom_kill 2`.
 
 After host memory was freed, the same integrated test was retried with a
 6 GiB container limit, no swap, six CPUs and `OMP_NUM_THREADS=1`. It again
 failed: worker 0 did not complete learner update 37. Container peak memory was
 4,660,203,520 bytes and cgroup reported `oom 0`, `oom_kill 0`; this attempt
-was not an OOM failure. The reason for the missing update is not established.
-The Epic remains blocked until this failure is diagnosed and the required
-integrated check passes; the earlier S11 pilot remains historical evidence.
+was not an OOM failure. The exact interleaving of this failure was not
+recorded. The [S32 archive](../stories/archive/S32-ten-agent-learner-update-failure.md)
+documents a reproduced sampling/eviction race and a failing-before,
+passing-after regression; the earlier S11 pilot remains historical evidence.
+
+After S32 was merged, E2 commit `f57541a11acf81349be7268eaae7b093ecad166d`
+passed `TenIndependentAgentProcessesTrainAgainstSharedReplayWithinTestBudget`
+on Linux CPU using a disposable isolated Redis Stack and test containers. All
+ten workers completed 50 actual 32-record updates; 48 records remained at
+1,997,360 bytes and the original stream/index assertions passed. The runner
+had a 6,442,450,944-byte memory limit, zero swap, `cpu.max=600000 100000`,
+and `OMP_NUM_THREADS=1`. Peak cgroup memory was 4,791,300,096 bytes;
+`oom=0` and `oom_kill=0`. The test returned 1 passed, 0 failed. Containers
+and the temporary image were removed. The isolated Linux build succeeded with
+existing compiler warnings and NU1900 warnings because vulnerability metadata
+was unavailable without network access. This check is synthetic and does not
+qualify deployment capacity or live game transitions.
 
 The user-authorized Automated mode does not turn a failure into acceptance or
 represent human review. Live rewards/termination, rewarded resume, sustained
