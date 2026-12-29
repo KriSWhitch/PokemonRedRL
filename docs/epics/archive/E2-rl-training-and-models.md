@@ -1,12 +1,12 @@
 # Epic E2: RL Training and Models
 
 **ID:** E2
-**Parent Initiative:** [Computer-Vision + RL Overhaul](../initiatives/I1-computer-vision-rl-overhaul.md)
-**Tracking:** See [Work Items Registry](../WORK_ITEMS.md) for status, branch, dependencies, and next work.
+**Parent Initiative:** [Computer-Vision + RL Overhaul](../../initiatives/I1-computer-vision-rl-overhaul.md)
+**Tracking:** See [Work Items Registry](../../WORK_ITEMS.md) for status, branch, dependencies, and next work.
 
 ## Outcome
 
-Deliver a bounded visual learning pilot with temporal context, a fail-closed versioned progress-reward contract, measured pilot storage costs and compatible disabled-reward checkpoints. Production progress rewards, reward-enabled resume and sustained deployment qualification remain I1 gates assigned to [E5](E5-runtime-training-qualification.md). The user approved replacing policy RAM fusion with pixels/history on 2026-10-30; this does not change the historical completion of S7/S8/S9.
+Deliver a bounded visual learning pilot with temporal context, a fail-closed versioned progress-reward contract, measured pilot storage costs and compatible disabled-reward checkpoints. Production progress rewards, reward-enabled resume and sustained deployment qualification remain I1 gates assigned to [E5](../E5-runtime-training-qualification.md). The user approved replacing policy RAM fusion with pixels/history on 2026-10-30; this does not change the historical completion of S7/S8/S9.
 
 ## Success Signals
 
@@ -46,11 +46,11 @@ resource release.
 
 | ID | User Story | Intent | Done Signal |
 |---|---|---|---|
-| S8 | [Select RL algorithm](../stories/archive/S8-rl-algorithm-review.md) | Compare candidate algorithms against data reuse, Redis, and compute constraints. | ADR records Double DQN + Dueling Heads + Noisy Nets, rejected/deferred alternatives, and the VRAM estimate. The estimate is theoretical; S31 owns applicable runtime GPU measurement. |
+| S8 | [Select RL algorithm](../../stories/archive/S8-rl-algorithm-review.md) | Compare candidate algorithms against data reuse, Redis, and compute constraints. | ADR records Double DQN + Dueling Heads + Noisy Nets, rejected/deferred alternatives, and the VRAM estimate. The estimate is theoretical; S31 owns applicable runtime GPU measurement. |
 | S22 | Verified progress rewards | Define environment-side badge, story and completion reward semantics without admitting unqualified evidence or leaking it to the policy. | Synthetic fixtures verify the pinned catalog, eight identities, completion independent of badge count, unpaid baseline and once-only ledger. Unsupported, stale and invalid evidence cannot pay or terminate. S29 owns real transitions and qualified production use. |
 | S11 | Visual policy and online trainer | Build the selected learner using images and own-interaction history with fail-closed progress and optional S12 kept separate. | Verify temporal/replay/reset rules, actor isolation, real CPU updates, deterministic evaluation, bounded disposal and finite ten-agent pilot storage. The one-step live smoke is wiring evidence, not completion or learning. Trainable embeddings cannot silently replace observations; missing capture cannot fall back to RAM. S29 and S31 own the remaining live and sustained qualifications. |
 | S13 | Model persistence redesign | Save and resume compatible visual-policy checkpoints and experiment state. | Round-trip supported disabled-reward model/optimizer/RNG and version metadata, reject incompatible contracts, and reset temporal history before fresh frames. S30 owns the compatible reward-enabled ledger identity and no-duplicate proof. |
-| S27 (Bug) | [Full Flow story archive contract](../stories/archive/S27-full-flow-story-archive.md) | Restore archive support for Full-depth plans whose detailed specification and companions live in `_bmad-output`. | A lightweight canonical record under `docs/stories/archive/` links to the preserved full spec; Light/Standard movement and review/status/permission gates remain unchanged. |
+| S27 (Bug) | [Full Flow story archive contract](../../stories/archive/S27-full-flow-story-archive.md) | Restore archive support for Full-depth plans whose detailed specification and companions live in `_bmad-output`. | A lightweight canonical record under `docs/stories/archive/` links to the preserved full spec; Light/Standard movement and review/status/permission gates remain unchanged. |
 | S32 (Bug) | [Ten-agent learner update failure](#s32-ten-agent-learner-update-failure) | Diagnose and resolve the integrated pilot's missing learner update without weakening its acceptance oracle. | Establish the cause with a repeatable focused regression; pass the original ten-agent workload twice against the E2-derived fix under the documented bounded conditions. |
 
 ### S32: Ten-agent learner update failure
@@ -59,7 +59,7 @@ resource release.
 learner pilot so that its real updates and finite replay budget can be verified
 reliably before E2 closes. S32 depends on S11 and S13 and was delivered on
 `bug/s32-ten-agent-learner-update-failure` and
-[Quick plan](../stories/archive/S32-ten-agent-learner-update-failure.md).
+[Quick plan](../../stories/archive/S32-ten-agent-learner-update-failure.md).
 
 **Evidence:** The integrated test failed at worker 0's update 37 with a 6 GiB
 container limit, no swap, six CPUs and `OMP_NUM_THREADS=1`; peak container
@@ -152,7 +152,7 @@ production memory limit or evidence of long-duration agent stability.
 |---|---|
 | Actor isolation | The integrated Redis/CPU run passed the environment-only perturbation oracle and `VisualExperienceTests`; the actor input and replay observation contracts exclude RAM evidence. |
 | Fail-closed reward and separate reporting | `ProgressRewardSafetyTests`, `ProgressRewardCommitTests` and `VisualEpisodeMetricsTests` passed with synthetic fixtures and isolated Redis. Production reward and termination remain disabled. |
-| Selected temporal learner | The integrated CPU tests passed temporal/reset, parameter-update and evaluation checks. `VisualPokeDQN` and `VisualDqnTrainer` implement the selected dueling/noisy network and Double DQN update. The archived [S11 verification](../../_bmad-output/spec-S11-dual-modality-network-trainer/verification.md) records the one-step live disabled-reward wiring smoke. |
+| Selected temporal learner | The integrated CPU tests passed temporal/reset, parameter-update and evaluation checks. `VisualPokeDQN` and `VisualDqnTrainer` implement the selected dueling/noisy network and Double DQN update. The archived [S11 verification](../../../_bmad-output/spec-S11-dual-modality-network-trainer/verification.md) records the one-step live disabled-reward wiring smoke. |
 | Finite ten-agent pilot costs | The post-S32 integrated E2 pilot passed all original assertions: ten independent CPU learners each completed 50 real batch updates; 48 records remained at 1,997,360 bytes under the 2,000,000-byte cap, with matching index counts. The bounded synthetic result is not a production capacity estimate. |
 | Disabled-reward checkpoint resume | `VisualTrainingCheckpointTests` passed CPU round-trip, compatibility rejection and next-update checks with temporary files. Reward-enabled ledger resume remains unsupported and belongs to S30. |
 
@@ -183,7 +183,7 @@ After host memory was freed, the same integrated test was retried with a
 failed: worker 0 did not complete learner update 37. Container peak memory was
 4,660,203,520 bytes and cgroup reported `oom 0`, `oom_kill 0`; this attempt
 was not an OOM failure. The exact interleaving of this failure was not
-recorded. The [S32 archive](../stories/archive/S32-ten-agent-learner-update-failure.md)
+recorded. The [S32 archive](../../stories/archive/S32-ten-agent-learner-update-failure.md)
 documents a reproduced sampling/eviction race and a failing-before,
 passing-after regression; the earlier S11 pilot remains historical evidence.
 
@@ -207,7 +207,7 @@ partial-observability comparison remain assigned to S29-S31 as I1 gates.
 
 ## Future Candidate
 
-S19 — Port CleanRL PPO + LSTM to TorchSharp and evaluate it against the navigation task (`story/s19-ppo-lstm-spike`) is outside the current Initiative completion scope and requires a separately approved scope update or follow-on Initiative; it does not replace the S8-selected learner for S11. See WORK_ITEMS for dependency edges.
+S19 — Port CleanRL PPO + LSTM to TorchSharp and evaluate it against the navigation task (`story/s19-ppo-lstm-spike`). The user approved moving this planned Follow-on from E2 to Standalone on 2026-12-29, preserving its S11 dependency and scope; it remains outside I1 completion and does not replace the S8-selected learner for S11. Its future base is `development`; starting it requires its own flow. See WORK_ITEMS for dependency edges.
 
 ## Branch and Delivery
 

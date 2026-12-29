@@ -28,7 +28,7 @@ Each Epic owns its child user stories and has a long-lived branch cut from this 
 | ID | Epic | Outcome |
 |---|---|---|
 | E1 | [Vision perception and pipeline](../epics/E1-vision-perception.md) | Reliable visual input and optional bounded generic novelty. |
-| E2 | [RL training and models](../epics/E2-rl-training-and-models.md) | Bounded visual temporal learning, fail-closed progress contract and compatible disabled-reward checkpoints; E5 owns remaining qualification. |
+| E2 | [RL training and models](../epics/archive/E2-rl-training-and-models.md) | Bounded visual temporal learning, fail-closed progress contract and compatible disabled-reward checkpoints; E5 owns remaining qualification. |
 | E3 | [Emulator integration and runtime](../epics/E3-emulator-integration-runtime.md) | Verified host-attached emulator contract. |
 | E4 | [Reliability and validation](../epics/E4-reliability-validation.md) | Buildable, testable, documented platform. |
 | E5 | [Runtime and training qualification](../epics/E5-runtime-training-qualification.md) | Qualify real progress evidence, reward-enabled resume and sustained training capacity. |
@@ -62,7 +62,9 @@ The Initiative is complete only after all five Epics are complete, archived, and
 
 ## Future Candidates
 
-These are not part of the Initiative completion count. Start a new Initiative or explicitly add them through a scope update before implementation:
+These are not part of the Initiative completion count. Start a new Initiative
+or explicitly add them through a scope update before implementation, except
+S19, which the user approved as a standalone Follow-on on 2026-12-29:
 
 - S16 — Headless mGBA in Docker.
 - S17 — P/Invoke spike for mGBA core.

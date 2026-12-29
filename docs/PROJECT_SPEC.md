@@ -300,7 +300,7 @@ flowchart TD
 
     WI --> INIT["docs/initiatives/I1-computer-vision-rl-overhaul.md"]
     INIT --> E1["docs/epics/E1-vision-perception.md"]
-    INIT --> E2["docs/epics/E2-rl-training-and-models.md"]
+    INIT --> E2["docs/epics/archive/E2-rl-training-and-models.md"]
     INIT --> E3["docs/epics/E3-emulator-integration-runtime.md"]
     INIT --> E4["docs/epics/E4-reliability-validation.md"]
 
