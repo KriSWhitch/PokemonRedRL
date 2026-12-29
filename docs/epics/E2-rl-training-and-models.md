@@ -138,6 +138,14 @@ disposable; no user Redis data was used. A second 3 GiB attempt using
 `DOTNET_gcServer=0` and `MALLOC_ARENA_MAX=2` also failed, with cgroup
 `oom 7` and `oom_kill 2`. The failure remains unresolved.
 
+After host memory was freed, the same integrated test was retried with a
+6 GiB container limit, no swap, six CPUs and `OMP_NUM_THREADS=1`. It again
+failed: worker 0 did not complete learner update 37. Container peak memory was
+4,660,203,520 bytes and cgroup reported `oom 0`, `oom_kill 0`; this attempt
+was not an OOM failure. The reason for the missing update is not established.
+The Epic remains blocked until this failure is diagnosed and the required
+integrated check passes; the earlier S11 pilot remains historical evidence.
+
 The user-authorized Automated mode does not turn a failure into acceptance or
 represent human review. Live rewards/termination, rewarded resume, sustained
 deployment capacity and native cleanup, GPU measurement, and the
