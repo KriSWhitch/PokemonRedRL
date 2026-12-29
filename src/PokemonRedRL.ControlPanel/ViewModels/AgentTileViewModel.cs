@@ -54,6 +54,16 @@ public class AgentTileViewModel : ViewModelBase
     private float _epsilon;
     public float Epsilon { get => _epsilon; set => SetField(ref _epsilon, value); }
 
+    private string? _managedStatus;
+    /// <summary>Lifecycle of a managed (windowless) emulator; null for manually attached tiles.</summary>
+    public string? ManagedStatus
+    {
+        get => _managedStatus;
+        set { if (SetField(ref _managedStatus, value)) OnPropertyChanged(nameof(IsManaged)); }
+    }
+
+    public bool IsManaged => _managedStatus is not null;
+
     private string? _errorMessage;
     public string? ErrorMessage { get => _errorMessage; set => SetField(ref _errorMessage, value); }
 

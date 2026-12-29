@@ -95,7 +95,9 @@ public class MainViewModel : ViewModelBase, IDisposable
         _agentProcessManager.LogLineReceived += OnLogLineReceived;
         _agentProcessManager.AgentExited += OnAgentExited;
 
-        StartCommand = new RelayCommand(StartRun, _ => !IsRunning);
+        Managed = new ManagedStartupViewModel(agentProcessManager, AllTiles, ShowFirstPage, () => IsRunning);
+
+        StartCommand = new RelayCommand(StartRun, _ => !IsRunning && !Managed.IsActive);
         StopCommand = new RelayCommand(StopRun, _ => IsRunning);
         NextPageCommand = new RelayCommand(_ => CurrentPage = Math.Min(CurrentPage + 1, TotalPages - 1), _ => CurrentPage < TotalPages - 1);
         PreviousPageCommand = new RelayCommand(_ => CurrentPage = Math.Max(CurrentPage - 1, 0), _ => CurrentPage > 0);
@@ -118,12 +120,7 @@ public class MainViewModel : ViewModelBase, IDisposable
         {
             AllTiles.Add(new AgentTileViewModel(slot));
         }
-        OnPropertyChanged(nameof(TotalPages));
-
-        // Force CurrentPage to something other than 0 first, then back to 0,
-        // so SetField detects a change and calls RefreshCurrentPage.
-        _currentPage = -1;
-        CurrentPage = 0;
+        ShowFirstPage();
 
         foreach (var tile in AllTiles)
         {
@@ -169,6 +166,17 @@ public class MainViewModel : ViewModelBase, IDisposable
                 tile.ErrorMessage = $"Window attached but manifest save failed: {error.Message}";
             }
         }
+    }
+
+    public ManagedStartupViewModel Managed { get; }
+
+    private void ShowFirstPage()
+    {
+        OnPropertyChanged(nameof(TotalPages));
+        // Force CurrentPage to something other than 0 first, then back to 0,
+        // so SetField detects a change and calls RefreshCurrentPage.
+        _currentPage = -1;
+        CurrentPage = 0;
     }
 
     private void RefreshCurrentPage()
@@ -245,5 +253,6 @@ public class MainViewModel : ViewModelBase, IDisposable
         _previewTimer.Stop();
         _pingTimer.Stop();
         _agentProcessManager.StopAll();
+        Managed.Dispose();
     }
 }

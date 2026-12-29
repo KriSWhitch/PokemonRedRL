@@ -14,4 +14,8 @@ public class AgentSlot
     public string RuntimeDirectory { get; set; } = string.Empty;
     public AgentSlotStatus Status { get; set; } = AgentSlotStatus.Pending;
     public DateTime? LastPingUtc { get; set; }
+
+    /// <summary>Frame source of a managed emulator; valid only while that host runs.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? FramePipeName { get; set; }
 }
