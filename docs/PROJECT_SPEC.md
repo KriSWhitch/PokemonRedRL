@@ -41,13 +41,14 @@
 | ADR-0009 | ADR | Accepted | [Atomic progress reward commits](adr/ADR-0009-atomic-progress-reward-commits.md) | S22 fail-closed evidence/replay boundary and single-command Redis ledger-plus-experience commit |
 | ADR-0010 | ADR | Accepted | [Visual temporal DQN and bounded replay](adr/ADR-0010-visual-temporal-dqn-bounded-replay.md) | S11 four-frame/action history, visual Double DQN, isolated versioned replay, measured finite Redis budget, and no RAM fallback |
 | ADR-0011 | ADR | Accepted | [Versioned visual training checkpoints](adr/ADR-0011-versioned-visual-training-checkpoints.md) | S13 per-agent atomic checkpoint files, exact model/optimizer/RNG/version identity, and reset/warm-up temporal resume |
-| ADR-0010 | ADR | Accepted | [Automated BMAD delivery](adr/ADR-0010-automated-bmad-delivery.md) | S28 adds work-item-scoped automated delivery while retaining review, host permission and Git safety boundaries |
+| ADR-0010 | ADR | Superseded | [Automated BMAD delivery](adr/ADR-0010-automated-bmad-delivery.md) | Historical S28 item-scoped delegation; superseded by ADR-0012 |
+| ADR-0012 | ADR | Accepted | [Continuous autonomous work](adr/ADR-0012-continuous-autonomous-work.md) | S33 extends delegation across project work while retaining evidence, user control and platform boundaries |
 | BR-0001 | Brainstorm | Archived — Incorporated | [Epic roadmap review](../_bmad-output/archive/brainstorms/BR-0001-epic-roadmap-review.md) | I1, E1, E2, E4, ADR-0001 |
 | BR-0002 | Brainstorm | Archived — Incorporated | [Full architecture review](../_bmad-output/archive/brainstorms/BR-0002-full-architecture-review.md) | I1, E1, E2, E3, E4, ADR-0001, ADR-0002 |
 
 ADR-0003 includes the user-approved 2026-10-30 dependency correction: TorchVision 0.107.0 is required separately for the transforms specified by ADR-0001. This is a narrow exception to the earlier no-new-production-packages assumption, not a change to the vision representation.
 
-Two independent parallel branches allocated `ADR-0010` to different accepted
+Two independent parallel branches allocated `ADR-0010` to different
 decisions. Both remain intact; distinguish
 [`ADR-0010-visual-temporal-dqn-bounded-replay.md`](adr/ADR-0010-visual-temporal-dqn-bounded-replay.md)
 from [`ADR-0010-automated-bmad-delivery.md`](adr/ADR-0010-automated-bmad-delivery.md)

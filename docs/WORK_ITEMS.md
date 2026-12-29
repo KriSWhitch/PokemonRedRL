@@ -11,16 +11,17 @@ IDs are project-global, sequential by type, stable, and never reused or renumber
 |---|---|---|
 | Initiative | I1 | I2 |
 | Epic | E1-E5 | E6 |
-| Story/Bug | S0, S1-S19, S21-S32 | S33 |
+| Story/Bug | S0, S1-S19, S21-S33 | S34 |
 | Retired Story ID | S20 (mistaken migration allocation; never reuse) | - |
-| ADR | ADR-0001-ADR-0011 | ADR-0012 |
+| ADR | ADR-0001-ADR-0012 | ADR-0013 |
 | Brainstorm | BR-0001-BR-0002 | BR-0003 |
 
 Historical collision: independent parallel branches allocated `ADR-0010` to
 [`ADR-0010-visual-temporal-dqn-bounded-replay.md`](adr/ADR-0010-visual-temporal-dqn-bounded-replay.md)
 and [`ADR-0010-automated-bmad-delivery.md`](adr/ADR-0010-automated-bmad-delivery.md).
-Both accepted records and their IDs are retained; distinguish them by their
-full filenames. The next new ADR ID is `ADR-0012`.
+Both records and their IDs are retained; distinguish them by their full
+filenames. The visual DQN decision remains accepted; the automated delivery
+decision is superseded by ADR-0012. The next new ADR ID is `ADR-0013`.
 
 Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S8, T6=S9, T7=S10, T8=S11, T9=S12, T10=S13, T11=S14, T12=S15, T13=S16, T14=S17, T15=S18, T16=S19. S0 is the historical repository refactor; S20 is retired and never reused; S21 is the Copilot BMAD workflow.
 
@@ -28,7 +29,7 @@ Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S
 
 | ID | Initiative | Status | Branch | Branch state | Progress | Next |
 |---|---|---|---|---|---|---|
-| I1 | [Computer-Vision + RL Overhaul](initiatives/I1-computer-vision-rl-overhaul.md) | In Progress | `initiative/i1-computer-vision-rl-overhaul` | Active; prior baseline merged into development | 11/16 original core Stories done; E5 adds 3 qualification gates | Integrate E2 through its own flow, then S29/S31 |
+| I1 | [Computer-Vision + RL Overhaul](initiatives/I1-computer-vision-rl-overhaul.md) | In Progress | `initiative/i1-computer-vision-rl-overhaul` | Active; prior baseline merged into development | 11/16 original core Stories done; E5 adds 3 qualification gates | Start E5, then S29/S31 |
 
 ## Epics
 
@@ -88,6 +89,7 @@ These IDs are allocated, but the work is outside I1 completion scope unless the 
 | S25 | Copilot BMAD skills portability | Standalone | `story/s25-copilot-bmad-skills` | Done | Merged into `development` | [Archive](stories/archive/S25-copilot-bmad-skills.md) |
 | S26 | Safe S10 historical archive | Standalone | `kriswhitch-s26-s10-historical-archive` | Done | Merged into `development` | [Archive](stories/archive/S26-s10-historical-archive.md) |
 | S28 | Automated BMAD delivery | Standalone | `kriswhitch-s28-automated-bmad-flow` | Done | Merged into `development` | [Archive](stories/archive/S28-automated-bmad-flow.md) |
+| S33 | Continuous autonomous BMAD workflow | Standalone | `kriswhitch-s33-autonomous-bmad-workflow` | Done | Merged into `development` | [Archive](stories/archive/S33-autonomous-bmad-workflow.md) |
 
 New Bugs use the next global `S<n>` and appear in their owning Epic's child list and the corresponding section above.
 

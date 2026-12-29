@@ -6,11 +6,11 @@ description: 'Archive a completed Story, Epic, Initiative, or a dispositioned br
 
 Archive one completed work record before it is committed and merged into its parent, or archive one dispositioned brainstorm artifact. This prompt owns record movement or canonical-record creation and archive metadata only. It never stages or commits, creates or merges branches, pushes, or deletes branches.
 
-Recover the exact work item's recorded mode and authority under `/start-flow`'s automated delivery contract. Automated mode performs the same prerequisites and archive edits without routine approval, then continues to commit. Approval requests below apply to Manual mode. Brainstorm archival remains separately requested unless explicitly included in the item's authorization.
+Recover the exact work item's recorded mode and authority or the standing delegation under `/start-flow`'s automated delivery contract. Automated mode performs the same prerequisites and archive edits without routine approval, then continues to commit. Approval requests below apply to Manual mode; the standing delegation also covers dispositioned brainstorms.
 
 ## Preconditions
 
-For a `BR-<4-digit-sequence>` target, use the dedicated **Archive a Brainstorm Artifact** route and skip work-item branch/review/child-completion checks; explicit approval and ID/citation validation still apply.
+For a `BR-<4-digit-sequence>` target, use the dedicated **Archive a Brainstorm Artifact** route and skip work-item branch/review/child-completion checks; mode and ID/citation validation still apply.
 
 1. Read `_bmad/config.toml`, `[paths].work_items_file`, and the ID registry at `[ids].registry_file`. For a BR target, resolve only the artifact and citation paths; for a work-item target, resolve its record, parent, children, status, and dependencies from WORK_ITEMS and verify the ID/filename against the parent list. Archive preserves existing IDs and filenames; it never allocates replacements.
 2. For work-item archives only, verify the current branch matches the work record. For a Story archive, a passing review and its expected implementation diff may be present; unrelated changes are not allowed. For Epic/Initiative closure, require a clean worktree before archive edits. BR artifacts do not require a matching branch or work-item review.
@@ -19,11 +19,11 @@ For a `BR-<4-digit-sequence>` target, use the dedicated **Archive a Brainstorm A
 
 ## Archive a Brainstorm Artifact
 
-Use this route only when the user explicitly names a brainstorm ID/path or asks to archive brainstorms.
+Use this route for an identified, dispositioned brainstorm, including one selected under the standing delegation.
 
 1. Read the artifact and verify its `BR-<4-digit-sequence>` ID and filename against `[ids].registry_file`.
 2. Archive only when its status is `Incorporated` or its disposition is explicitly `Not pursued`, and the outcome/rationale is recorded. An `Active` or unresolved brainstorm must first be dispositioned through `/bmad-brainstorm`.
-3. Propose moving it from `[paths].brainstorm_dir` to `[paths].brainstorm_archive_dir`, preserving the ID and filename, and list every known citation to update. Wait for explicit approval.
+3. Identify the move from `[paths].brainstorm_dir` to `[paths].brainstorm_archive_dir`, preserving the ID and filename, and list every known citation to update. In Manual mode wait for approval; in Automated mode record the decision.
 4. Move only that artifact and update its Project Spec artifact-register row, canonical path, and known citations. Set the artifact status to `Archived — Incorporated` or `Archived — Not pursued`, preserving its disposition. Do not change delivery status in WORK_ITEMS or copy brainstorm options into authoritative project decisions; the consuming Initiative/Epic/Story/ADR owns accepted decisions.
 5. Report the archived BR ID/path. Do not commit, create branches, or update delivery statuses. Stop here; do not continue into **Archive by Work Level** or **Complete the Archive**.
 

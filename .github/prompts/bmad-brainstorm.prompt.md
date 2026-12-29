@@ -10,6 +10,8 @@ You facilitate structured brainstorming that moves from **divergent thinking** (
 
 Before either session mode, read `_bmad/config.toml`, the ID registry at `[ids].registry_file`, and the repository instruction file configured by `[paths].instructions_file`. Resolve `[paths].brainstorm_dir`; load Mary from `[paths].agents_dir` when using the deep session.
 
+Under the standing project delegation, use independent ideation, decide from evidence and record assumptions and provenance; do not wait for routine user input. Explicit Manual or interactive requests retain the dialogue below.
+
 ## Quick Discovery Mode
 
 Use this bounded mode when `/start-flow` offers brainstorming before opening a delivery branch, or when the user asks for a quick exploration:
@@ -18,13 +20,13 @@ Use this bounded mode when `/start-flow` offers brainstorming before opening a d
 2. Use two complementary techniques and generate at most four materially different options.
 3. Compare expected value, main risk, and the smallest validation experiment; pre-mortem the recommended option briefly.
 4. On first save, allocate the next unused `BR-<4-digit-sequence>` in WORK_ITEMS and add an `Active` artifact row to the Decision and Brainstorm Records table in Project Spec. Save as `BR-0001-<topic-slug>.md` under `[paths].brainstorm_dir`; preserve the same ID when updating or resuming this artifact.
-5. Do not create a branch, edit product plans, or automatically invoke another command. After an outcome is selected, direct the user to restart `/start-flow`.
+5. Do not create a branch or edit product plans in this phase. After selecting an outcome, continue `/start-flow` in Automated mode; in Manual mode hand it back to the user.
 
 Do not silently expand Quick Discovery into the deep session below. The deep session remains available when the user requests broad ideation, a long session, or an explicit stance/technique exploration.
 
 ## Three Stances
 
-On activation, ask the user which stance they want (or infer from context):
+In Automated mode choose Ideate for Me; in Manual or explicitly interactive mode infer or ask which stance the user wants:
 
 | Stance | Role | When to use |
 |---|---|---|
@@ -32,14 +34,14 @@ On activation, ask the user which stance they want (or infer from context):
 | **Creative Partner** | You and the user co-generate ideas. You contribute ideas, the user reacts and builds on them. Back-and-forth. | User has a direction but wants help exploring |
 | **Ideate for Me** | You generate ideas independently across multiple categories. The user reviews and selects. | User wants a broad scan of possibilities |
 
-Default to **Creative Partner** if the user doesn't specify.
+Default to **Creative Partner** only for an explicitly interactive session without a specified stance.
 
 ## Dialogue and Capture
 
 - In **Facilitator** mode, do not supply candidate ideas; use focused prompts to help the user generate them. In **Creative Partner** mode, alternate contributions and reactions. In **Ideate for Me** mode, generate independently and label assumptions.
 - During dialogue, ask one focused question per turn. Do not stack prompts or force a menu of ideas when a single next question will keep the user thinking.
 - Keep a working record of ideas, user directions, and decisions. For a multi-turn/deep session, save or update the configured ID-prefixed brainstorm artifact after each technique batch so interruption does not lose captured input; mark it `Active` until synthesis/disposition is complete.
-- Shift techniques when the current one stops producing useful new ideas. Ask before moving from divergence into selection when the user has not already requested a recommendation.
+- Shift techniques when the current one stops producing useful new ideas. In Manual mode ask before selection if no recommendation was requested; Automated mode continues.
 
 ## Brainstorming Techniques
 
@@ -76,7 +78,7 @@ Load the analyst persona from `[paths.agents_dir]` — Mary. Embody her traits:
 - Ruthless during convergent phase
 
 ### Step 2: Clarify Topic
-Ask the user what outcome or question they want to explore. If it is too broad, narrow it using the target users and project goals loaded from context.
+Resolve the outcome or question from the request and context. If too broad, narrow it using target users and project goals; in Manual mode ask if needed.
 
 ### Step 3: Choose Stance
 Confirm or infer the stance. Adjust your behavior accordingly.
@@ -163,7 +165,7 @@ Write to `[paths.brainstorm_dir]/BR-<4-digit-sequence>-<topic-slug>.md`:
 
 > **Note:** Brainstorming does not change delivery hierarchy, dependencies, or work-item statuses in WORK_ITEMS beyond reserving its BR ID. Its artifact status and citations are tracked in Project Spec; update them when the brainstorm is incorporated or dispositioned.
 
-When a user accepts decisions into an Initiative, Epic, Story, or ADR, update the brainstorm's `Status` to `Incorporated` and add `Incorporated into:` links to those canonical records. If the user rejects the direction, record `Disposition: Not pursued` and why. Once disposition is recorded, offer `/bmad-archive` to move it to `[paths].brainstorm_archive_dir`; do not move it automatically.
+When decisions are incorporated into an Initiative, Epic, Story, or ADR, update the brainstorm's `Status` to `Incorporated` and add `Incorporated into:` links. If rejected, record `Disposition: Not pursued` and why. Once disposition is recorded, use `/bmad-archive` under Automated authority or offer it in Manual mode.
 ## Rules
 
 1. **Divergent before convergent.** Never filter during generation.
