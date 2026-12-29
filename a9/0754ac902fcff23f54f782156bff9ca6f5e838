@@ -1,0 +1,89 @@
+.github/agents/amelia-dev.agent.md
+  s_742adf84a26990::t_fc305dc982db15 58
+.github/agents/john-pm.agent.md
+  s_742adf84a26990::t_bc5a9a1b903b7e 40
+.github/agents/pat-po.agent.md
+  s_742adf84a26990::t_80b76eefe78f48 57
+.github/copilot-instructions.md
+  s_742adf84a26990::t_2afdf5008622a1 62,64,169,216
+.github/prompts/bmad-architecture.prompt.md
+  s_742adf84a26990::t_a606bc7a5755c5 9-10,35,37
+.github/prompts/bmad-archive.prompt.md
+  s_742adf84a26990::t_c9f9091b2e1a32 9-10,18,65
+.github/prompts/bmad-build.prompt.md
+  s_742adf84a26990::t_f18e3efa17acaf 9-10,21-24,37,70
+.github/prompts/bmad-commit.prompt.md
+  s_742adf84a26990::t_27a66224ab206d 2,7,22,29,32,36
+.github/prompts/bmad-correct-course.prompt.md
+  s_742adf84a26990::t_0719d3f698bd04 9-10,28,32,37-38
+.github/prompts/bmad-decompose.prompt.md
+  s_742adf84a26990::t_17062356484959 9-10,40
+.github/prompts/bmad-merge.prompt.md
+  s_742adf84a26990::t_bef517a0bd6672 2,7,31-32,36,41,45-46
+.github/prompts/bmad-plan.prompt.md
+  s_742adf84a26990::t_da03e48a5dddd5 13-14,76-77,111-112,199-200,303,305,309
+.github/prompts/bmad-review.prompt.md
+  s_742adf84a26990::t_ea4a335ea71bbf 9-10,80
+.github/prompts/bmad-test-design.prompt.md
+  s_742adf84a26990::t_9aaedff897002d 9-10,47-48
+.github/prompts/bmad-ux.prompt.md
+  s_742adf84a26990::t_b37ff83575886e 9-10,48-49
+.github/prompts/start-flow.prompt.md
+  s_742adf84a26990::t_266c2f89f0d79b 19-20,25-33,44,54-55,77
+.github/skills/bmad-architecture/SKILL.md
+  s_742adf84a26990::t_57016d5e80e777 10-11,36,38
+.github/skills/bmad-archive/SKILL.md
+  s_742adf84a26990::t_95811d28ddfef4 10-11,19,66
+.github/skills/bmad-build/SKILL.md
+  s_742adf84a26990::t_3009d4646cc393 10-11,22-25,38,71
+.github/skills/bmad-commit/SKILL.md
+  s_742adf84a26990::t_b85c1dfd729a9b 3,8,23,30,33,37
+.github/skills/bmad-correct-course/SKILL.md
+  s_742adf84a26990::t_ce98df12f508f2 10-11,29,33,38-39
+.github/skills/bmad-decompose/SKILL.md
+  s_742adf84a26990::t_9ae1b6888aa62a 10-11,41
+.github/skills/bmad-merge/SKILL.md
+  s_742adf84a26990::t_6d04c919597a56 3,8,32-33,37,42,46-47
+.github/skills/bmad-plan/SKILL.md
+  s_742adf84a26990::t_6fcdcfd09eaea9 14-15,77-78,112-113,200-201,304,306,310
+.github/skills/bmad-review/SKILL.md
+  s_742adf84a26990::t_3249aea25f8c70 10-11,81
+.github/skills/bmad-test-design/SKILL.md
+  s_742adf84a26990::t_072bca690db35a 10-11,48-49
+.github/skills/bmad-ux/SKILL.md
+  s_742adf84a26990::t_1ec159032f9fb9 10-11,49-50
+.github/skills/start-flow/SKILL.md
+  s_742adf84a26990::t_63303d12be0b36 20-21,26-34,45,55-56,78
+docs/BMAD-WORKFLOW.md
+  s_742adf84a26990::t_248ef9be197121 21,25,31-35,53,61,73,75,78-79,82,84
+docs/CODEBASE_MAP.md
+  s_742adf84a26990::t_ee2b3acf521018 5,381,393
+docs/PROJECT_SPEC.md
+  s_742adf84a26990::t_6bed33cc8bfd6c 3,41
+docs/WORK_ITEMS.md
+  s_742adf84a26990::t_40d01caf4f5235 3,14,16,78
+docs/adr/ADR-0008-copilot-bmad-skills.md
+  s_742adf84a26990::t_2698c1047220c0 14-18
+docs/adr/ADR-0010-automated-bmad-delivery.md
+  s_742adf84a26990::t_acf3c995780120 1-54
+docs/stories/archive/S28-automated-bmad-flow.md
+  s_742adf84a26990::t_01114636fa15ae 1-121
+tools/bmad/Test-SyncSkills.ps1
+  s_742adf84a26990::t_32c81fb52531d8 11-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "a90754ac902fcff23f54f782156bff9ca6f5e838",
+  "prompts": {},
+  "sessions": {
+    "s_742adf84a26990": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "6a31e264-2005-45b0-906d-e0037e26223d",
+        "model": "unknown"
+      },
+      "human_author": "Aliaksei Mukavozchyk <krisfragerfeed@gmail.com>"
+    }
+  }
+}
