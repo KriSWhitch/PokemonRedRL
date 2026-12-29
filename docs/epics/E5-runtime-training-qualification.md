@@ -36,3 +36,5 @@ Qualify the real emulator-to-training path and sustained operating envelope so a
 ## Delivery
 
 The reserved Epic branch is `epic/e5-runtime-training-qualification`, based on `initiative/i1-computer-vision-rl-overhaul`. S29, S30 and S31 have reserved Story branch names in the registry; no child branch or detailed implementation plan is created by this decomposition. Each Story needs its own scoped delivery authority, plan and acceptance review. Establish thresholds before collecting evidence, preserve unsuccessful results and stop on unresolved failures.
+
+On 2026-12-29, the E5 startup agent selected the Full route and Automated mode under the standing project delegation in ADR-0012, with the coordinator's explicit scope limited to Epic activation and publication. The parent baseline is I1 commit `32e6b99caa8720b1001df93760dc1579c9045a73`. This decision is not a human approval or qualification result. S29 is the next Story and must start on its own branch; actual transitions and production rewards and termination remain unqualified until its gates pass.

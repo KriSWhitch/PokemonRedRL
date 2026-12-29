@@ -39,7 +39,7 @@ Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S
 | E2 | [RL Training and Models](epics/archive/E2-rl-training-and-models.md) | I1 | Done | `epic/e2-rl-training-and-models` | Merged into initiative/i1-computer-vision-rl-overhaul | S8, S22, S11, S13, S27, S32 |
 | E3 | [Emulator Integration and Runtime](epics/E3-emulator-integration-runtime.md) | I1 | Planned | `epic/e3-emulator-integration-runtime` | Merged into initiative/i1-computer-vision-rl-overhaul | S3, S10 |
 | E4 | [Reliability and Validation](epics/E4-reliability-validation.md) | I1 | Planned | `epic/e4-reliability-validation` | Not created | S2, S4, S5, S6, S14, S15 |
-| E5 | [Runtime and Training Qualification](epics/E5-runtime-training-qualification.md) | I1 | Planned | `epic/e5-runtime-training-qualification` | Not created | S29, S30, S31 |
+| E5 | [Runtime and Training Qualification](epics/E5-runtime-training-qualification.md) | I1 | Planned | `epic/e5-runtime-training-qualification` | Active | S29, S30, S31 |
 
 ## Core Stories
 
