@@ -11,7 +11,7 @@ IDs are project-global, sequential by type, stable, and never reused or renumber
 |---|---|---|
 | Initiative | I1 | I2 |
 | Epic | E1-E4 | E5 |
-| Story/Bug | S0, S1-S19, S21-S26 | S27 |
+| Story/Bug | S0, S1-S19, S21-S27 | S28 |
 | Retired Story ID | S20 (mistaken migration allocation; never reuse) | - |
 | ADR | ADR-0001-ADR-0009 | ADR-0010 |
 | Brainstorm | BR-0001-BR-0002 | BR-0003 |
@@ -66,6 +66,7 @@ These IDs are allocated, but the work is outside I1 completion scope unless the 
 | S19 | PPO + LSTM experiment | E2 | Follow-on | Planned | S11 | - | `story/s19-ppo-lstm-spike` | Not created | [Epic detail](epics/E2-rl-training-and-models.md#future-candidate) |
 | S23 | Managed emulator sessions | E3 | Follow-on | Planned | - | - | - | Not created | [Allocation checkpoint](#approved-runtime-course-correction-2026-10-31) |
 | S24 | Embedded emulator views | E3 | Follow-on | Planned | - | - | - | Not created | [Allocation checkpoint](#approved-runtime-course-correction-2026-10-31) |
+| S27 | Full Flow story archive contract | E2 | Follow-on | Done | - | - | `bug/s27-full-flow-story-archive` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S27-full-flow-story-archive.md) |
 
 ## Standalone and Historical Stories
 
@@ -76,7 +77,7 @@ These IDs are allocated, but the work is outside I1 completion scope unless the 
 | S25 | Copilot BMAD skills portability | Standalone | `story/s25-copilot-bmad-skills` | Done | Merged into `development` | [Archive](stories/archive/S25-copilot-bmad-skills.md) |
 | S26 | Safe S10 historical archive | Standalone | `kriswhitch-s26-s10-historical-archive` | Done | Merged into `development` | [Archive](stories/archive/S26-s10-historical-archive.md) |
 
-No active Bugs are registered. New Bugs use the next global `S<n>` and appear in their owning Epic's child list and the corresponding section above.
+New Bugs use the next global `S<n>` and appear in their owning Epic's child list and the corresponding section above.
 
 ## Approved Course Correction (2026-10-30)
 
