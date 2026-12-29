@@ -52,3 +52,7 @@ This project implements a Reinforcement Learning (RL) agent that learns to play 
 ## Development Workflow
 
 The repository's GitHub Copilot BMAD workflow starts at `/start-flow`. See [docs/BMAD-WORKFLOW.md](docs/BMAD-WORKFLOW.md) for the route from idea to reviewed commit and the commands available in this repository.
+
+## Visual training checkpoints
+
+Checkpointing is opt-in for the S11 visual-learning runtime. Append `--checkpoint-id <id>` to an otherwise valid visual-agent command to create a new checkpoint; startup refuses to replace an existing ID. Resume that checkpoint with `--checkpoint-id <id> --resume`. Checkpoints store compatible CPU learner/optimizer/RNG state under `data/checkpoints`, separately from Redis replay and shared weights; the visual agent saves after 500 successful updates, at episode boundaries, and on graceful shutdown. Docker Compose persists this directory in its own named volume; `docker compose down -v` removes it.

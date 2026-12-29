@@ -1,10 +1,11 @@
 ﻿using StackExchange.Redis;
 using TorchSharp;
+using PokemonRedRL.Models.Interfaces;
 using static TorchSharp.torch;
 
 namespace PokemonRedRL.Models.Services;
 
-public class ParameterServer
+public class ParameterServer : IParameterServer
 {
     private readonly IDatabase _redis;
     private const string GLOBAL_MODEL_KEY = "model:state_dict";
@@ -50,7 +51,7 @@ public class ParameterServer
         return stateDict;
     }
 
-    public async Task<Dictionary<string, Tensor>> PullStateDict(string key)
+    public async Task<Dictionary<string, Tensor>?> PullStateDict(string key)
     {
         var bytes = (byte[]?)await _redis.StringGetAsync(key);
         if (bytes == null) return null;

@@ -28,9 +28,11 @@ internal class Program
         var visionMode = VisionRuntimeMode.Normal;
         FrameBinding? visualBinding = null;
         VisualReplaySettings? replaySettings = null;
+        VisualTrainingCheckpointOptions? checkpointOptions = null;
         try
         {
             visionMode = AgentRuntimeConfiguration.ResolveVisionMode(configuration);
+            checkpointOptions = AgentRuntimeConfiguration.ParseCheckpointOptions(args, visionMode, agentIndex);
             if (visionMode == VisionRuntimeMode.Diagnostics)
             {
                 Environment.ExitCode = await VisionDiagnostics.RunAsync(configuration);
@@ -73,6 +75,8 @@ internal class Program
 
                 services.AddSingleton<NetworkConfigFactory>(_ => new NetworkConfigFactory(host: explicitHost));
                 services.AddSingleton<ParameterServer>();
+                services.AddSingleton<IParameterServer>(provider =>
+                    provider.GetRequiredService<ParameterServer>());
                 services.AddSingleton<RedisConfig>(new RedisConfig());
                 services.AddSingleton<ConnectionMultiplexer>(provider =>
                     ConnectionMultiplexer.Connect(
@@ -130,6 +134,11 @@ internal class Program
                     services.AddSingleton<IVisualExperienceRepository>(
                         provider => provider.GetRequiredService<RedisVisualExperienceRepository>());
                     services.AddScoped<VisualDqnTrainer>();
+                    services.AddSingleton<IVisualTrainingCheckpointStore>(
+                        provider => new FileVisualTrainingCheckpointStore(
+                            provider.GetRequiredService<RedisConfig>()));
+                    if (checkpointOptions is not null)
+                        services.AddSingleton(checkpointOptions);
                     services.AddScoped<VisualExplorationAgent>();
                 }
                 else
@@ -231,6 +240,7 @@ internal class Program
 
         try
         {
+            agent.InitializeCheckpoint();
             while (!cts.Token.IsCancellationRequested)
             {
                 Console.WriteLine($"Visual agent {agentIndex} starting a new episode");
@@ -240,6 +250,11 @@ internal class Program
         catch (OperationCanceledException)
         {
             Console.WriteLine($"Visual agent {agentIndex} stopped gracefully");
+        }
+        finally
+        {
+            if (cts.IsCancellationRequested)
+                agent.SaveCheckpoint();
         }
     }
 

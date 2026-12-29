@@ -1,6 +1,6 @@
 # Work Item Registry
 
-**Updated:** 2026-12-28
+**Updated:** 2026-12-29
 **Authority:** This file is the single source of truth for work-item hierarchy, status, scope, dependencies, next actions, and branch state. Initiative/Epic/Story records hold intent, acceptance signals, constraints, and implementation detail; they do not override the status or dependency data here.
 
 ## ID Allocation
@@ -13,7 +13,7 @@ IDs are project-global, sequential by type, stable, and never reused or renumber
 | Epic | E1-E4 | E5 |
 | Story/Bug | S0, S1-S19, S21-S27 | S28 |
 | Retired Story ID | S20 (mistaken migration allocation; never reuse) | - |
-| ADR | ADR-0001-ADR-0010 | ADR-0011 |
+| ADR | ADR-0001-ADR-0011 | ADR-0012 |
 | Brainstorm | BR-0001-BR-0002 | BR-0003 |
 
 Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S8, T6=S9, T7=S10, T8=S11, T9=S12, T10=S13, T11=S14, T12=S15, T13=S16, T14=S17, T15=S18, T16=S19. S0 is the historical repository refactor; S20 is retired and never reused; S21 is the Copilot BMAD workflow.
@@ -49,7 +49,7 @@ Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S
 | S10 | Protocol and RAM evidence verification | E3 | Core | Done | S1 | S22, S11 | `story/s10-protocol-contract-test-closeout` | Merged into epic/e3-emulator-integration-runtime | [Archive](stories/archive/S10-protocol-contract-test.md) |
 | S11 | Visual policy and online trainer | E2 | Core | Done | S7, S8, S9, S10, S22 | S13, S16, S19 | `story/s11-dual-modality-network-trainer` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S11-dual-modality-network-trainer.md); [Full spec](../_bmad-output/spec-S11-dual-modality-network-trainer/spec-S11-dual-modality-network-trainer.md); [Architecture](../_bmad-output/spec-S11-dual-modality-network-trainer/architecture.md); [Verification results](../_bmad-output/spec-S11-dual-modality-network-trainer/verification.md); [ADR-0010](adr/ADR-0010-visual-temporal-dqn-bounded-replay.md); [Epic](epics/E2-rl-training-and-models.md#child-user-stories) |
 | S12 | Optional bounded visual novelty | E1 | Core | Done | S2, S9 | - | `story/s12-vision-aware-reward-shaping` | Merged into epic/e1-vision-perception | [Archive](stories/archive/S12-vision-aware-reward-shaping.md) |
-| S13 | Model persistence redesign | E2 | Core | Planned | S11, S22 | - | `story/s13-model-persistence-redesign` | Not created | [Epic detail](epics/E2-rl-training-and-models.md#child-user-stories) |
+| S13 | Model persistence redesign | E2 | Core | Done | S11, S22 | - | `kriswhitch-s13-training-persistence` | Committed; awaiting merge | [Archive](stories/archive/S13-model-persistence-redesign.md); [Full spec](../_bmad-output/spec-S13-model-persistence-redesign/spec-S13-model-persistence-redesign.md); [Architecture](../_bmad-output/spec-S13-model-persistence-redesign/architecture.md); [Verification](../_bmad-output/spec-S13-model-persistence-redesign/verification.md); [ADR-0011](adr/ADR-0011-versioned-visual-training-checkpoints.md); [Epic detail](epics/E2-rl-training-and-models.md#child-user-stories) |
 | S22 | Verified progress rewards | E2 | Core | Done | S10 | S11, S13 | `story/s22-verified-progress-rewards` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S22-verified-progress-rewards.md) |
 | S14 | Testing infrastructure | E4 | Core | Planned | - | - | `story/s14-testing-infrastructure` | Not created | [Epic detail](epics/E4-reliability-validation.md#child-user-stories) |
 | S15 | Documentation catch-up | E4 | Core | Planned | S1-S14, S22 | - | `story/s15-documentation-catch-up` | Not created | [Epic detail](epics/E4-reliability-validation.md#child-user-stories) |

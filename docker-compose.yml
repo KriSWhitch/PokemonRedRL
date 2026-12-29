@@ -26,6 +26,7 @@ services:
       - REDIS_PORT=6379
     volumes:
       - ./src/data/models:/app/src/data/models
+      - agent-checkpoints:/app/data/checkpoints
     command:
       - --host
       - host.docker.internal
@@ -38,3 +39,5 @@ services:
 volumes:
   redis-data:
     name: pokemonredrl-redis-data
+  agent-checkpoints:
+    name: pokemonredrl-agent-checkpoints
