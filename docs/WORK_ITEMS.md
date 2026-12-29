@@ -11,7 +11,7 @@ IDs are project-global, sequential by type, stable, and never reused or renumber
 |---|---|---|
 | Initiative | I1 | I2 |
 | Epic | E1-E5 | E6 |
-| Story/Bug | S0, S1-S19, S21-S33 | S34 |
+| Story/Bug | S0, S1-S19, S21-S34 | S35 |
 | Retired Story ID | S20 (mistaken migration allocation; never reuse) | - |
 | ADR | ADR-0001-ADR-0012 | ADR-0013 |
 | Brainstorm | BR-0001-BR-0002 | BR-0003 |
@@ -90,6 +90,7 @@ These IDs are allocated, but the work is outside I1 completion scope unless the 
 | S26 | Safe S10 historical archive | Standalone | `kriswhitch-s26-s10-historical-archive` | Done | Merged into `development` | [Archive](stories/archive/S26-s10-historical-archive.md) |
 | S28 | Automated BMAD delivery | Standalone | `kriswhitch-s28-automated-bmad-flow` | Done | Merged into `development` | [Archive](stories/archive/S28-automated-bmad-flow.md) |
 | S33 | Continuous autonomous BMAD workflow | Standalone | `kriswhitch-s33-autonomous-bmad-workflow` | Done | Merged into `development` | [Archive](stories/archive/S33-autonomous-bmad-workflow.md) |
+| S34 | Intermediate hierarchy synchronization | Standalone | `kriswhitch-s34-intermediate-hierarchy-sync` | Done | Committed; awaiting merge | [Archive](stories/archive/S34-intermediate-hierarchy-sync.md) |
 
 New Bugs use the next global `S<n>` and appear in their owning Epic's child list and the corresponding section above.
 
