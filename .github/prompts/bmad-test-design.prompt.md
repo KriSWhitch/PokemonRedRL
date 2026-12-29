@@ -6,6 +6,8 @@ description: 'Create a risk-based verification plan for an Epic or high-risk Sto
 
 Define what evidence will demonstrate that the planned change works. This command designs verification only; implementation of approved tests belongs to the build workflow.
 
+Recover the exact item's mode under `/start-flow`'s automated delivery contract. In Automated mode record in-scope verification decisions under delegated authority and continue without routine confirmation; approval requests below apply to Manual mode. Required evidence and blockers remain explicit.
+
 ## Read Context
 
 1. Read `_bmad/config.toml` and the repository instruction file configured by `[paths].instructions_file`.
@@ -42,6 +44,6 @@ Do not install packages, create a test project, or modify application code in th
 - For Design/Update on a Story, propose the `## Verification` section. For an Epic, propose `## Verification Strategy` in its record.
 - For Validate, report the existing artifact's coverage and findings first; include proposed edits only when requested.
 - Include a coverage summary: acceptance signals covered, High risks without evidence, environment blockers, and any manual steps that need a named operator or prerequisite.
-- For any edit, show the proposed matrix and exact file changes first. Wait for approval before editing.
-- After approval, update the planning record and WORK_ITEMS only if a dependency or work-item status changed. Do not copy status data into Project Spec.
+- For any edit, identify the matrix and exact file changes. In Manual mode obtain approval; in Automated mode record the delegated decision.
+- After authorization, update the planning record and WORK_ITEMS only if a dependency or work-item status changed. Do not copy status data into Project Spec.
 - Stop after recording the verification plan. The build workflow writes and runs tests only when they are part of the approved scope; the required acceptance review reports evidence against the plan.

@@ -18,17 +18,21 @@ The full prompt procedures remain available to VS Code's Local harness. Project 
 | Copilot app | Project skills. | This S25 app session lists all 17 project skill names and loaded `bmad-correct-course` from this worktree. The coordinator reports that a separate fresh app session at commit `dcff89690c318d7b4292fcd42434b064d2552034` discovered all 17 project skills and loaded `bmad-help`; the other skills were not invoked in that session. New worktrees must start from a commit containing these skills; an existing session may retain its earlier catalog. |
 | Copilot cloud agent | Project skills. | Not tested; no cloud task was launched. |
 
-Maintain procedures in their complete `.github/prompts/<name>.prompt.md` files. After any prompt edit, run `pwsh -NoProfile -File tools/bmad/Sync-Skills.ps1 -Write` and review the generated `.github/skills/<name>/SKILL.md` changes. The generator adds `Skill: ` only to the skill description; prompt descriptions and both procedure bodies stay intact. Before review, run `pwsh -NoProfile -File tools/bmad/Sync-Skills.ps1` and `pwsh -NoProfile -File tools/bmad/Test-SyncSkills.ps1`. The check fails for missing, changed or unregistered BMAD pairs; update the inventory in both scripts when intentionally adding a workflow. It compares procedure text and metadata but does not prove a client actually discovers or executes it. Never weaken a human approval gate merely to make the copies match. See [ADR-0008](adr/ADR-0008-copilot-bmad-skills.md).
+Maintain procedures in their complete `.github/prompts/<name>.prompt.md` files. After any prompt edit, run `pwsh -NoProfile -File tools/bmad/Sync-Skills.ps1 -Write` and review the generated `.github/skills/<name>/SKILL.md` changes. The generator adds `Skill: ` only to the generated skill description; it preserves each prompt description and copies the full procedure. Before review, run `pwsh -NoProfile -File tools/bmad/Sync-Skills.ps1` and `pwsh -NoProfile -File tools/bmad/Test-SyncSkills.ps1`. The check fails for missing, changed or unregistered BMAD pairs; update the inventory in both scripts when intentionally adding a workflow. It compares procedure text and metadata but does not prove a client actually discovers or executes it. See [ADR-0008](adr/ADR-0008-copilot-bmad-skills.md) and [ADR-0010](adr/ADR-0010-automated-bmad-delivery.md).
 
 For subsequent Copilot app work, start a repository session from a branch that contains the committed `.github/skills/` files, then use the relevant skill by name or request its workflow. Do not assume a worktree based on an older commit contains another session's uncommitted changes. The client decides when to load relevant skills; check the session's available skills if discovery is in doubt.
 
-The workflow adopts ForgeAI's useful delivery ideas: one clear route per work item, Quick/Full selection based on decisions needed before coding, explicit human approval gates, parent-based branches, and upward archive/merge. It does not import Forge-specific branch automation, artifact tracking, or integrations.
+The workflow uses one route per item, Quick/Full selection based on decisions needed before coding, explicit Automated/Manual authorization, parent-based branches, and upward archive/merge. It does not import Forge-specific branch automation, artifact tracking, or integrations.
 
 ## Start or Resume
 
 Use `start-flow`, or ask in natural language: "start flow", "begin work", "начни работу", "запусти процесс", "запусти BMAD", or a similar phrase. These requests refer to the same procedure; whether a prompt or skill loads depends on the client and selection. Prompt files do not create multiple slash aliases.
 
-The entry prompt reads `docs/PROJECT_SPEC.md` first, classifies the work level, checks the current branch and worktree, asks Quick/Full for User Stories, resolves the parent, and creates or resumes a local branch. It never stashes, commits, pushes, or merges automatically.
+The entry prompt reads `docs/WORK_ITEMS.md` first, checks the worktree and parent, then offers Quick or Full in Automated or Manual mode. Automated delegates the current item's plan, review, archive, commit, child push, immediate-parent merge and parent push; Manual retains separate approvals. The entry phase never stashes, commits, pushes or merges, but Automated mode continues through the later phases.
+
+The plan/work record stores the exact item, mode, route, parent and authority for resume. Automated mode keeps real tests and acceptance review, decides routine in-scope matters and does not ask the user to recheck work. It stops for unresolved verification, unsafe or uncertain conflicts, inaccessible permissions, destructive actions outside scope, or required physical action. Platform permissions and higher-priority instructions remain binding. Authority does not extend to parent closure, a new item, force-push or `main`.
+
+Existing Epic/Initiative branches and sessions keep the workflow files in their own checkout. Their owners must deliberately integrate the committed development update into each branch, preserving their work and hierarchy; no branch is silently updated. A fresh client session may be needed to load changed skills.
 
 ## Work Hierarchy
 
@@ -46,7 +50,7 @@ ID prefixes and the registry path are configured in `_bmad/config.toml [ids]`; [
 | Work | Route |
 |---|---|
 | New Initiative or Epic | Reserve the Initiative ID through `/start-flow`; for child Epics, use `/bmad-decompose` on the parent Initiative branch to reserve an `E<n>` before creating the Epic branch |
-| Clear User Story | Quick Flow: `/bmad-build` writes and gets approval for a concise implementation spec, then builds; pause for optional `/bmad-test-design` before code if high-risk |
+| Clear User Story | Quick Flow: `/bmad-build` writes a concise implementation spec, then builds; use `/bmad-test-design` before code if high-risk |
 | User Story with requirements/architecture to settle first | Full Flow: `/bmad-plan` → `/bmad-architecture` → optional `/bmad-test-design` for high risk → `/bmad-build`; `/bmad-plan` selects Light/Standard/Full artifact depth separately from the Quick/Full route and uses the configured default as its suggestion |
 | User Story with material, unclear UI behavior | Add `/bmad-ux` before implementation to approve a WPF interaction contract; no Figma is required |
 | Bug | Quick Flow, always |
@@ -54,7 +58,7 @@ ID prefixes and the registry path are configured in `_bmad/config.toml [ids]`; [
 | Obvious mechanical edit (typo, formatting-only) | Make the requested edit directly; skip planning ceremony |
 | Implemented work ready to compare with its plan | `/bmad-review` |
 | User asks where the flow stands or what comes next | `/bmad-help` |
-| Approved assumptions/scope materially change | `/bmad-correct-course`, then reapprove the revised plan |
+| Approved assumptions/scope materially change | `/bmad-correct-course`, then apply the recorded mode to the revised plan |
 | Code review without a plan, or an explicitly requested extra source audit | `/bmad-code-review`; optional and separate from the required `/bmad-review` |
 | Reviewed work that the user wants committed and merged | `/bmad-archive` → `/bmad-commit` → `/bmad-merge` |
 | Completed cycle worth learning from | Optional `/bmad-retrospective` |
@@ -66,18 +70,18 @@ The deciding question for Quick vs Full is whether requirements or architecture 
 1. **Orient.** Read `docs/WORK_ITEMS.md` first for current hierarchy, status, dependencies, branch state, and next work item. Then read Project Spec for stack, architecture decisions, and risks; read the relevant Initiative/Epic for the work contract. Check `git status` before touching files.
 2. **Start.** Run `/start-flow`; choose the work level and parent. For Story work, choose Quick or Full. The prompt reserves or reads the stable ID and creates the branch from its configured parent. If an ancestor branch is missing, start/resume the Initiative, then its Epic, then the Story; Start Flow stops instead of creating a descendant directly from `development` or auto-creating ancestors.
 3. **Decompose (parent flows).** On an Initiative branch, `/bmad-decompose` defines child Epics. On an Epic branch, it defines child User Stories. Approve the proposed structure before the prompt writes it. Each child starts later as its own flow and branch.
-4. **Plan (Full Flow).** Use `/bmad-plan`; Story plans live in `docs/stories/S<n>-<slug>.md` and Full-depth specs may have companions in `_bmad-output/spec-S<n>-<slug>/`. Planning-artifact depth (Light/Standard/Full) is distinct from the delivery route (Quick/Full). Approve the plan before code.
+4. **Plan (Full Flow).** Use `/bmad-plan`; Story plans live in `docs/stories/S<n>-<slug>.md` and Full-depth specs may have companions in `_bmad-output/spec-S<n>-<slug>/`. Planning-artifact depth (Light/Standard/Full) is distinct from Quick/Full. Record the plan decision before code under the chosen mode.
 5. **Design when needed.** Use `/bmad-ux` when a material UI change still has unresolved interactions or states. Full Flow runs `/bmad-architecture` after the approved plan. Record an explicit no-op when architecture is unchanged. For high-risk work, `/bmad-test-design` can add a risk-based verification plan; it never installs a test framework or writes test code.
-6. **Build.** Quick Flow's `/bmad-build` investigates repository context, checks for a single coherent outcome, surfaces unresolved intent gaps, irreversible actions, and implementation footprint, then pauses for spec approval before code. It also pauses for `/bmad-ux` or `/bmad-test-design` when those optional gates apply. Full Flow builds from approved planning, UX/architecture, and verification artifacts. Run focused tests/builds for each meaningful slice.
+6. **Build.** Quick Flow's `/bmad-build` investigates context, records a spec and resolves in-scope gaps before code. Use `/bmad-ux` or `/bmad-test-design` when needed. Full Flow builds from its planning, UX/architecture, and verification artifacts. Run focused tests/builds for each meaningful slice.
 7. **Review.** `/bmad-review` is the required acceptance gate against the plan, verification evidence, integration contracts, and project records. It traces each behavior-changing acceptance signal to an observable result; a passing build alone is insufficient. `/bmad-code-review` is an optional additional correctness/performance/security/testability audit; it does not replace the required review.
 8. **Archive.** After review, `/bmad-archive` moves the Story plan or eligible parent record and prepares status/link updates. It does not stage or commit. Before closing an Epic/Initiative, verify parent-level acceptance and integration evidence; child merges alone do not prove the combined outcome. An Epic retrospective is recommended, but remains optional.
-9. **Commit and publish.** `/bmad-commit` commits the reviewed implementation together with prepared archive/status changes, then asks separately before pushing the child branch. A successful push publishes the reviewed commit before merge; a declined or failed push blocks `/bmad-merge`.
-10. **Merge and publish upward.** `/bmad-merge` verifies the remote child ref matches the reviewed commit, asks before merging exactly one level: Story → Epic → Initiative → base branch, records integration state in that merge commit, then asks separately before pushing the updated parent branch. If approved, it performs the push and verifies remote parity. It never pushes `main` as part of the development workflow.
+9. **Commit and publish.** `/bmad-commit` commits the reviewed implementation together with prepared archive/status changes, then publishes the child under the recorded mode. A declined or failed push blocks `/bmad-merge`.
+10. **Merge and publish upward.** `/bmad-merge` verifies the remote child ref, merges exactly one level and records integration state in that merge commit, then pushes the parent under the recorded mode and verifies remote parity. It never pushes `main`.
 11. **Learn (optional).** Use `/bmad-retrospective` after a meaningful cycle and apply accepted lessons to the project docs or prompts.
 
-If requirements or architecture change materially after approval, pause implementation, update the plan with the user, and then continue against the revised plan. Do not silently change the contract mid-build.
+If requirements or architecture change materially, use course correction and record the revised plan under the item's mode. Do not silently expand the user outcome.
 
-## Human Approval Gates
+## Manual-mode Approval Gates
 
 - The plan is approved before planned implementation starts.
 - Architecture decisions that materially affect the design are presented before they are recorded as accepted.

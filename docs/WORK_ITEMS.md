@@ -1,6 +1,6 @@
 # Work Item Registry
 
-**Updated:** 2026-12-28
+**Updated:** 2026-12-29
 **Authority:** This file is the single source of truth for work-item hierarchy, status, scope, dependencies, next actions, and branch state. Initiative/Epic/Story records hold intent, acceptance signals, constraints, and implementation detail; they do not override the status or dependency data here.
 
 ## ID Allocation
@@ -11,9 +11,9 @@ IDs are project-global, sequential by type, stable, and never reused or renumber
 |---|---|---|
 | Initiative | I1 | I2 |
 | Epic | E1-E4 | E5 |
-| Story/Bug | S0, S1-S19, S21-S26 | S27 |
+| Story/Bug | S0, S1-S19, S21-S28 (S27 reserved on its separate branch) | S29 |
 | Retired Story ID | S20 (mistaken migration allocation; never reuse) | - |
-| ADR | ADR-0001-ADR-0008 | ADR-0009 |
+| ADR | ADR-0001-ADR-0010 (ADR-0009 reserved on the S27 branch) | ADR-0011 |
 | Brainstorm | BR-0001-BR-0002 | BR-0003 |
 
 Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S8, T6=S9, T7=S10, T8=S11, T9=S12, T10=S13, T11=S14, T12=S15, T13=S16, T14=S17, T15=S18, T16=S19. S0 is the historical repository refactor; S20 is retired and never reused; S21 is the Copilot BMAD workflow.
@@ -75,6 +75,7 @@ These IDs are allocated, but the work is outside I1 completion scope unless the 
 | S21 | GitHub Copilot BMAD workflow | Standalone | `story/s21-copilot-bmad-workflow` | Done | Merged into development | [Archive](stories/archive/S21-copilot-bmad-workflow.md) |
 | S25 | Copilot BMAD skills portability | Standalone | `story/s25-copilot-bmad-skills` | Done | Merged into `development` | [Archive](stories/archive/S25-copilot-bmad-skills.md) |
 | S26 | Safe S10 historical archive | Standalone | `kriswhitch-s26-s10-historical-archive` | Done | Merged into `development` | [Archive](stories/archive/S26-s10-historical-archive.md) |
+| S28 | Automated BMAD delivery | Standalone | `kriswhitch-s28-automated-bmad-flow` | Done | Committed; awaiting merge | [Archive](stories/archive/S28-automated-bmad-flow.md) |
 
 No active Bugs are registered. New Bugs use the next global `S<n>` and appear in their owning Epic's child list and the corresponding section above.
 

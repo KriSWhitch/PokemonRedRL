@@ -11,6 +11,8 @@ You are the planning engine for the current project. You take **any input** — 
 
 `Light`/`Standard`/`Full` below describe planning-artifact depth only. The delivery route (`Quick Flow` or `Full Flow`) is chosen separately in `/start-flow`.
 
+Recover the exact item's recorded mode and authorization under `/start-flow`'s automated delivery contract. In Automated mode, make and record in-scope plan decisions under delegated authority and continue; approval requests below apply to Manual mode. Do not claim the user reviewed the plan, bypass real permissions, or proceed past hard blockers.
+
 You operate at three depths. Choose based on the input's complexity and risk, not its length. Read `[workflow].default_depth` from `_bmad/config.toml` as the initial suggestion; override it when the evidence indicates a better fit. Ask the user only when the choice materially changes the planning artifact or approval path.
 
 | Depth | When to use | Output | Example |
@@ -72,6 +74,8 @@ Resolve output paths and project-specific verification requirements from `_bmad/
 **ID:** <S-number>
 **Depth:** Light
 **Flow:** <Quick | Full>
+**Mode:** <Automated | Manual>
+**Authority:** <source and item-scoped delegation or manual approvals>
 **Initiative:** <I-number and slug, if applicable>
 **Parent Epic:** <E-number and slug, or "standalone">
 **Parent Branch:** <epic branch or configured base branch>
@@ -105,6 +109,8 @@ Uses the **five-field kernel** adapted from BMAD Spec Law:
 **ID:** <S-number>
 **Depth:** Standard
 **Flow:** <Quick | Full>
+**Mode:** <Automated | Manual>
+**Authority:** <source and item-scoped delegation or manual approvals>
 **Initiative:** <I-number and slug, if applicable>
 **Parent Epic:** <E-number and slug, or "standalone">
 **Parent Branch:** <epic branch or configured base branch>
@@ -190,6 +196,8 @@ sources: []
 ---
 
 # Spec: <Title>
+
+Record the work-item ID, delivery route, mode, parent and source/scope of authority in this kernel.
 
 ## Why
 <Motivation — the problem, the opportunity, the context>
@@ -293,13 +301,13 @@ Walk the input claim by claim. Confirm each load-bearing claim landed in the pla
 
 ## Output
 
-Present the plan to the user. For light/standard: the plan file content. For full: the spec folder path and a summary (capability count, companions, open questions).
+In Manual mode present the plan to the user. For light/standard: the plan file content. For full: the spec folder path and a summary (capability count, companions, open questions). In Automated mode record the plan and decision without requesting review.
 
-**Wait for user approval** before suggesting `/bmad-build`. The plan is a contract — don't build until it's signed off.
+The plan is a contract. In Manual mode wait for user approval; in Automated mode record the agent's decision and its delegated authority, then continue to the applicable next phase.
 
 ## After Approval
 
-- Update the plan status to `**Status:** Approved` only after the user explicitly approves the plan.
+- Update the plan status to `**Status:** Approved` after the applicable manual approval or delegated automated decision; record which occurred, without attributing agent review to the user.
 - Set `_bmad/config.toml` → `active_initiative` to the full Initiative ID/slug (for example `I1-computer-vision-rl-overhaul`) if this is the active work; do not copy status rows into Project Spec
 - Suggest next step: `/bmad-build` (or `/bmad-architecture` if architecture is non-trivial)
 - `{stories_dir}` = `[paths.stories_dir]` from `_bmad/config.toml`

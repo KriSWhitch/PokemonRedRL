@@ -11,6 +11,11 @@
 
 The existing 17 complete prompt procedures and their VS Code command names must remain usable. Copilot clients also need actual self-contained repository skills, not skill files that merely direct an agent to read the prompts. All existing BMAD approval and Git safety boundaries remain unchanged. Supported artifact types, invocation and client availability differ.
 
+The approval-boundary statement above describes the original S25 decision.
+[ADR-0010](ADR-0010-automated-bmad-delivery.md) subsequently introduces an
+explicitly selected, work-item-scoped automated mode; the prompt/skill
+generation and Git safety decisions in this ADR remain in force.
+
 ## Decision
 
 Keep `.github/prompts/<name>.prompt.md` as complete, maintained procedures and generate `.github/skills/<name>/SKILL.md` as standalone copies with skill-compatible name and description metadata. The procedure body is identical, including all gates; `start-flow` routes to the representation appropriate to the invoking surface. A deterministic local check compares every generated skill with its prompt and fails on missing, extra or changed files. Prompt changes require regenerating and checking their paired skills in the same change; the check complements semantic review and client smoke tests rather than replacing them.

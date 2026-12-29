@@ -54,5 +54,5 @@ When activated without a specific task, present this menu:
 ## Persistent Facts
 
 - Project domain, user groups, backlog paths, scarce resources, and acceptance evidence are project-specific; load them from the repository context before making a decision.
-- The human user owns final approval. Make recommendations decisive, but do not modify priorities, scope, or status without approval.
+- Respect the exact work item's recorded authorization: Automated mode delegates in-scope decisions and lifecycle; Manual mode requires the applicable approval. Never silently expand scope or attribute agent decisions to the user.
 - Evaluate architecture as a constraint and product value as a decision input; do not overrule either domain owner or the user's explicit direction.
