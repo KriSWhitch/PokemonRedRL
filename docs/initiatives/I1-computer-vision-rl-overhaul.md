@@ -28,7 +28,7 @@ Each Epic owns its child user stories and has a long-lived branch cut from this 
 | ID | Epic | Outcome |
 |---|---|---|
 | E1 | [Vision perception and pipeline](../epics/E1-vision-perception.md) | Reliable visual input and optional bounded generic novelty. |
-| E2 | [RL training and models](../epics/E2-rl-training-and-models.md) | Visual temporal learning, verified progress rewards and recoverable checkpoints. |
+| E2 | [RL training and models](../epics/E2-rl-training-and-models.md) | Bounded visual temporal learning, fail-closed progress contract and compatible disabled-reward checkpoints; E5 owns remaining qualification. |
 | E3 | [Emulator integration and runtime](../epics/E3-emulator-integration-runtime.md) | Verified host-attached emulator contract. |
 | E4 | [Reliability and validation](../epics/E4-reliability-validation.md) | Buildable, testable, documented platform. |
 | E5 | [Runtime and training qualification](../epics/E5-runtime-training-qualification.md) | Qualify real progress evidence, reward-enabled resume and sustained training capacity. |
@@ -78,11 +78,11 @@ S16 evaluates a Linux headless mGBA build without Qt/SDL, container networking t
 | Risk | Severity | Mitigation |
 |---|---|---|
 | Tensor leaks grow with frame tensors | High | DisposeScope review and soak tests in S9/S11. |
-| Redis payload size grows with stored frames/history | High | Measure observation/sequence cost for the target workload against a finite memory budget in S11. Approve bounded retention/representation without silently replacing trainable-encoder replay with stale embeddings. |
-| S8 VRAM budget is theoretical rather than a measured live baseline | Medium | Measure peak CNN training memory in S11 when CUDA is available; if unavailable, record the blocker and keep the capacity assumption explicit. |
+| Redis payload size grows with stored frames/history | High | S11 measured a finite pilot; S31 measures the representative target workload and retention against a finite budget. Do not silently replace trainable-encoder replay with stale embeddings. |
+| S8 VRAM budget is theoretical rather than a measured live baseline | Medium | S31 measures peak CNN training memory when CUDA is applicable; if unavailable, record the blocker and keep the capacity assumption explicit. |
 | Broader test infrastructure and CI remain incomplete | Medium | Reuse Vision.Tests where available on the owning branch; otherwise approve suitable test infrastructure in that story's plan. S9 is available in the I1 baseline after the approved interim integration. S14 owns broader infrastructure. |
-| RAM fields are wrong, stale or ROM-specific | High | S10 pins ROM identity and validates reads against observed transitions; S22 rejects invalid evidence and versions the reward/event catalog. No guessed address, raw flag or old battle/HP field is trusted by default. |
-| Visual partial observability and sparse rewards impede learning | High | S11 verifies temporal context and records learning curves across declared seeds/checkpoints. S22 selects sparse meaningful milestones; optional S12 is an ablatable auxiliary, not proof of progress. |
+| RAM fields are wrong, stale or ROM-specific | High | S10 records the pinned contract; S29 must qualify runtime identity and actual transitions. S22 rejects invalid evidence and versions the reward/event catalog. No guessed address, raw flag or old battle/HP field is trusted by default. |
+| Visual partial observability and sparse rewards impede learning | High | S11 verifies bounded temporal context; S31 measures a repeatable comparison across declared seeds/checkpoints. S22 selects sparse meaningful milestones; optional S12 is an ablatable auxiliary, not proof of progress. |
 | Privileged data leaks into policy or replay observations | High | Separate actor and environment contracts; test RAM perturbations, serialized observations and evaluation. Progress diagnostics remain outside policy tensors and temporal inputs. |
 | mGBA C API changes | Medium | Pin version and retain TCP+Lua fallback. |
 

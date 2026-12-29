@@ -6,29 +6,55 @@
 
 ## Outcome
 
-Implement visual learning with temporal context, environment-side verified progress rewards, measurable storage costs and recoverable checkpoints. The user approved replacing policy RAM fusion with pixels/history on2026-10-30. This changes future S11, not the historical completion of S7/S8/S9.
+Deliver a bounded visual learning pilot with temporal context, a fail-closed versioned progress-reward contract, measured pilot storage costs and compatible disabled-reward checkpoints. Production progress rewards, reward-enabled resume and sustained deployment qualification remain I1 gates assigned to [E5](E5-runtime-training-qualification.md). The user approved replacing policy RAM fusion with pixels/history on 2026-10-30; this does not change the historical completion of S7/S8/S9.
 
 ## Success Signals
 
 - Action selection uses images and permitted own history only; changing environment RAM with identical actor inputs cannot change deterministic action outputs. No privileged critic/auxiliary target is introduced implicitly.
-- S22 emits verified, versioned progress rewards; the trainer performs real online updates and reports badges, milestones and completion separately from optional novelty and training loss.
-- Double DQN + Dueling + Noisy Nets remains the selected starting learner, not an already implemented visual/memory solution. S11 must settle temporal memory/replay boundaries and measure partial-observability behavior before build; any algorithm replacement needs its own decision.
-- Redis storage impact is measured against the 10-agent workload before choosing raw-frame or embedding persistence.
-- Checkpoints can be saved, identified, and resumed with relevant training metadata.
+- S22 rejects unqualified evidence and verifies versioned reward and ledger semantics with synthetic fixtures; production rewards and termination remain disabled. The bounded visual trainer performs real updates and reports candidate badges and milestones, completion qualification, novelty and training loss separately.
+- The selected Double DQN + Dueling + Noisy learner uses a documented temporal/replay boundary and supports evaluation without training or exploration noise. A short smoke does not establish game learning; S31 owns the repeatable partial-observability comparison. Any algorithm replacement needs its own decision.
+- Raw visual observation replay and Redis costs are measured against a finite ten-agent CPU pilot budget; this is not a production retention or capacity determination.
+- Compatible disabled-reward checkpoints save, identify and resume relevant CPU training metadata; incompatible or reward-enabled contracts are rejected. S30 owns qualified reward-enabled resume.
+
+## Course Correction — 2026-12-29
+
+The user authorized the narrower fail-closed E2 outcome and separate planning
+without weakening I1. Under E2's recorded Automated authority, the agent
+selected this revision based on S10's unqualified lifecycle/real transitions,
+S22's disabled production path, S13's unsupported reward-enabled resume and
+S11's bounded rather than deployment-scale resource evidence. This is a
+delegated decision, not a claim that the user reviewed individual artifacts.
+
+The former outcome “environment-side verified progress rewards” becomes the
+fail-closed contract above; qualified production behavior is assigned to S29.
+The former S22 success signal “emits verified, versioned progress rewards”
+becomes fixture-verified semantics and disabled production behavior; S29 owns
+live proof and enablement. The former S11 partial-observability and sustained
+capacity obligations move to S31, including repeatable seeded/checkpoint
+comparisons, ten-agent workload, native cleanup and applicable GPU measurements.
+The former reward-enabled checkpoint/ledger requirement moves to S30. Existing
+bounded pilot measurements remain evidence only for their declared setup.
+
+S29 depends on S10, S22 and S11; S30 depends on S29 and S13; S31 depends on
+S11 and S13. All require E2 delivery integrated into I1. I1's original success
+signals remain unchanged; E5 and S29-S31 are additional core gates, not
+completed work. Synthetic fixtures, the one-step smoke and bounded soak do not
+qualify real transitions, production rewards, game completion or long-duration
+resource release.
 
 ## Child User Stories
 
 | ID | User Story | Intent | Done Signal |
 |---|---|---|---|
-| S8 | [Select RL algorithm](../stories/archive/S8-rl-algorithm-review.md) | Compare candidate algorithms against data reuse, Redis, and compute constraints. | ADR records Double DQN + Dueling Heads + Noisy Nets, rejected/deferred alternatives, and the VRAM estimate. The estimate is theoretical; S11 owns runtime validation. |
-| S22 | Verified progress rewards | Convert validated S10 RAM evidence into environment-side badge, selected story milestone and completion rewards without leaking it to the policy. | Pin ROM/read-map and event-catalog versions; verify all eight badge identities and a completion predicate independently of badge count. Each selected milestone pays once per logical playthrough; initial pre-existing progress pays zero; repeated/stale/invalid reads, recovery/reload and incompatible resume cannot fabricate reward. Exact weights, finite limits, event list and any signed failure terms require plan approval; levels/money/repeat battles are metrics by default. No trainer or RAM repair by guesswork. |
-| S11 | Visual policy and online trainer | Build the selected learner using images and own-interaction history; compose the S22 objective and optional S12 explicitly. | Verify temporal observation/memory and sequence replay/reset rules, actor RAM-isolation, real parameter updates, evaluation without learning/noise, native/tensor disposal and measured GPU memory. Run a bounded live interaction/training smoke; do not call it successful game completion. Measure raw observation/sequence Redis costs for a finite budget before choosing storage. Trainable-encoder embeddings cannot silently replace replay observations; any cache/frozen encoder needs a version/gradient-validity decision. Missing visual capture cannot fall back to RAM action selection. |
-| S13 | Model persistence redesign | Save and resume compatible visual-policy checkpoints and experiment state. | Round-trip model/optimizer/exploration/RNG metadata as applicable, observation/action/reward versions, training counters and playthrough achievement-ledger identity. Explicitly initialize or restore temporal state without rewarding a pre-existing achievement again; incompatible checkpoints/data are rejected, isolated or deliberately migrated, never silently reused. |
+| S8 | [Select RL algorithm](../stories/archive/S8-rl-algorithm-review.md) | Compare candidate algorithms against data reuse, Redis, and compute constraints. | ADR records Double DQN + Dueling Heads + Noisy Nets, rejected/deferred alternatives, and the VRAM estimate. The estimate is theoretical; S31 owns applicable runtime GPU measurement. |
+| S22 | Verified progress rewards | Define environment-side badge, story and completion reward semantics without admitting unqualified evidence or leaking it to the policy. | Synthetic fixtures verify the pinned catalog, eight identities, completion independent of badge count, unpaid baseline and once-only ledger. Unsupported, stale and invalid evidence cannot pay or terminate. S29 owns real transitions and qualified production use. |
+| S11 | Visual policy and online trainer | Build the selected learner using images and own-interaction history with fail-closed progress and optional S12 kept separate. | Verify temporal/replay/reset rules, actor isolation, real CPU updates, deterministic evaluation, bounded disposal and finite ten-agent pilot storage. The one-step live smoke is wiring evidence, not completion or learning. Trainable embeddings cannot silently replace observations; missing capture cannot fall back to RAM. S29 and S31 own the remaining live and sustained qualifications. |
+| S13 | Model persistence redesign | Save and resume compatible visual-policy checkpoints and experiment state. | Round-trip supported disabled-reward model/optimizer/RNG and version metadata, reject incompatible contracts, and reset temporal history before fresh frames. S30 owns the compatible reward-enabled ledger identity and no-duplicate proof. |
 | S27 (Bug) | [Full Flow story archive contract](../stories/archive/S27-full-flow-story-archive.md) | Restore archive support for Full-depth plans whose detailed specification and companions live in `_bmad-output`. | A lightweight canonical record under `docs/stories/archive/` links to the preserved full spec; Light/Standard movement and review/status/permission gates remain unchanged. |
 
 ## Delivery Order and Boundaries
 
-Validate emulator evidence in S10 before implementing S22; complete the approved progress contract before S11's rewarded end-to-end acceptance. S11 need not wait for optional S12. S13 follows the new training/reward formats. RAM may be stored as access-separated diagnostic evidence, but must not be concatenated into actor observations, recurrent inputs or model-accessible replay fields. Scalar rewards/done signals train the learner and control episode lifecycle; they are not extra RAM features fed into action selection. The goal is full-game learning; no finite smoke-test duration guarantees it.
+S10's reduced-scope contract precedes S22; qualified real evidence and rewarded end-to-end acceptance remain with S29. S11 need not wait for optional S12. S13 follows the supported disabled-reward training format; S30 owns the rewarded extension. RAM may be stored as access-separated diagnostic evidence, but must not be concatenated into actor observations, recurrent inputs or model-accessible replay fields. Scalar rewards/done signals train the learner and control episode lifecycle; they are not extra RAM features fed into action selection. The I1 goal is full-game learning; no finite smoke-test duration guarantees it.
 
 S27 is a separate workflow Bug that enables archiving Full-depth story plans; it does not change S11's scope, status, dependencies, or implementation session.
 
@@ -68,8 +94,13 @@ skips include the extended soak, live mGBA smoke, extended ten-agent workload,
 and two subprocess entry points. No live transition, production reward,
 reward-enabled resume, deployment capacity, long-duration native cleanup,
 partial-observability comparison, or GPU measurement was established.
-All five current Epic success signals have scenarios above; open High risks
-remain blockers to claiming the unchanged Epic contract is fully verified.
+All five revised E2 success signals have scenarios above. Open live and
+sustained High risks remain I1/E5 blockers, not evidence of success; the
+original broader E2 contract is not claimed to have passed.
+
+The separate `VisualEpisodeMetricsTests` filter also passed **3/3** on CPU.
+Together with the fixture and Redis checks above, it verifies the bounded
+fail-closed reporting boundary, not a production reward path.
 
 The bounded CPU resource test was subsequently run separately against another
 disposable Redis Stack instance with `S11_RUN_EXTENDED_TESTS=1` and filter
@@ -78,6 +109,16 @@ passed**. For 1,000 sequential trainer create/evaluate/train/dispose cycles,
 private bytes were 471,625,728 at baseline, 755,159,040 at the sampled peak,
 and 618,938,368 at the final checkpoint. These are test-only guardrails, not a
 production memory limit or evidence of long-duration agent stability.
+
+### Revised E2 acceptance evidence
+
+| E2 signal | Evidence and result |
+|---|---|
+| Actor isolation | The integrated Redis/CPU run passed the environment-only perturbation oracle and `VisualExperienceTests`; the actor input and replay observation contracts exclude RAM evidence. |
+| Fail-closed reward and separate reporting | `ProgressRewardSafetyTests`, `ProgressRewardCommitTests` and `VisualEpisodeMetricsTests` passed with synthetic fixtures and isolated Redis. Production reward and termination remain disabled. |
+| Selected temporal learner | The integrated CPU tests passed temporal/reset, parameter-update and evaluation checks. `VisualPokeDQN` and `VisualDqnTrainer` implement the selected dueling/noisy network and Double DQN update. The archived [S11 verification](../../_bmad-output/spec-S11-dual-modality-network-trainer/verification.md) records the one-step live disabled-reward wiring smoke. |
+| Finite ten-agent pilot costs | S11's recorded disposable Redis 2,000,000-byte pilot used ten independent CPU learner processes; 48 records remained at 1,999,800 bytes after the bounded workload. It is not a production capacity estimate. |
+| Disabled-reward checkpoint resume | `VisualTrainingCheckpointTests` passed CPU round-trip, compatibility rejection and next-update checks with temporary files. Reward-enabled ledger resume remains unsupported and belongs to S30. |
 
 ## Future Candidate
 

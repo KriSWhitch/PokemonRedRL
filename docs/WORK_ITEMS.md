@@ -94,6 +94,17 @@ New Bugs use the next global `S<n>` and appear in their owning Epic's child list
 
 The user explicitly authorized separate planning for deferred S10 runtime/progress qualification, reward-enabled resume, and sustained native memory/replay capacity, plus ordinary commit and push of that plan to I1. Under that narrow automated planning authority, E5 and S29-S31 are reserved as I1 core gates; this is not approval to deliver their child branches or evidence that any verification passed. Canonical future Story plans are `S29-runtime-evidence-progress-qualification.md`, `S30-reward-enabled-resume-qualification.md` and `S31-native-memory-replay-capacity.md`; the Epic record holds the current scope until each flow starts. E2 continues separately: its S22/S11/S13 deliverables are prerequisites, not merged or marked complete here. E3 and E4 remain open, I1's success signals remain unchanged, and progress rewards/termination remain disabled pending S29 qualification.
 
+## E2 Course Correction (2026-12-29)
+
+Under user-authorized Automated delivery, E2's outcome is narrowed to the
+bounded fail-closed pilot and disabled-reward checkpoint contract described in
+its Epic record. The original live reward and termination gates are assigned
+to S29, rewarded ledger/checkpoint resume to S30, and ten-agent capacity,
+native-memory, applicable GPU and partial-observability measurement to S31.
+This delegated planning decision does not change completed Story history,
+qualify those gates, or weaken I1's success signals. E2 must still pass its
+revised integration checks before archive.
+
 ## Approved Course Correction (2026-10-30)
 
 The user approved visual/history-only policy input and RAM-backed environment rewards/metrics, authorizing affected hierarchy revisions. S22 is allocated under E2; S10 -> S22 -> S11 -> S13 is the priority path. S12's revised plan and standalone implementation passed acceptance review on 2026-12-27; it remains optional and is not a learner dependency. Existing branch names are retained as identifiers, not architecture descriptions. No branch switch/creation, commit, push or merge is part of this checkpoint. Start/resume S10 through the owning workflow when its parent branch prerequisites are met; do not automatically leave or stash this dirty S12 worktree. Completed records are not reopened.
