@@ -5,7 +5,7 @@ description: "Skill: Mandatory acceptance review for planned changes. Checks pla
 
 # BMAD Review — Acceptance Gate
 
-Verify whether an implemented change satisfies its approved plan and is ready to archive. This is the required acceptance gate in the delivery flow; it is not a broad source-code audit. Use the optional `/bmad-code-review` for an explicitly requested or separately approved correctness/performance/security/testability review.
+Verify whether an implemented change satisfies its approved plan and is ready to archive. This is the required acceptance gate in the delivery flow; it is not a broad source-code audit. Use the optional `/bmad-code-review` when requested or selected under Automated authority for a high-risk audit.
 
 Recover the exact item's recorded mode under `/start-flow`'s automated delivery contract. Automated mode still performs this review and records actual evidence. Fix in-scope findings via build and rerun review; do not ask the user to inspect or defer findings routinely. Stop on unresolved blockers. After a passing verdict continue to archive under the recorded authority; do not claim human review.
 

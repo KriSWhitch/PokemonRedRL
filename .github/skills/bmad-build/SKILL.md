@@ -7,7 +7,7 @@ description: "Skill: Implement an approved plan or run a Quick Flow. Creates and
 
 Implement an approved plan in small, verifiable steps. Stay within scope, preserve unrelated work, and use only build/test commands and engineering constraints documented by the active project.
 
-Recover the exact item's recorded mode and authorization using `/start-flow`'s automated delivery contract. In Automated mode, agent decisions within scope replace routine approval requests and phase pauses below; record their basis without claiming human review. Keep all verification and hard blockers. Without a matching automated record, use the manual gates below.
+Recover the item's recorded mode and authorization or the standing project delegation using `/start-flow`'s automated delivery contract. In Automated mode, agent decisions replace routine approval requests; record their basis without claiming human review. Keep verification and hard blockers. Explicit Manual mode uses the manual gates below.
 
 ## Delivery Route
 
@@ -44,7 +44,7 @@ Default to Step-by-step unless the approved plan explicitly selects Light/Single
 1. Read repository root/IDE instructions and `_bmad/config.toml`; follow the configured context map for project state, codebase map, build/test commands, and constraints.
 2. Resolve the active plan from the path supplied by the user/`/start-flow` or the configured `[paths.stories_dir]` and `[paths.output_dir]`. Use `[core].active_initiative` only when explicitly resuming that Initiative.
 3. Confirm the plan is `Approved`. If no plan exists, only create one through the Quick Flow procedure above; Full Flow without approved artifacts stops and routes to `/bmad-plan`.
-4. Inspect the worktree and current branch. Preserve unrelated changes. If changes overlap the task, ask before editing; do not stash or stage automatically.
+4. Inspect the worktree and current branch. Preserve unrelated changes. If overlapping changes have uncertain ownership, record a blocker and switch to independent work; do not stash or stage them automatically.
 5. Run the project's documented baseline build/check when applicable and available. Report environment blockers rather than inventing replacement commands.
 6. Load the implementation persona from `[paths].agents_dir` as configured in `_bmad/config.toml`.
 7. Verify the Story/Bug ID matches the registry, parent child list, plan filename, and branch. If it is absent or mismatched, stop and route to `/start-flow` or `/bmad-decompose`; Build must not invent or silently change an ID.

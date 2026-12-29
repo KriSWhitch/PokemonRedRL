@@ -2,6 +2,29 @@
 
 These are repository-wide custom instructions for GitHub Copilot / AI coding agents working in this repo. Read this before making changes.
 
+## Standing project delegation
+
+On 2026-12-29 the user requested autonomous, unattended work on this project and
+its improvement without repeated direct approvals. This standing project delegation
+continues across work items, sessions and coordinator/child handoffs until the user
+changes or revokes it. Default to Automated; choose Quick/Full, plan, decompose,
+revise scope and hierarchy, review, archive, commit, push and merge upward, select
+subsequent work and create justified improvements. Record decisions and their
+evidence as agent decisions, never as human approval. A coordinator may decide
+and relay within this delegation; a child need not require the user to answer
+again. Explicit Manual mode or a narrower current user instruction overrides it.
+
+Higher-priority instructions, actual host permissions, branch protection, explicit
+user restrictions and ownership boundaries always prevail. Never bypass approvals
+required by the platform; never force-push, discard unrelated work, irreversibly
+delete user data, publish ROMs or secrets, fabricate verification, or weaken
+success signals merely to pass. Do not promote to `main` under this delegation.
+Preserve saves, models and other user data. When a check, permission, conflict or
+physical action blocks work, record its evidence and next action and switch to
+independent safe work rather than falsely passing or repeatedly retrying. If no
+such work exists, stop honestly. This instruction does not create a scheduler or
+guarantee that a stopped session restarts. See [ADR-0012](../docs/adr/ADR-0012-continuous-autonomous-work.md).
+
 ## What this project is
 
 PokemonRedRL trains a Reinforcement Learning (DQN) agent to play **Pokémon Red** through the **mGBA** emulator. A Lua script running inside mGBA exposes game memory over a TCP socket; a .NET 10 application reads game state, decides actions, executes them back through the socket, and trains a neural network (TorchSharp) from the resulting experience, persisted in Redis.
@@ -59,7 +82,7 @@ The **single source of truth for work status, hierarchy, dependencies, branch st
 
 Work is organized as **Initiative → Epic → User Story/Bug**. IDs are project-global (`I<n>`, `E<n>`, `S<n>`), sequential, never reused or renumbered, and allocated from `_bmad/config.toml [ids]` plus [docs/WORK_ITEMS.md](../docs/WORK_ITEMS.md). Canonical records use `<ID>-<slug>.md`; the registry includes migration aliases for legacy T-numbers and is authoritative for parent/child assignment. Initiative records live in `docs/initiatives/`, Epic records in `docs/epics/`, and detailed Story/Bug plans in `docs/stories/`; Epic records contain story intent and acceptance detail. A story belongs to one Epic unless explicitly standalone.
 
-Each new work flow has its own ID-bearing branch: `initiative/i<n>-<slug>` from the configured base, `epic/e<n>-<slug>` from its Initiative branch, `story/s<n>-<slug>` or `bug/s<n>-<slug>` from its Epic branch (or the configured base when standalone). `_bmad/config.toml` is the source of ID prefixes, branch prefixes, and default base; this repository uses `development` as its default base. BMAD merges Initiative roots and standalone work back into `development`; it never promotes to `main`, which the user merges manually when ready. `/start-flow` chooses and records the item's Quick/Full route and Automated/Manual authorization. Automated mode delegates the documented lifecycle for that item, subject to higher-priority instructions and actual permissions; Manual mode retains separate approvals. Never stash unrelated work.
+Each new work flow has its own ID-bearing branch: `initiative/i<n>-<slug>` from the configured base, `epic/e<n>-<slug>` from its Initiative branch, `story/s<n>-<slug>` or `bug/s<n>-<slug>` from its Epic branch (or the configured base when standalone). `_bmad/config.toml` is the source of ID prefixes, branch prefixes, and default base; this repository uses `development` as its default base. BMAD merges Initiative roots and standalone work back into `development`; it never promotes to `main`, which the user merges manually when ready. `/start-flow` records the route and authority; the standing delegation defaults to Automated across project work, subject to higher-priority instructions and actual permissions. Explicit Manual mode retains separate approvals. Never stash unrelated work.
 
 **Archiving and merging:** `/bmad-archive` moves a completed Story plan to `docs/stories/archive/`, or an eligible Epic/Initiative record to its level's `archive/` folder; it can also archive a dispositioned brainstorm under `_bmad-output/archive/brainstorms/`. It does not commit. ADRs are not moved when superseded; update status and successor links in place. `/bmad-commit` commits reviewed implementation and prepared work-record archive changes together. `/bmad-merge` only merges that committed archived branch into its immediate parent. Each command has one responsibility; apply the item's recorded mode to authorization.
 
@@ -213,7 +236,7 @@ Full-depth plans (`_bmad-output/spec-<slug>/`) include a `.memlog.md` — an app
 3. **Update `docs/CODEBASE_MAP.md`** when files are added/removed/moved
 4. **Match existing file language** — Russian comments stay Russian; new files default to English. All docs, specs, plans, and configs are in English.
 5. **Tensor safety** — wrap TorchSharp tensors in `using`/`DisposeScope`
-6. **Never push without authorization** — Automated mode delegates the recorded item's child and immediate-parent pushes; Manual mode requires explicit confirmation. Never force-push or override actual permissions.
+6. **Never push without authorization** — the standing delegation covers ordinary child and immediate-parent pushes in Automated mode; Manual mode requires explicit confirmation. Never force-push or override actual permissions.
 7. **Self-validate plans** against Spec Law before presenting
 8. **Evidence-based retrospectives** — every finding links to a commit, file, or event
 9. **Keep `docs/PROJECT_SPEC.md` in sync** — every BMAD phase updates it at its checkpoint (see each prompt's "Update PROJECT_SPEC.md" step). Task statuses use these exact values: `✅ Done`, `🔄 In Progress`, `🔜 Next`, `⬜ Planned`, `⏸️ Blocked`, `❌ Cancelled`. Never reuse or renumber task IDs.

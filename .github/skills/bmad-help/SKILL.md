@@ -25,4 +25,4 @@ Give a concise status with:
 - Approval or verification gate that must pass before continuing.
 - Optional commands only when relevant: `/bmad-brainstorm` for unclear ideas, `/bmad-test-design` for high-risk test planning, `/bmad-code-review` for a separate code-focused review, `/bmad-correct-course` for material scope changes, `/bmad-retrospective` after a completed cycle.
 
-If the parent branch or active plan cannot be identified, say what evidence is missing and ask one focused question. Do not create branches, edit plans, commit, archive, merge, or push while answering help requests. Offer to continue by naming the single next command.
+If the parent branch or active plan cannot be identified, state the missing evidence and recommend an independent safe next action; ask in Manual mode if needed. Do not create branches, edit plans, commit, archive, merge, or push while answering help requests.

@@ -6,7 +6,7 @@ description: 'Optional source-level code review for explicitly requested or sepa
 
 Perform an optional source-level review of code in scope. This command is separate from `/bmad-review`: it audits implementation properties, while `/bmad-review` is the required acceptance gate against the approved plan and project verification requirements.
 
-This command runs only when the user explicitly asks for code review or accepts an additional review recommended for high-risk code. It is not automatically run for every Story and does not change files.
+Run this command for an explicit request or when the agent selects an additional review for high-risk code under Automated authority. It is not automatically run for every Story and does not change files.
 
 ## Load Project Context
 

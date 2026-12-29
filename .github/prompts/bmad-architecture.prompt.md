@@ -17,7 +17,7 @@ Recover the exact item's recorded mode and authorization under `/start-flow`'s a
 
 ## Design Method
 
-Offer two modes when the decision is complex and the user's preference is not clear:
+In Automated mode select Fast and record assumptions. In Manual mode offer two modes when the decision is complex and the user's preference is not clear:
 
 - **Coaching:** frame decisions as options with trade-offs and let the user choose.
 - **Fast:** draft a recommended design from verified project context and present it for approval.

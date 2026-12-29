@@ -6,7 +6,7 @@ description: 'Create or refine an Initiative-to-Epic or Epic-to-User-Story break
 
 Decompose an Initiative into Epics, or an Epic into independently reviewable User Stories. Resolve project-specific document paths, ID conventions, and status vocabulary from `_bmad/config.toml` and repository instructions; do not rely on an external tracker or integration.
 
-Recover the exact parent item's recorded mode under `/start-flow`'s automated delivery contract. Automated mode may decide and record an in-scope decomposition without routine approval; it does not authorize creating or delivering child branches. Without a matching automated record use the manual approval procedure below.
+Recover the recorded mode or standing project delegation under `/start-flow`. Automated mode decides and records decomposition and permits subsequent child delivery under that delegation; explicit Manual mode retains the approval procedure below.
 
 For requirement discovery and story intent, load Mary and John from `[paths].agents_dir` as the analyst and product roles. Do not copy their activation menus or invent tracker-specific IDs.
 
@@ -16,7 +16,7 @@ For requirement discovery and story intent, load Mary and John from `[paths].age
 2. Resolve scope from the current branch and the user's request:
    - Initiative branch: produce or refine an Initiative charter and its child-Epic list under `[paths].initiatives_dir`.
    - Epic branch: produce or refine one Epic and its child-User-Story list under `[paths].epics_dir`.
-3. If parent or scope is ambiguous, ask one focused question before proposing work.
+3. If parent or scope is ambiguous, resolve it from evidence and record assumptions in Automated mode; ask in Manual mode.
 
 ## Initiative to Epics
 
