@@ -35,4 +35,4 @@ Qualify the real emulator-to-training path and sustained operating envelope so a
 
 ## Delivery
 
-The reserved Epic branch is `epic/e5-runtime-training-qualification`, based on `initiative/i1-computer-vision-rl-overhaul`. S29, S30 and S31 have reserved Story branch names in the registry; no child branch or detailed implementation plan is created by this decomposition. Each Story needs its own scoped delivery authority, plan and acceptance review. Establish thresholds before collecting evidence, preserve unsuccessful results and stop on unresolved failures.
+The reserved Epic branch is `epic/e5-runtime-training-qualification`, based on `initiative/i1-computer-vision-rl-overhaul`. The registry records active working branches for S29 (`kriswhitch-s29-runtime-qualification`) and S31 (`kriswhitch-s31-sustained-native-memory-replay`); S30 (`story/s30-reward-enabled-resume-qualification`) has not been created. Each Story follows its own recorded delivery authority, plan and acceptance review. Establish thresholds before collecting evidence, preserve unsuccessful results and stop on unresolved failures.

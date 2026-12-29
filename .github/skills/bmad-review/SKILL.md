@@ -53,6 +53,7 @@ Run all applicable lenses and combine findings without duplication:
 ### 6. Records and Documentation
 
 - Check that project maps and documentation listed by context are updated for structural or behavioral changes.
+- Check the required Documentation reconciliation: the Story record, affected owning Epic and Initiative, shared documents whose facts changed, and links/targets. Run `pwsh -NoProfile -File tools\bmad\Test-DocumentationLinks.ps1 -Path <changed-markdown-files>` for changed Markdown records.
 - Verify plan status and required decision logs follow the repository's configured workflow.
 - Do not invent status labels or move/archive records in this command.
 

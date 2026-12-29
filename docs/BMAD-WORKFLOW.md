@@ -45,7 +45,7 @@ Existing Epic/Initiative branches and sessions keep the workflow files in their 
 | User Story | `S<n>` — Light/Standard plan: `docs/stories/S<n>-<slug>.md`; Full-depth spec: `_bmad-output/spec-S<n>-<slug>/`; canonical archive record: `docs/stories/archive/S<n>-<slug>.md` | `story/s<n>-<slug>` | its Epic branch |
 | Bug | `S<n>` — Light/Standard plan: `docs/stories/S<n>-<slug>.md`; Full-depth spec: `_bmad-output/spec-S<n>-<slug>/`; canonical archive record: `docs/stories/archive/S<n>-<slug>.md` | `bug/s<n>-<slug>` | its Epic branch, or default branch if standalone |
 
-ID prefixes and the registry path are configured in `_bmad/config.toml [ids]`; [WORK_ITEMS](WORK_ITEMS.md) records allocated IDs and next values. IDs are project-global, never reused or renumbered; slugs may change while IDs remain stable. Branch prefixes and the default base are configured in `_bmad/config.toml [git]`. WORK_ITEMS is authoritative for parent assignment and child membership; Initiative/Epic records carry outcome and story-contract detail. A story belongs to one Epic unless explicitly standalone. The current [Initiative](initiatives/I1-computer-vision-rl-overhaul.md) is divided into four Epics; its legacy roadmap path is only a compatibility link.
+ID prefixes and the registry path are configured in `_bmad/config.toml [ids]`; [WORK_ITEMS](WORK_ITEMS.md) records allocated IDs and next values. IDs are project-global, never reused or renumbered; slugs may change while IDs remain stable. Branch prefixes and the default base are configured in `_bmad/config.toml [git]`. WORK_ITEMS is authoritative for parent assignment and child membership; Initiative/Epic records carry outcome and story-contract detail. A story belongs to one Epic unless explicitly standalone. The current [Initiative](initiatives/I1-computer-vision-rl-overhaul.md) is divided into five Epics; its legacy roadmap path is only a compatibility link.
 
 ## Choose the Route
 
@@ -83,6 +83,12 @@ The deciding question for Quick vs Full is whether requirements or architecture 
 
 If requirements or architecture change materially, use course correction and record the revised plan under the item's mode. Do not silently expand the user outcome.
 
+## Documentation Reconciliation
+
+Documentation reconciliation is a required delivery activity at each workflow transition, not a separate approval gate. For every Story/Bug, update its plan or canonical archive record and reconcile the owning Epic, I1 progress, WORK_ITEMS, affected links, and shared docs whose facts changed. For every Epic delivery, inspect E1-E5, I1, WORK_ITEMS, related child/parent references, and shared project docs; update only verified changes. Keep CODEBASE_MAP current when files or components are added, removed, moved, or restructured; update PROJECT_SPEC for technical state/risks and PROJECT_OVERVIEW or top-level docs only when their descriptions become inaccurate.
+
+Use freshly verified refs and merge evidence for branch state and integration links. Keep unfinished items In Progress; change statuses only at the phase that owns the transition, and never infer completion from branch existence or a child merge. Before archive or merge, confirm changed targets exist and run `pwsh -NoProfile -File tools\bmad\Test-DocumentationLinks.ps1 -Path <changed-markdown-files>`. Fix broken links before proceeding. In Automated mode this is covered by the recorded authority and requires no routine approval question.
+
 ## Manual-mode Approval Gates
 
 - The plan is approved before planned implementation starts.
@@ -96,6 +102,7 @@ If requirements or architecture change materially, use course correction and rec
 
 - `docs/WORK_ITEMS.md` is the sole source of truth for work-item IDs, hierarchy, status, scope, dependencies, branch/integration state, and next actions. Do not copy its tracking tables into Project Spec, Initiative, or Epic records.
 - `docs/PROJECT_SPEC.md` is the source of project/technical context, accepted decisions, and open risks. Initiative/Epic records carry intent, boundaries, success signals, constraints, and child breakdown, not duplicate status or dependency tables.
+- At Story delivery, reconcile the Story record, owning Epic, I1 progress, registry, and affected shared docs; at Epic delivery, inspect E1-E5, I1, registry, child/parent links, and shared docs. Only update what changed and is supported by current evidence.
 - A story plan's lifecycle is `Planned` → `Approved` → `Implemented` → `Reviewed` → archived in the worktree → `Committed`; its `Status` remains `Reviewed` until `/bmad-commit` commits the archive and implementation together. Merge is a separate parent-level operation. Close an Epic only after every child branch is merged.
 - `/bmad-archive` moves a Light/Standard Story plan to `docs/stories/archive/`; for Full-depth plans it creates a concise canonical record there and leaves the detailed spec and companions in `_bmad-output`. Eligible Epic/Initiative records move to their level's `archive/` folder. In each case it records the canonical path in WORK_ITEMS. `/bmad-commit` commits the reviewed implementation and archive changes and marks the item `Done` only after the commit succeeds. `/bmad-merge` verifies the canonical archive record (and the preserved Full-depth spec when applicable), merges one committed child into its immediate parent, and records integration state without changing completion status.
 - Full-depth specs and retrospectives stay in `_bmad-output/` as project artifacts, including after Story archival; the canonical Story archive record links to the spec kernel and its companions. Brainstorms use BR IDs: active artifacts stay in `_bmad-output/`, and dispositioned artifacts may be archived under `_bmad-output/archive/brainstorms/`. ADRs use ADR IDs and remain in `docs/adr/` when superseded; update status and successor links in place.

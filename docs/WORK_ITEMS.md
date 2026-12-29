@@ -1,6 +1,6 @@
 # Work Item Registry
 
-**Updated:** 2026-12-29
+**Updated:** 2026-12-30
 **Authority:** This file is the single source of truth for work-item hierarchy, status, scope, dependencies, next actions, and branch state. Initiative/Epic/Story records hold intent, acceptance signals, constraints, and implementation detail; they do not override the status or dependency data here.
 
 ## ID Allocation
@@ -95,7 +95,7 @@ New Bugs use the next global `S<n>` and appear in their owning Epic's child list
 
 ## I1 Qualification Decomposition (2026-12-29)
 
-The user explicitly authorized separate planning for deferred S10 runtime/progress qualification, reward-enabled resume, and sustained native memory/replay capacity, plus ordinary commit and push of that plan to I1. Under that narrow automated planning authority, E5 and S29-S31 are reserved as I1 core gates; this is not approval to deliver their child branches or evidence that any verification passed. Canonical future Story plans are `S29-runtime-evidence-progress-qualification.md`, `S30-reward-enabled-resume-qualification.md` and `S31-native-memory-replay-capacity.md`; the Epic record holds the current scope until each flow starts. E2 continues separately: its S22/S11/S13 deliverables are prerequisites, not merged or marked complete here. E3 and E4 remain open, I1's success signals remain unchanged, and progress rewards/termination remain disabled pending S29 qualification.
+The user explicitly authorized separate planning for deferred S10 runtime/progress qualification, reward-enabled resume, and sustained native memory/replay capacity, plus ordinary commit and push of that plan to I1. Under that narrow automated planning authority, E5 and S29-S31 are reserved as I1 core gates; this is not approval to deliver their child branches or evidence that any verification passed. Canonical Story plans are `S29-runtime-evidence-progress-qualification.md`, `S30-reward-enabled-resume-qualification.md` and `S31-native-memory-replay-capacity.md`; each Story follows its own delivery flow. E2's S22/S11/S13 deliverables are now integrated into I1/development as prerequisites, not proof that any E5 qualification gate passed. E3 and E4 remain open, I1's success signals remain unchanged, and progress rewards/termination remain disabled pending S29 qualification.
 
 ## E2 Course Correction (2026-12-29)
 
@@ -105,8 +105,10 @@ its Epic record. The original live reward and termination gates are assigned
 to S29, rewarded ledger/checkpoint resume to S30, and ten-agent capacity,
 native-memory, applicable GPU and partial-observability measurement to S31.
 This delegated planning decision does not change completed Story history,
-qualify those gates, or weaken I1's success signals. E2 must still pass its
-revised integration checks before archive.
+qualify those gates, or weaken I1's success signals. At this checkpoint E2
+still had to pass its revised integration checks; it subsequently passed,
+was archived and merged into I1, and I1 was merged into development at
+`3455cee37b83a509fb4f964f1c952217e0b9244d`.
 
 ## E2 Bug Decomposition
 
@@ -137,7 +139,7 @@ The user separately approved an exception to the usual completed-Epic merge gate
 
 ## Approved Interim Integration (2026-12-28)
 
-The user explicitly authorized integrating E1 and E3 into I1 and promoting the latest I1/development state into `development` before all four Epics are complete. This is an interim synchronization exception only: E1 and E3 remain Planned, I1 remains In Progress, and the normal I1 completion gate still requires all four Epics to be complete, archived and merged into I1. S12 remains Done from its archived reviewed implementation; S10 is Done only at its user-approved reduced contract scope, with runtime eligibility, real badge/story/completion transitions and S22 use still deferred. No Epic or Initiative archive/closure is implied.
+The user explicitly authorized integrating E1 and E3 into I1 and promoting the latest I1/development state into `development` before the four Epics then in scope were complete. This was an interim synchronization exception only: E1 and E3 remain Planned, I1 remains In Progress, and the original I1 completion gate still required each then-listed Epic to be complete, archived and merged into I1. E5 was added to I1 on 2026-12-29; the current registry requires all five Epics to pass that gate. S12 remains Done from its archived reviewed implementation; S10 is Done only at its user-approved reduced contract scope, with runtime eligibility, real badge/story/completion transitions and S22 use still deferred. No Epic or Initiative archive/closure is implied.
 
 E1 source tip `de9fd325` and E3 source tip `b217e4d9` were integrated into I1 with merge commits `f205c1a` and `b0ed591`. Development baseline `33b696d` was merged in at `5999d15`; that final commit is published at both `origin/initiative/i1-computer-vision-rl-overhaul` and `origin/development`.
 
@@ -301,7 +303,7 @@ The [managed-to-native bridge probe](stories/archive/S10-protocol-contract-test.
 
 ## Isolated Manual State 1 Input Boundary (2026-12-28)
 
-The latest [S10 UI checkpoint](stories/archive/S10-protocol-contract-test.md#verification-checklist) confirms the user's manual State 1 load was observed in the isolated scratch mGBA instance, with matching bedroom scene and badge baseline. Supported Computer Use did not produce game movement, so no first-Badge or post-credits transition was captured. T5/T6 and runtime eligibility remain open; next obtain the required attributed transitions and lifecycle evidence through a supported input/producer path, then complete the required review. S10 remains **In Progress**.
+The latest [S10 UI checkpoint](stories/archive/S10-protocol-contract-test.md#L1717) confirms the user's manual State 1 load was observed in the isolated scratch mGBA instance, with matching bedroom scene and badge baseline. Supported Computer Use did not produce game movement, so no first-Badge or post-credits transition was captured. T5/T6 and runtime eligibility remain open; next obtain the required attributed transitions and lifecycle evidence through a supported input/producer path, then complete the required review. S10 remains **In Progress**.
 
 The [native capture follow-up](stories/archive/S10-protocol-contract-test.md#native-reentrant-capture-publication-guard-2026-12-28) closes a fixture-detected reentrant publication race with a final sticky-unsupported/mutation-generation check. The pinned replay passes 156 unified checks plus 11 CNG fixtures and 12 lifetime checks plus 11 fixtures; the solution build, configured managed tests (137/137, zero skipped), and Lua bridge suite (70/70) pass. This remains offline verification only: production lifecycle eligibility, attributed Badge/post-credits transitions, T5/T6/T9 and required review remain open. S10 remains **In Progress**.
 
