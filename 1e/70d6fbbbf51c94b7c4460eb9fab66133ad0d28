@@ -1,0 +1,19 @@
+docs/epics/E2-rl-training-and-models.md
+  s_aa77517cb8e9a0::t_d05d862204cf01 41-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "1e70d6fbbbf51c94b7c4460eb9fab66133ad0d28",
+  "prompts": {},
+  "sessions": {
+    "s_aa77517cb8e9a0": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "928df885-c0e6-4be9-a637-88d9660fe23f",
+        "model": "unknown"
+      },
+      "human_author": "Aliaksei Mukavozchyk <krisfragerfeed@gmail.com>"
+    }
+  }
+}
