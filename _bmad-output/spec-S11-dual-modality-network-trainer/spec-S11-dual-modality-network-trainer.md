@@ -2,7 +2,7 @@
 companions: [architecture.md, verification.md, tickets.toml, .memlog.md]
 sources:
   - docs/WORK_ITEMS.md
-  - docs/epics/E2-rl-training-and-models.md
+  - docs/epics/archive/E2-rl-training-and-models.md
   - docs/adr/ADR-0002-rl-algorithm-review.md
   - docs/adr/ADR-0005-visual-policy-ram-progress-boundary.md
   - docs/adr/ADR-0009-atomic-progress-reward-commits.md

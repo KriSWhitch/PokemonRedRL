@@ -2,7 +2,7 @@
 companions: [architecture.md, tickets.toml, verification.md, .memlog.md]
 sources:
   - docs/WORK_ITEMS.md
-  - docs/epics/E2-rl-training-and-models.md
+  - docs/epics/archive/E2-rl-training-and-models.md
   - docs/adr/ADR-0009-atomic-progress-reward-commits.md
   - docs/adr/ADR-0010-visual-temporal-dqn-bounded-replay.md
   - docs/stories/archive/S11-dual-modality-network-trainer.md
