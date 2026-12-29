@@ -32,7 +32,8 @@ public sealed class VisualPokeDQN : Module
         RegisterComponents();
     }
 
-    public Tensor Forward(Tensor frames, Tensor actionHistory, Tensor actionMask, bool useNoise)
+    public Tensor Forward(Tensor frames, Tensor actionHistory, Tensor actionMask, bool useNoise,
+        torch.Generator? generator = null)
     {
         var visual = _visualEncoder.forward(frames);
         var embeddedActions = _actionEmbedding.forward(actionHistory)
@@ -44,9 +45,9 @@ public sealed class VisualPokeDQN : Module
             embeddedActions,
             actionMask.to_type(ScalarType.Float32)
         }, 1);
-        var shared = functional.relu(_shared.Forward(features, useNoise));
-        var value = _value.Forward(shared, useNoise);
-        var advantage = _advantage.Forward(shared, useNoise);
+        var shared = functional.relu(_shared.Forward(features, useNoise, generator));
+        var value = _value.Forward(shared, useNoise, generator);
+        var advantage = _advantage.Forward(shared, useNoise, generator);
         return value + advantage - advantage.mean(new long[] { 1 }, keepdim: true);
     }
 }
@@ -67,14 +68,14 @@ internal sealed class FactorizedNoisyLinear : Module
         RegisterComponents();
     }
 
-    public Tensor Forward(Tensor input, bool useNoise)
+    public Tensor Forward(Tensor input, bool useNoise, torch.Generator? generator)
     {
         var mean = _mean.forward(input);
         if (!useNoise)
             return mean;
 
-        var inputNoise = Factorize(randn(new long[] { _inputSize }, device: input.device));
-        var outputNoise = Factorize(randn(new long[] { _outputSize }, device: input.device));
+        var inputNoise = Factorize(randn(new long[] { _inputSize }, device: input.device, generator: generator));
+        var outputNoise = Factorize(randn(new long[] { _outputSize }, device: input.device, generator: generator));
         var noise = _sigma.forward(input.mul(inputNoise.unsqueeze(0)))
             .mul(outputNoise.unsqueeze(0))
             .mul(0.017f);

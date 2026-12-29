@@ -32,3 +32,6 @@ runs/
 # Lua
 
 additional_scripts/
+
+# Generated per-agent S13 training checkpoints
+/data/checkpoints/

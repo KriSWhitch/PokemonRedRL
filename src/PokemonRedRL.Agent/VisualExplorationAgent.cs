@@ -5,6 +5,7 @@ using PokemonRedRL.Core.Interfaces;
 using PokemonRedRL.Models.Experience;
 using PokemonRedRL.Models.Interfaces;
 using PokemonRedRL.Models.ReinforcementLearning;
+using PokemonRedRL.Models.Services;
 using PokemonRedRL.Utils.Enums;
 using PokemonRedRL.Vision;
 
@@ -21,11 +22,15 @@ public sealed class VisualExplorationAgent
     private readonly VisualDqnTrainer _trainer;
     private readonly EnvironmentProgressEvidenceConsumer _progressEvidence;
     private readonly ILogger<VisualExplorationAgent> _logger;
+    private readonly IVisualTrainingCheckpointStore? _checkpointStore;
+    private readonly VisualTrainingCheckpointOptions? _checkpointOptions;
     private bool _captureUnavailableLogged;
 
     public VisualExplorationAgent(IEmulatorClient emulator, IFrameProvider frameProvider,
         VisualAgentState state, IVisualExperienceRepository replay, VisualDqnTrainer trainer,
-        EnvironmentProgressEvidenceConsumer progressEvidence, ILogger<VisualExplorationAgent> logger)
+        EnvironmentProgressEvidenceConsumer progressEvidence, ILogger<VisualExplorationAgent> logger,
+        IVisualTrainingCheckpointStore? checkpointStore = null,
+        VisualTrainingCheckpointOptions? checkpointOptions = null)
     {
         _emulator = emulator;
         _frameProvider = frameProvider;
@@ -34,6 +39,43 @@ public sealed class VisualExplorationAgent
         _trainer = trainer;
         _progressEvidence = progressEvidence;
         _logger = logger;
+        _checkpointStore = checkpointStore;
+        _checkpointOptions = checkpointOptions;
+    }
+
+    public void InitializeCheckpoint()
+    {
+        if (_checkpointOptions is null)
+            return;
+        if (_checkpointStore is null)
+            throw new InvalidOperationException("Checkpoint options require a checkpoint store.");
+
+        _state.Reset();
+        var metadata = _trainer.CreateCheckpointMetadata(
+            _checkpointOptions.CheckpointId, _checkpointOptions.AgentIndex);
+        if (_checkpointOptions.Resume)
+        {
+            var checkpoint = _checkpointStore.Load(metadata);
+            _trainer.RestoreCheckpointState(checkpoint.State);
+            _logger.LogInformation("Resumed visual checkpoint {CheckpointId} at step {Step}",
+                checkpoint.Metadata.CheckpointId, checkpoint.State.TrainStepCount);
+            return;
+        }
+
+        _checkpointStore.Create(metadata, _trainer.CaptureCheckpointState());
+        _logger.LogInformation("Created visual checkpoint {CheckpointId}", metadata.CheckpointId);
+    }
+
+    public void SaveCheckpoint()
+    {
+        if (_checkpointOptions is null)
+            return;
+        if (_checkpointStore is null)
+            throw new InvalidOperationException("Checkpoint options require a checkpoint store.");
+
+        var metadata = _trainer.CreateCheckpointMetadata(
+            _checkpointOptions.CheckpointId, _checkpointOptions.AgentIndex);
+        _checkpointStore.Save(metadata, _trainer.CaptureCheckpointState());
     }
 
     public async Task RunEpisodeAsync(CancellationTokenSource cancellation)
@@ -76,6 +118,8 @@ public sealed class VisualExplorationAgent
                            throw new InvalidOperationException("A completed visual training step has no loss.");
                 _logger.LogDebug("Visual learner step {Step} loss {Loss:F6}",
                     _trainer.TrainStepCount, loss);
+                if (_trainer.TrainStepCount % 500 == 0)
+                    SaveCheckpoint();
             }
             observation = nextObservation;
         }
@@ -89,6 +133,7 @@ public sealed class VisualExplorationAgent
         }
 
         _state.Reset();
+        SaveCheckpoint();
         _logger.LogInformation(
             "Visual episode ended after {StepLimit} steps; reward and terminal labels remain disabled.",
             MaximumEpisodeSteps);
