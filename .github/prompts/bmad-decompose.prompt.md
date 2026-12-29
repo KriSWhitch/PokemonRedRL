@@ -6,6 +6,8 @@ description: 'Create or refine an Initiative-to-Epic or Epic-to-User-Story break
 
 Decompose an Initiative into Epics, or an Epic into independently reviewable User Stories. Resolve project-specific document paths, ID conventions, and status vocabulary from `_bmad/config.toml` and repository instructions; do not rely on an external tracker or integration.
 
+Recover the exact parent item's recorded mode under `/start-flow`'s automated delivery contract. Automated mode may decide and record an in-scope decomposition without routine approval; it does not authorize creating or delivering child branches. Without a matching automated record use the manual approval procedure below.
+
 For requirement discovery and story intent, load Mary and John from `[paths].agents_dir` as the analyst and product roles. Do not copy their activation menus or invent tracker-specific IDs.
 
 ## Resolve Scope
@@ -35,7 +37,7 @@ For requirement discovery and story intent, load Mary and John from `[paths].age
 
 ## Approval and Output
 
-1. Draft a proposed hierarchy in the conversation first, including each new item's reserved ID, canonical ID-prefixed filename, title/slug, parent, order, and dependencies. Do not create or edit decomposition files before the user approves the proposed structure.
+1. Draft a proposed hierarchy including each new item's reserved ID, canonical filename, title/slug, parent, order, and dependencies. In Manual mode obtain approval before editing; in Automated mode record the delegated in-scope decision.
 2. Check that the hierarchy covers all in-scope requirements, exposes cross-Epic dependencies, and has no duplicate ownership.
 3. After approval, update the Initiative or Epic record and WORK_ITEMS registry. Preserve stable IDs; never renumber or reuse retired IDs. Use filenames `I<n>-<slug>.md` or `E<n>-<slug>.md`. Do not duplicate hierarchy/status tables in Project Spec.
 4. Update links and the configured codebase map when files are added or moved.

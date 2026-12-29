@@ -1,11 +1,11 @@
 ---
 name: bmad-merge
-description: "Skill: Merge a published, completed child branch into its immediate parent, then ask permission to push the parent branch."
+description: "Skill: Merge a published, completed child branch into its immediate parent and publish it according to the recorded delivery mode."
 ---
 
 # BMAD Merge
 
-Merge the current completed branch into exactly one immediate parent branch. After the local merge is committed, ask for explicit permission to push the updated parent branch and perform that push if approved. This prompt does not archive files, change task completion status, force-push, or delete branches.
+Merge the current completed branch into exactly one immediate parent branch. Recover the exact item's mode and authority under `/start-flow`'s automated delivery contract. In Automated mode merge and push that parent under the recorded delegation without routine confirmation; in Manual mode obtain separate merge and push approval. This prompt does not archive files, change task completion status, force-push, or delete branches.
 
 ## Preconditions
 
@@ -29,22 +29,22 @@ Merge the current completed branch into exactly one immediate parent branch. Aft
 ## Validate and Approve
 
 1. Fetch remote refs. Resolve the parent from the work record, not from a guessed slug. Verify the child's stable ID matches its canonical archive filename and branch; for Full depth, also verify the linked spec folder and kernel filenames carry the same ID. For child work verify the parent's child list, while standalone work must match its standalone WORK_ITEMS row. Verify the fetched remote child ref equals the local child HEAD. Stop on mismatch.
-2. Confirm the parent branch exists locally; if it exists only on `[git].remote_name`, create a local tracking branch without changing its history. If the local parent is behind or diverged from its remote, stop and ask the user to synchronize it.
-3. Show the published child branch, immediate parent branch, commit containing its archive changes, merge command, and the parent branch that would be pushed after a successful merge. Ask for explicit approval before switching branches or merging. The push requires a second, separate approval after the merge commit exists.
+2. Confirm the parent branch exists locally; if it exists only on `[git].remote_name`, create a local tracking branch without changing its history. If the local parent is behind or diverged from its remote, stop unless a safe, authorized synchronization is possible without changing unrelated work.
+3. Identify the published child branch, immediate parent branch, commit containing its archive changes, merge command, and target parent. In Manual mode obtain explicit approval before switching branches or merging and separate approval before pushing. In Automated mode proceed under the recorded item authority.
 
 ## Merge
 
-After approval:
+Under the applicable authorization:
 
 1. Recheck that the worktree is clean and the commit containing both implementation and archive changes is still present.
 2. Switch to the parent branch and verify it is clean.
 3. Reconfirm the fetched remote child ref still points at the reviewed local child HEAD. Check whether the child branch is already an ancestor of the parent. If it is, report the merge as a no-op and continue to the push-approval step only if the parent is ahead of its remote. Otherwise start the merge without committing it yet: `git merge --no-ff --no-commit <child-branch>`.
-4. If conflicts occur, stop and preserve the conflict state; do not resolve by guessing or push. After conflicts are resolved, resume this flow before committing.
+4. If conflicts occur, resolve only when the intended result is unambiguous and within scope; otherwise stop and preserve the conflict state. Never guess or push an unresolved result.
 5. Once the merge result is clean, update only branch/integration metadata in WORK_ITEMS: set the child's branch state to `Merged into <exact immediate-parent branch>`. Do not alter task completion status. Stage this registry change with the merge result, inspect the complete staged diff, and confirm it contains only the approved child merge plus this integration-state update.
 6. Run the focused verification commands required by the approved plan and repository instructions. Do not assume a language, solution path, or build tool.
 7. Create the merge commit from the staged merge using the prepared merge message. The merge commit must contain both the child changes and the WORK_ITEMS integration state; do not leave a post-merge file edit behind.
-8. After the local merge succeeds, show the exact parent branch, remote ref, and commits that would be pushed. Ask the user separately for approval to push. If declined, stop with the merge committed locally and clearly report that the parent is ahead of its remote. For an already-integrated no-op, offer the push only if the local parent contains commits absent from its remote.
-9. If approved, fetch the remote again and verify the fetched remote parent ref is an ancestor of the local parent HEAD. If not, stop and report the remote advancement/divergence; never force-push. Otherwise push only the immediate parent branch: use `git push --set-upstream <remote> <parent-branch>` if it has no upstream, otherwise `git push <remote> <parent-branch>`. Never push a different branch, and never push `main` as part of the development workflow.
+8. After the local merge succeeds, identify the exact parent branch, remote ref, and commits to push. In Manual mode obtain separate approval; in Automated mode proceed under the recorded delegation. If declined or blocked, report that the parent is ahead of its remote. For a no-op, push only if the parent contains commits absent from its remote.
+9. Fetch the remote again and verify the fetched remote parent ref is an ancestor of the local parent HEAD. If not, stop and report the remote advancement/divergence; never force-push. Otherwise push only the immediate parent branch: use `git push --set-upstream <remote> <parent-branch>` if it has no upstream, otherwise `git push <remote> <parent-branch>`. Never push a different branch, and never push `main` as part of the development workflow.
 10. Verify the pushed remote parent ref equals the local parent HEAD and that the worktree is clean. Report the merge commit and push result. Read the updated parent record and identify the next pending child work item. Recommend `/start-flow` for that item; if no child remains, recommend the parent's `/bmad-archive` closure flow when eligible. Do not create the next branch automatically.
 
 Do not make archive or task-completion status changes in this prompt. Branch integration metadata must be included in the merge commit. If the work is not archived under its configured path, stop and direct the user to `/bmad-archive` first.

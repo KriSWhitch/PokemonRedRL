@@ -7,6 +7,8 @@ description: "Skill: Mandatory acceptance review for planned changes. Checks pla
 
 Verify whether an implemented change satisfies its approved plan and is ready to archive. This is the required acceptance gate in the delivery flow; it is not a broad source-code audit. Use the optional `/bmad-code-review` for an explicitly requested or separately approved correctness/performance/security/testability review.
 
+Recover the exact item's recorded mode under `/start-flow`'s automated delivery contract. Automated mode still performs this review and records actual evidence. Fix in-scope findings via build and rerun review; do not ask the user to inspect or defer findings routinely. Stop on unresolved blockers. After a passing verdict continue to archive under the recorded authority; do not claim human review.
+
 ## Load Context and Scope
 
 1. Read the repository's root/IDE instructions. Resolve the plan and code-map paths from `_bmad/config.toml [paths]`; read `[paths].work_items_file` for parent/status/dependencies, and Project Spec for technical context only.
@@ -76,7 +78,7 @@ Present the findings first, then the verdict and verification evidence. Do not f
 ## Handoff and Records
 
 - **Pass:** recommend `/bmad-archive`.
-- **Pass with Notes:** ask the user to resolve or explicitly defer notes, then recommend `/bmad-archive`.
+- **Pass with Notes:** in Manual mode ask the user to resolve or explicitly defer notes; in Automated mode resolve or explicitly document a justified in-scope deferral under delegated authority, then continue to `/bmad-archive`.
 - **Blocked:** direct in-scope fixes to `/bmad-build`; material scope/requirement changes to `/bmad-correct-course`; then rerun `/bmad-review`.
 - Update the Story plan's review status and set the matching WORK_ITEMS row to `Reviewed` after a passing verdict. Do not mark the Story complete here; `/bmad-commit` owns the `Done` status.
 - Do not archive, commit, merge, or push in this command.

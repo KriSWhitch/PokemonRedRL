@@ -7,6 +7,8 @@ description: "Skill: Archive a completed Story, Epic, Initiative, or a dispositi
 
 Archive one completed work record before it is committed and merged into its parent, or archive one dispositioned brainstorm artifact. This prompt owns record movement or canonical-record creation and archive metadata only. It never stages or commits, creates or merges branches, pushes, or deletes branches.
 
+Recover the exact work item's recorded mode and authority under `/start-flow`'s automated delivery contract. Automated mode performs the same prerequisites and archive edits without routine approval, then continues to commit. Approval requests below apply to Manual mode. Brainstorm archival remains separately requested unless explicitly included in the item's authorization.
+
 ## Preconditions
 
 For a `BR-<4-digit-sequence>` target, use the dedicated **Archive a Brainstorm Artifact** route and skip work-item branch/review/child-completion checks; explicit approval and ID/citation validation still apply.
@@ -14,7 +16,7 @@ For a `BR-<4-digit-sequence>` target, use the dedicated **Archive a Brainstorm A
 1. Read `_bmad/config.toml`, `[paths].work_items_file`, and the ID registry at `[ids].registry_file`. For a BR target, resolve only the artifact and citation paths; for a work-item target, resolve its record, parent, children, status, and dependencies from WORK_ITEMS and verify the ID/filename against the parent list. Archive preserves existing IDs and filenames; it never allocates replacements.
 2. For work-item archives only, verify the current branch matches the work record. For a Story archive, a passing review and its expected implementation diff may be present; unrelated changes are not allowed. For Epic/Initiative closure, require a clean worktree before archive edits. BR artifacts do not require a matching branch or work-item review.
 3. If any precondition fails, explain the blocker and stop without changing files.
-4. Propose the exact archive/status/path changes and wait for approval before moving or editing records.
+4. Identify the exact archive/status/path changes. In Manual mode wait for approval; in Automated mode proceed under the recorded authority.
 
 ## Archive a Brainstorm Artifact
 
@@ -62,4 +64,4 @@ Children marked historical/baseline in WORK_ITEMS are complete baseline work and
 2. Inspect the exact changed paths and `git diff`; run `git diff --check`.
 3. Report the archived paths and state that all archive changes remain uncommitted for `/bmad-commit`.
 
-Stop here. `/bmad-commit` is the next operation and commits the reviewed implementation plus the archive changes. `/bmad-merge` is allowed only after that commit succeeds.
+Finish this phase here. `/bmad-commit` commits the reviewed implementation plus archive changes; `/bmad-merge` follows only after that commit succeeds. Automated mode continues without a new user request.

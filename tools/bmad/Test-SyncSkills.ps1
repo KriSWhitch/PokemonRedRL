@@ -8,6 +8,24 @@ $names = @(
     'bmad-archive', 'bmad-commit', 'bmad-merge', 'bmad-retrospective', 'cartograph'
 )
 
+$root = Join-Path $PSScriptRoot '..\..'
+$contracts = @{
+    'start-flow' = @('Quick Flow (automated)', 'Full Flow (automated)', 'Quick Flow (manual)', 'Full Flow (manual)', 'Never bypass actual tool permissions', 'do not infer automated mode')
+    'bmad-build' = @("exact item's recorded mode", '/bmad-review', 'delegated authority')
+    'bmad-review' = @('actual evidence', 'rerun review', 'Stop on unresolved blockers')
+    'bmad-archive' = @("exact work item's recorded mode", 'same prerequisites')
+    'bmad-commit' = @('Never force-push', 'separate approval', 'recorded authority')
+    'bmad-merge' = @('immediate parent', 'separate approval', 'never force-push')
+}
+foreach ($name in $contracts.Keys) {
+    $text = [IO.File]::ReadAllText((Join-Path $root ".github/prompts/$name.prompt.md"))
+    foreach ($required in $contracts[$name]) {
+        if (-not $text.Contains($required)) {
+            throw "Missing workflow contract in ${name}: $required"
+        }
+    }
+}
+
 try {
     $prompts = Join-Path $fixture '.github/prompts'
     [IO.Directory]::CreateDirectory($prompts) | Out-Null
