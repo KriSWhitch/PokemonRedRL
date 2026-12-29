@@ -117,19 +117,28 @@ production memory limit or evidence of long-duration agent stability.
 | Actor isolation | The integrated Redis/CPU run passed the environment-only perturbation oracle and `VisualExperienceTests`; the actor input and replay observation contracts exclude RAM evidence. |
 | Fail-closed reward and separate reporting | `ProgressRewardSafetyTests`, `ProgressRewardCommitTests` and `VisualEpisodeMetricsTests` passed with synthetic fixtures and isolated Redis. Production reward and termination remain disabled. |
 | Selected temporal learner | The integrated CPU tests passed temporal/reset, parameter-update and evaluation checks. `VisualPokeDQN` and `VisualDqnTrainer` implement the selected dueling/noisy network and Double DQN update. The archived [S11 verification](../../_bmad-output/spec-S11-dual-modality-network-trainer/verification.md) records the one-step live disabled-reward wiring smoke. |
-| Finite ten-agent pilot costs | S11's recorded disposable Redis 2,000,000-byte pilot used ten independent CPU learner processes; 48 records remained at 1,999,800 bytes after the bounded workload. It is not a production capacity estimate. |
+| Finite ten-agent pilot costs | S11's recorded disposable Redis 2,000,000-byte pilot used ten independent CPU learner processes; 48 records remained at 1,999,800 bytes after the bounded workload. That historical evidence is not a production capacity estimate. The new integrated-branch rerun failed under the resource limit described below, so this required integrated check is not passed. |
 | Disabled-reward checkpoint resume | `VisualTrainingCheckpointTests` passed CPU round-trip, compatibility rejection and next-update checks with temporary files. Reward-enabled ledger resume remains unsupported and belongs to S30. |
 
 ### Acceptance review
 
-**Verdict: Pass with Notes** for the revised, bounded E2 contract. The five
-signals map to the integrated checks and historical pilot evidence above; all
-non-historical child branches are ancestors of E2. Notes are explicitly
-deferred to S29-S31 and remain I1 blockers: no qualified live reward or
-termination, reward-enabled resume, sustained deployment capacity or native
-cleanup, GPU measurement, or partial-observability comparison is claimed.
-The user-authorized Automated mode permits this scoped decision; it does not
-represent a human review or approval of the evidence.
+**Verdict: Blocked.** The five signals map to the checks and historical pilot
+evidence above, and all non-historical child branches are ancestors of E2.
+However, the required integrated-branch ten-agent rerun failed in the bounded
+environment: with a 3 GiB container memory limit and no swap, a worker test host
+crashed. Cgroup counters reported `oom 16` and `oom_kill 3`; no successful
+workload or memory measurement was produced. This does not establish a product
+defect, but it is not a pass and the Epic must not be archived on this evidence.
+The runner initially failed before execution because its Linux VSTest expected
+`additionalProbingPaths` in the generated development runtime configuration;
+an isolated read-only configuration override resolved that setup issue before
+the resource-limited test was attempted. The Redis and test containers were
+disposable; no user Redis data was used.
+
+The user-authorized Automated mode does not turn a failure into acceptance or
+represent human review. Live rewards/termination, rewarded resume, sustained
+deployment capacity and native cleanup, GPU measurement, and the
+partial-observability comparison remain assigned to S29-S31 as I1 gates.
 
 ## Future Candidate
 
