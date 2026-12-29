@@ -63,7 +63,7 @@ Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S
 | S29 | Runtime evidence and progress qualification | E5 | Core | Planned | S10, S22, S11; E2 delivery integrated into I1 | S30, S15 | `story/s29-runtime-evidence-progress-qualification` | Not created | [Epic detail](epics/E5-runtime-training-qualification.md#child-user-stories) |
 | S30 | Reward-enabled resume qualification | E5 | Core | Planned | S29, S13; E2 delivery integrated into I1 | S15 | `story/s30-reward-enabled-resume-qualification` | Not created | [Epic detail](epics/E5-runtime-training-qualification.md#child-user-stories) |
 | S31 | Sustained native memory and replay capacity | E5 | Core | Planned | S11, S13; E2 delivery integrated into I1 | S15 | `story/s31-native-memory-replay-capacity` | Not created | [Epic detail](epics/E5-runtime-training-qualification.md#child-user-stories) |
-| S32 | Ten-agent learner update failure | E2 | Core | Planned | S11, S13 | E2 archive and integration | `bug/s32-ten-agent-learner-update-failure` | Not created | [Epic detail](epics/E2-rl-training-and-models.md#s32-ten-agent-learner-update-failure) |
+| S32 | Ten-agent learner update failure | E2 | Core | Done | S11, S13 | E2 archive and integration | `bug/s32-ten-agent-learner-update-failure` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S32-ten-agent-learner-update-failure.md) |
 
 ## Follow-on Stories
 
@@ -110,9 +110,9 @@ revised integration checks before archive.
 
 Under E2's recorded Automated authority, the agent reserved S32 to investigate
 and resolve the failed integrated ten-agent pilot. Its scope and done signals
-are recorded in E2; this decision does not claim user review of the individual
-artifact or authorize creation or delivery of the child branch. Its canonical
-future Quick plan is `S32-ten-agent-learner-update-failure.md`.
+are recorded in E2; this decision did not itself authorize creation or delivery
+of the child branch. The subsequently authorized Quick plan and evidence are
+in the [S32 archive](stories/archive/S32-ten-agent-learner-update-failure.md).
 
 ## Approved Course Correction (2026-10-30)
 
