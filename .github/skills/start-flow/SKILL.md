@@ -74,6 +74,7 @@ A stopped session cannot resume itself; this procedure does not provide a schedu
 | A material UI change has unresolved interaction/state decisions | Read and follow `bmad-ux.prompt.md`; it captures an interaction contract before implementation and does not require an external design tool. |
 | A high-risk change needs an explicit verification strategy before implementation | Read and follow `bmad-test-design.prompt.md`; it proposes tests/checks but does not add a framework or write test code. |
 | The user asks what happens next or where a flow stands | Read and follow `bmad-help.prompt.md`; do not change files or Git state. |
+| The user explicitly authorizes propagation of verified slices while a parent remains open | Follow **Intermediate Hierarchy Synchronization** in the configured workflow guide; it is separate from `/bmad-merge` and does not close work. |
 | New evidence materially invalidates requirements, scope, or architecture | Follow `bmad-correct-course.prompt.md`; revise within the delegated scope or stop if a genuine blocker remains. |
 | Review passed and delivery is authorized | Follow `bmad-archive.prompt.md`, `bmad-commit.prompt.md`, and `bmad-merge.prompt.md` in order, applying the recorded mode. |
 | A completed cycle is being examined for process lessons | Read and follow `bmad-retrospective.prompt.md`; retrospective is optional. |

@@ -63,6 +63,8 @@ ADR-0005 is the current system boundary, approved on 2026-10-30 together with af
 
 ## Current State
 
+The BMAD workflow includes a distinct, operation-specifically authorized intermediate hierarchy synchronization route for reviewed, verified committed slices; it preserves open parent acceptance and does not replace closure. See [the procedure](BMAD-WORKFLOW.md#intermediate-hierarchy-synchronization).
+
 ### Stack
 - **Runtime:** .NET 10.0 (LTS)
 - **ML:** TorchSharp 0.107.0 (LibTorch 2.10.0, CUDA 12.8)

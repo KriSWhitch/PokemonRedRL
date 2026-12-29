@@ -10,7 +10,7 @@ $names = @(
 
 $root = Join-Path $PSScriptRoot '..\..'
 $contracts = @{
-    'start-flow' = @('standing project delegation', 'Explicit Manual', 'Never bypass actual tool permissions', 'select independent ready work', 'Coordinator decisions', 'Documentation Reconciliation')
+    'start-flow' = @('standing project delegation', 'Explicit Manual', 'Never bypass actual tool permissions', 'select independent ready work', 'Coordinator decisions', 'Documentation Reconciliation', 'Intermediate Hierarchy Synchronization')
     'bmad-correct-course' = @('crosses an Epic or Initiative', 'never weaken success signals')
     'bmad-decompose' = @('standing project delegation', 'child delivery')
     'bmad-brainstorm' = @('independent ideation', 'continue `/start-flow` in Automated mode')
@@ -22,6 +22,21 @@ $contracts = @{
     'bmad-archive' = @("exact work item's recorded mode", 'same prerequisites', 'Documentation reconciliation')
     'bmad-commit' = @('Never force-push', 'separate approval', 'recorded authority', 'Documentation reconciliation')
     'bmad-merge' = @('immediate parent', 'separate approval', 'never force-push', 'Documentation reconciliation')
+}
+$guide = [IO.File]::ReadAllText((Join-Path $root 'docs/BMAD-WORKFLOW.md'))
+foreach ($required in @(
+    '## Intermediate Hierarchy Synchronization',
+    'operation-specific user authorization',
+    'full immutable commit IDs',
+    'unaccepted or dirty Story work',
+    'parent status and acceptance',
+    'stop on any conflict',
+    'non-force merge commit',
+    'remote heads equal',
+    'branch protection',
+    'Test-DocumentationLinks.ps1'
+)) {
+    if (-not $guide.Contains($required)) { throw "Missing intermediate synchronization contract: $required" }
 }
 foreach ($entry in @(
     @('start-flow', 'For the recorded item only'),
