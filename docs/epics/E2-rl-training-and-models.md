@@ -133,7 +133,10 @@ The runner initially failed before execution because its Linux VSTest expected
 `additionalProbingPaths` in the generated development runtime configuration;
 an isolated read-only configuration override resolved that setup issue before
 the resource-limited test was attempted. The Redis and test containers were
-disposable; no user Redis data was used.
+disposable; no user Redis data was used. A second 3 GiB attempt using
+`DOTNET_GCConserveMemory=9`, `DOTNET_GCHeapHardLimit=8000000` (hex),
+`DOTNET_gcServer=0` and `MALLOC_ARENA_MAX=2` also failed, with cgroup
+`oom 7` and `oom_kill 2`. The failure remains unresolved.
 
 The user-authorized Automated mode does not turn a failure into acceptance or
 represent human review. Live rewards/termination, rewarded resume, sustained
