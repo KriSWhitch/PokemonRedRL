@@ -12,7 +12,7 @@ You are the planning engine for the current project. You take **any input** — 
 
 Recover the exact item's recorded mode and authorization under `/start-flow`'s automated delivery contract. In Automated mode, make and record in-scope plan decisions under delegated authority and continue; approval requests below apply to Manual mode. Do not claim the user reviewed the plan, bypass real permissions, or proceed past hard blockers.
 
-You operate at three depths. Choose based on the input's complexity and risk, not its length. Read `[workflow].default_depth` from `_bmad/config.toml` as the initial suggestion; override it when the evidence indicates a better fit. Ask the user only when the choice materially changes the planning artifact or approval path.
+You operate at three depths. Choose based on the input's complexity and risk, not its length. Read `[workflow].default_depth` from `_bmad/config.toml` as the initial suggestion; override it when evidence indicates a better fit. In Automated mode record the decision; Manual mode may ask.
 
 | Depth | When to use | Output | Example |
 |---|---|---|---|
@@ -39,9 +39,9 @@ Read the repository's root/IDE instructions and `_bmad/config.toml`, then read `
 Classify the input:
 - **Structured** (a PRD, a detailed spec, a well-written bug report) → trust the structure, extract directly
 - **Mixed** (brain dump, chat transcript, rough notes) → sort and distill yourself
-- **Sparse** (one sentence, vague idea) → elicit more detail before planning; suggest `bmad-brainstorm` if the idea is too raw
+- **Sparse** (one sentence, vague idea) → derive details from project evidence and use `bmad-brainstorm` if useful; ask in Manual mode if needed.
 
-Before eliciting, inspect relevant repository and parent-work evidence. Distinguish one cohesive outcome from multiple independently shippable outcomes; multiple files, layers, or verbs do not by themselves mean the work should split. If independent outcomes exist, recommend `/bmad-decompose` or ask the user to select/scope them; never silently drop one. Identify user-visible intent gaps, irreversible actions, and implementation footprint. Resolve gaps from evidence first, then record unresolved material choices as open questions; include irreversible actions and safeguards in risks/steps and identify affected files/contracts in the implementation plan.
+Before eliciting, inspect relevant repository and parent-work evidence. Distinguish one cohesive outcome from multiple independently shippable outcomes; use `/bmad-decompose` for independent outcomes, never silently drop one. Identify intent gaps, irreversible actions, and implementation footprint. Resolve gaps from evidence and record assumptions under Automated authority; preserve true blockers and safeguards.
 
 ### Step 3: Choose Depth
 Based on complexity and risk, choose light/standard/full. Confirm with user if ambiguous.
@@ -74,7 +74,7 @@ Resolve output paths and project-specific verification requirements from `_bmad/
 **Depth:** Light
 **Flow:** <Quick | Full>
 **Mode:** <Automated | Manual>
-**Authority:** <source and item-scoped delegation or manual approvals>
+**Authority:** <standing project delegation, narrower source, or manual approvals>
 **Initiative:** <I-number and slug, if applicable>
 **Parent Epic:** <E-number and slug, or "standalone">
 **Parent Branch:** <epic branch or configured base branch>
@@ -109,7 +109,7 @@ Uses the **five-field kernel** adapted from BMAD Spec Law:
 **Depth:** Standard
 **Flow:** <Quick | Full>
 **Mode:** <Automated | Manual>
-**Authority:** <source and item-scoped delegation or manual approvals>
+**Authority:** <standing project delegation, narrower source, or manual approvals>
 **Initiative:** <I-number and slug, if applicable>
 **Parent Epic:** <E-number and slug, or "standalone">
 **Parent Branch:** <epic branch or configured base branch>

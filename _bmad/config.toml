@@ -11,6 +11,8 @@ communication_language = "en"
 [workflow]
 # Planning artifact depth, distinct from the User Story Quick/Full delivery route.
 default_depth = "standard"
+# Subject to the standing delegation and any explicit narrower instructions.
+default_mode = "automated"
 
 [ids]
 initiative_prefix = "I"

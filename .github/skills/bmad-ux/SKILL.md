@@ -21,11 +21,11 @@ Recover the exact item's mode under `/start-flow`'s automated delivery contract.
 - **Design:** create an interaction contract for a material or underspecified change. This is the default when no suitable contract exists.
 - **Update:** revise the existing contract when requirements, evidence, or platform constraints change. Preserve accepted decisions that remain valid and call out conflicts.
 - **Validate:** compare an existing contract and, when available, the interface against the active plan and user needs. Report uncovered journeys, inconsistent states, accessibility/platform gaps, and assumptions; do not edit unless the user asks for proposed changes.
-- Infer the mode from the request and current artifacts. Ask only when the intended operation is ambiguous.
+- Infer the mode from the request and current artifacts; decide from evidence in Automated mode and ask in Manual mode if needed.
 
 ## Working Mode
 
-- **Coaching:** use when user needs or interaction choices are unclear. Ask one focused question at a time; elicit preferences rather than selecting them silently.
+- **Coaching:** use for an explicit interactive request or in Manual mode when user needs or interaction choices are unclear. Ask one focused question at a time.
 - **Fast:** use when the request is sufficiently clear or the user delegates the draft. Propose a contract from verified context, label assumptions, and invite correction.
 - Do not repeat questions already answered by the request, plan, research, or existing UI.
 

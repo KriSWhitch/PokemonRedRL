@@ -38,7 +38,8 @@
 | ADR-0006 | ADR | Accepted | [Bounded emulator transport and evidence protocol](adr/ADR-0006-bounded-emulator-evidence-protocol.md) | S10 bounded correlated transport and environment evidence; 2026-10-31 amendment permits selected-build/native lifecycle work and isolated live checks, retaining ROM/read-map and real-transition gates |
 | ADR-0007 | ADR | Accepted | [Opt-in native environment sampler](adr/ADR-0007-native-environment-sampler.md) | Approved Windows native actual-image/RAM capture and bounded evidence response; the pinned SDL build lacks a Lua host path, the Qt Lua host cannot configure without Qt SDK artifacts and does not pin script hashes, and process/session attestation plus lifecycle/semantic gates remain open |
 | ADR-0008 | ADR | Accepted | [Copilot BMAD skills](adr/ADR-0008-copilot-bmad-skills.md) | S25 retains complete prompt procedures and generates independently usable skills with a repeatable synchronization check |
-| ADR-0010 | ADR | Accepted | [Automated BMAD delivery](adr/ADR-0010-automated-bmad-delivery.md) | S28 adds work-item-scoped automated delivery while retaining review, host permission and Git safety boundaries |
+| ADR-0010 | ADR | Superseded | [Automated BMAD delivery](adr/ADR-0010-automated-bmad-delivery.md) | Historical S28 item-scoped delegation; superseded by ADR-0012 |
+| ADR-0012 | ADR | Accepted | [Continuous autonomous work](adr/ADR-0012-continuous-autonomous-work.md) | S33 extends delegation across project work while retaining evidence, user control and platform boundaries |
 | BR-0001 | Brainstorm | Archived — Incorporated | [Epic roadmap review](../_bmad-output/archive/brainstorms/BR-0001-epic-roadmap-review.md) | I1, E1, E2, E4, ADR-0001 |
 | BR-0002 | Brainstorm | Archived — Incorporated | [Full architecture review](../_bmad-output/archive/brainstorms/BR-0002-full-architecture-review.md) | I1, E1, E2, E3, E4, ADR-0001, ADR-0002 |
 

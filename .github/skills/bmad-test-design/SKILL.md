@@ -20,7 +20,7 @@ Recover the exact item's mode under `/start-flow`'s automated delivery contract.
 - **Design:** create a verification strategy when the active plan has none. This is the default.
 - **Update:** revise an existing strategy when scope, implementation, or evidence changes. Preserve valid cases and decisions; do not duplicate checks.
 - **Validate:** assess an existing strategy against every acceptance signal, changed contract, and high-priority risk. Report coverage, weak or missing oracles, impractical setup, and residual risks without editing unless the user asks for proposed changes.
-- Infer the mode from the request and current plan. Ask only when the intended operation is ambiguous.
+- Infer the mode from the request and current plan; resolve ambiguity from evidence in Automated mode and ask in Manual mode if needed.
 
 ## Design
 

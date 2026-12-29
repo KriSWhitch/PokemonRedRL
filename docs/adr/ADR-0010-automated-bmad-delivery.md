@@ -2,7 +2,8 @@
 
 **ID:** ADR-0010
 **Date:** 2026-12-29
-**Status:** Accepted
+**Status:** Superseded
+**Superseded by:** [ADR-0012](ADR-0012-continuous-autonomous-work.md)
 **Supersedes:** None
 **Story:** [S28](../stories/archive/S28-automated-bmad-flow.md)
 **Authority:** The user delegated the plan and architecture decisions for S28.
