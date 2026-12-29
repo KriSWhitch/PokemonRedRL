@@ -1,0 +1,67 @@
+.gitignore
+  s_34ab925b629e2a::t_9ec4024a277db0 34-37
+README.md
+  s_34ab925b629e2a::t_3dabea23743a69 55-58
+_bmad-output/spec-S13-model-persistence-redesign/.memlog.md
+  s_34ab925b629e2a::t_dbf47c1f7a4c89 1-14
+_bmad-output/spec-S13-model-persistence-redesign/architecture.md
+  s_34ab925b629e2a::t_133c2583045828 1-105
+_bmad-output/spec-S13-model-persistence-redesign/spec-S13-model-persistence-redesign.md
+  s_34ab925b629e2a::t_1258ad2d686120 1-67
+_bmad-output/spec-S13-model-persistence-redesign/tickets.toml
+  s_34ab925b629e2a::t_b85cd8488fc622 1-50
+_bmad-output/spec-S13-model-persistence-redesign/verification.md
+  s_34ab925b629e2a::t_b68a30c8f7309e 1-27
+docker-compose.yml
+  s_34ab925b629e2a::t_489ff56ebd7c0c 29,42-43
+docs/CODEBASE_MAP.md
+  s_34ab925b629e2a::t_085b0ae8c8633a 5,42,78-80,102,212,272,296,299,326,331-332,337,344,445,447-451,461,474-475,488,492
+docs/PROJECT_OVERVIEW.md
+  s_34ab925b629e2a::t_dda76cc2975f68 111
+docs/PROJECT_SPEC.md
+  s_34ab925b629e2a::t_789e527304a8e3 3,43,49,61,72
+docs/WORK_ITEMS.md
+  s_34ab925b629e2a::t_5c059e2e9f4fca 3,16,52
+docs/adr/ADR-0011-versioned-visual-training-checkpoints.md
+  s_34ab925b629e2a::t_47a748545a1b01 1-81
+src/PokemonRedRL.Agent/AgentRuntimeConfiguration.cs
+  s_34ab925b629e2a::t_e012690b31ac07 14-15,55-98
+src/PokemonRedRL.Agent/Program.cs
+  s_34ab925b629e2a::t_f043fdb0cf4383 31,35,78-79,137-141,243,254-258
+src/PokemonRedRL.Agent/VisualExplorationAgent.cs
+  s_34ab925b629e2a::t_b272c02171be6c 8,25-26,31-33,42-78,121-122,136
+src/PokemonRedRL.Models/Experience/VisualTrainingCheckpoint.cs
+  s_34ab925b629e2a::t_d43a0e2c151e21 1-77
+src/PokemonRedRL.Models/Interfaces/IParameterServer.cs
+  s_34ab925b629e2a::t_2b1533191facbc 1-9
+src/PokemonRedRL.Models/Interfaces/IVisualTrainingCheckpointStore.cs
+  s_34ab925b629e2a::t_bef8d51717c8e7 1-10
+src/PokemonRedRL.Models/ReinforcementLearning/VisualDqnTrainer.cs
+  s_34ab925b629e2a::t_a2a80f2340ec3f 7-8,19-22,25,28-30,37-39,50-52,58-60,73-74,100,123-124,130-131,241-421,446
+src/PokemonRedRL.Models/ReinforcementLearning/VisualPokeDQN.cs
+  s_34ab925b629e2a::t_caa970c62cfbdb 35-36,48-50,71,77-78
+src/PokemonRedRL.Models/Services/FileVisualTrainingCheckpointStore.cs
+  s_34ab925b629e2a::t_d8b124d2846c7f 1-277
+src/PokemonRedRL.Models/Services/ParameterServer.cs
+  s_34ab925b629e2a::t_a2d4ecc4268f7a 3,8,54
+src/PokemonRedRL.Vision.Tests/VisualTrainingCheckpointTests.cs
+  s_34ab925b629e2a::t_2bc93666ab1172 1-276
+docs/stories/archive/S13-model-persistence-redesign.md
+  s_34ab925b629e2a::t_01ca626353e88d 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "52012046c473dc854bba5be08a68732221a47aa0",
+  "prompts": {},
+  "sessions": {
+    "s_34ab925b629e2a": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "945f614e-68d8-4726-ba3b-abdc4ad6f6f6",
+        "model": "unknown"
+      },
+      "human_author": "Aliaksei Mukavozchyk <krisfragerfeed@gmail.com>"
+    }
+  }
+}
