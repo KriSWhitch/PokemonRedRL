@@ -11,43 +11,30 @@ https://github.com/user-attachments/assets/f3ee559a-c1e2-43ba-a0c3-421530f84440
 
 ## Project Overview
 
-This project implements a Reinforcement Learning (RL) agent that learns to play Pokémon Red (Game Boy) using the mGBA emulator. The system consists of three main components:
+This project trains and qualifies a Reinforcement Learning (RL) agent for Pokémon Red (Game Boy) using mGBA. The repository includes a legacy memory-based agent and a separate visual/history learning path; their qualification status and remaining gates are documented in [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md) and [docs/WORK_ITEMS.md](docs/WORK_ITEMS.md).
 
-1. **Lua Script** - Acts as a bridge between the emulator and .NET application
-2. **.NET Core 8.0 Application** - Main AI logic and model training
-3. **TorchSharp** - Deep learning framework for the RL model
+The .NET 10 application communicates with mGBA through Lua and TCP. A Windows ControlPanel supports emulator supervision and visual diagnostics. The visual learner uses screenshots and permitted interaction history; RAM-derived evidence is isolated to environment-side progress logic and is not a policy input. Production progress rewards and termination remain disabled until their runtime qualification gates pass.
 
 ## Key Features
 
 - 🕹️ Real-time interaction with Pokémon Red game in the mGBA emulator via Lua scripts
-- 🧠 Custom DQN (Deep Q-Network) implementation using TorchSharp  
-- 🔄 Experience replay buffer for stable training  
-- 📊 State tracking including player position, HP, and map location  
+- 🧠 Separate legacy memory-based and visual/history DQN learning paths using TorchSharp
+- 🔄 Versioned visual replay and supported disabled-reward checkpoints
+- 👁️ Windows frame capture and preprocessing for the visual learner
+- 📊 Fail-closed progress evidence and candidate milestones; production rewards remain gated
 - 🎮 Support for all 8 basic game actions (Up, Down, Left, Right, A, B, Start, Select)  
-
-## Project Structure
-
-    PokemonRedRL
-    ├── PokemonRedRL.Agent      # Main application and RL agent
-    ├── PokemonRedRL.Core       # Core emulator interaction logic
-    │   ├── Emulator               
-    │   └── Enums  
-    ├── PokemonRedRL.DAL        
-    ├── PokemonRedRL.Models     # Neural network models and training
-    ├── PokemonRedRL.Utils      # Helpers
-    └── scripts
-        └── mgba_socket.lua     # Lua bridge script
-
 
 ## Technical Stack
 
 | Component          | Technology             |
 |--------------------|------------------------|
-| Emulator           | mGBA 0.10.5            |
+| Emulator           | mGBA 0.10.5 baseline; selected runtime builds require qualification |
 | Bridge             | Lua 5.4.7 + luasocket  |
 | Core Application   | .NET 10.0              |
-| Machine Learning   | TorchSharp             |
+| Machine Learning   | TorchSharp 0.107.0      |
 | Protocol           | Custom TCP             |
+
+See [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md) for the current project and file layout.
 
 ## Development Workflow
 

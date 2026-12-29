@@ -61,6 +61,7 @@ When running a smoke or regression check:
 - [ ] Map every acceptance criterion to an observable check or explain why it is manual.
 - [ ] Exercise failure and boundary conditions that the changed interfaces expose.
 - [ ] Verify data, resource, and protocol invariants named in the active plan/context.
+- [ ] Verify the Story, affected Epic/Initiative, registry facts, shared docs, and changed Markdown links are reconciled before archive/merge.
 - [ ] Record environment dependencies and exact reproduction steps for manual checks.
 
 ## Context Rules
