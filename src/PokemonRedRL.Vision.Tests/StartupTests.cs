@@ -31,11 +31,13 @@ public class StartupTests
     }
 
     [Fact]
-    public async Task EnabledLearningIsRejectedBeforeRedisInitialization()
+    public async Task EnabledLearningRequiresVisualRuntimeConfigurationBeforeRedis()
     {
         var result = await Start("--Vision:Enabled", "true", "--vision-diagnostics", "false");
         Assert.Equal(2, result.ExitCode);
-        Assert.Contains("not available until S11", result.Output);
+        Assert.Contains(OperatingSystem.IsWindows()
+            ? "Visual learning requires an explicit emulator --port"
+            : "Visual learning requires the Windows S9 window capture backend", result.Output);
         Assert.DoesNotContain("RedisConnectionException", result.Output);
         Assert.DoesNotContain("VISION_METRICS", result.Output);
         Assert.DoesNotContain("VISION_NOVELTY", result.Output);

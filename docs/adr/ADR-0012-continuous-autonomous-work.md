@@ -3,7 +3,7 @@
 **ID:** ADR-0012
 **Date:** 2026-12-29
 **Status:** Accepted
-**Supersedes:** [ADR-0010](ADR-0010-automated-bmad-delivery.md)
+**Supersedes:** [ADR-0010-automated-bmad-delivery.md](ADR-0010-automated-bmad-delivery.md)
 **Story:** [S33](../stories/archive/S33-autonomous-bmad-workflow.md)
 **Authority:** The user requested unattended autonomous project work; the
 coordinator selected S33 Full/Automated. This is an agent decision, not a claim

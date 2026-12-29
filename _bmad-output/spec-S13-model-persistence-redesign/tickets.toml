@@ -1,0 +1,50 @@
+[[tickets]]
+id = "CHECKPOINT-CONTRACT"
+title = "Define versioned checkpoint contract"
+capability = "CAP-1"
+description = "Define the checkpoint identity and complete training-state fields, with explicit compatibility checks for the S11 observation/action contracts and S22 reward catalog/playthrough ledger."
+files = [
+  "src/PokemonRedRL.Models/Experience",
+  "src/PokemonRedRL.Models/ReinforcementLearning/VisualDqnTrainer.cs",
+  "src/PokemonRedRL.Agent/VisualExplorationAgent.cs"
+]
+depends_on = []
+estimated_hours = 4
+
+[[tickets]]
+id = "CHECKPOINT-STORE"
+title = "Persist and restore compatible checkpoints"
+capability = "CAP-1"
+description = "Implement an isolated, versioned checkpoint store and restore path that validates the full envelope before changing trainer state and preserves model, target, optimizer, counters, and supported RNG/exploration state."
+files = [
+  "src/PokemonRedRL.Models/Interfaces",
+  "src/PokemonRedRL.Models/Services",
+  "src/PokemonRedRL.Models/ReinforcementLearning/VisualDqnTrainer.cs"
+]
+depends_on = ["CHECKPOINT-CONTRACT"]
+estimated_hours = 6
+
+[[tickets]]
+id = "RESUME-IDENTITY"
+title = "Enforce resume and temporal boundaries"
+capability = "CAP-2"
+description = "Validate playthrough, ledger/catalog, ROM/read-map, and schema identity; explicitly restore or reset temporal history and prevent resume from re-awarding pre-existing progress."
+files = [
+  "src/PokemonRedRL.Agent/VisualAgentState.cs",
+  "src/PokemonRedRL.Agent/VisualExplorationAgent.cs",
+  "src/PokemonRedRL.Models/Experience"
+]
+depends_on = ["CHECKPOINT-CONTRACT", "CHECKPOINT-STORE"]
+estimated_hours = 4
+
+[[tickets]]
+id = "CHECKPOINT-VERIFICATION"
+title = "Verify checkpoint safety and compatibility"
+capability = "CAP-3"
+description = "Add focused CPU round-trip, corruption, contract mismatch, interrupted persistence, temporal reset/restore, and isolated storage tests; verify legacy namespaces and user data remain untouched."
+files = [
+  "src/PokemonRedRL.Vision.Tests",
+  "_bmad-output/spec-S13-model-persistence-redesign/verification.md"
+]
+depends_on = ["CHECKPOINT-STORE", "RESUME-IDENTITY"]
+estimated_hours = 5

@@ -4,7 +4,7 @@ description: 'Archive a completed Story, Epic, Initiative, or a dispositioned br
 
 # BMAD Archive
 
-Archive one completed work record before it is committed and merged into its parent, or archive one dispositioned brainstorm artifact. This prompt owns record movement and archive metadata only. It never stages or commits, creates or merges branches, pushes, or deletes branches.
+Archive one completed work record before it is committed and merged into its parent, or archive one dispositioned brainstorm artifact. This prompt owns record movement or canonical-record creation and archive metadata only. It never stages or commits, creates or merges branches, pushes, or deletes branches.
 
 Recover the exact work item's recorded mode and authority or the standing delegation under `/start-flow`'s automated delivery contract. Automated mode performs the same prerequisites and archive edits without routine approval, then continues to commit. Approval requests below apply to Manual mode; the standing delegation also covers dispositioned brainstorms.
 
@@ -34,10 +34,11 @@ Do not physically archive ADRs. An obsolete decision remains in `[paths].adr_dir
 ### User Story or Bug
 
 - Require a passing `/bmad-review`. The reviewed implementation and story plan may still be uncommitted; verify their diffs match the approved plan and do not stage or commit them here.
-- Confirm the current `<S-ID>-<slug>.md` plan is still under `[paths].stories_dir` and its ID and parent match the branch's flow metadata.
-- Leave completion statuses unchanged until `/bmad-commit` succeeds. Preserve the plan's current review status while moving it into the archive; update links affected by the move.
-- Move the plan without staging it (for example, with PowerShell `Move-Item <paths.stories_dir>/<S-ID>-<slug>.md <paths.story_archive_dir>/`); update relative links affected by the move. `/bmad-commit` stages the reviewed move later.
-- Do not move Full Flow specs or other artifacts under `[paths].full_specs_dir`; they remain durable project records.
+- Determine planning depth from the configured artifact location: a `spec-<S-ID>-<slug>` directory under `[paths].full_specs_dir` is Full; a plan under `[paths].stories_dir` is Light or Standard. Do not infer depth from the Quick/Full delivery route. Confirm the ID and parent match the branch's flow metadata.
+- Leave completion statuses unchanged until `/bmad-commit` succeeds. Preserve the plan's current review status.
+- For Light/Standard depth, confirm the `<S-ID>-<slug>.md` plan is under `[paths].stories_dir`, then move it without staging to `[paths].story_archive_dir`, preserving its filename and existing behavior. Update links affected by the move; `/bmad-commit` stages the reviewed move later.
+- For Full depth, confirm the kernel is `<paths.full_specs_dir>/spec-<S-ID>-<slug>/spec-<S-ID>-<slug>.md` and the folder and kernel filenames carry the same ID. Leave the full spec folder and every companion at their existing paths. Create a concise canonical record at `[paths].story_archive_dir/<S-ID>-<slug>.md` with the ID, title, current review status, parent, branch, `Depth: Full`, a relative link to the spec kernel, and relative links to each companion declared by the kernel. Update WORK_ITEMS to point to this canonical record. Do not copy the full spec into the record.
+- Do not move Full-depth specs or any other artifacts under `[paths].full_specs_dir`; they remain durable project records.
 
 ### Epic
 
@@ -58,7 +59,7 @@ Children marked historical/baseline in WORK_ITEMS are complete baseline work and
 
 ## Complete the Archive
 
-1. Perform only the approved record moves and archive metadata/status/link updates. Do not edit implementation code.
+1. Perform only the approved record move or canonical-record creation and archive metadata/status/link updates. Do not edit implementation code or the full spec/companions.
 2. Inspect the exact changed paths and `git diff`; run `git diff --check`.
 3. Report the archived paths and state that all archive changes remain uncommitted for `/bmad-commit`.
 
