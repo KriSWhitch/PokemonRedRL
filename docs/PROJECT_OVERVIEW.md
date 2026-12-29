@@ -118,6 +118,9 @@ S12 now adds a bounded generic novelty session and standalone evaluator, without
 
 ## 9. Where to go next
 
+- S23's managed windowless host serves agents 160x144 RGB frames over a
+  per-slot named pipe instead of window capture. It supports GB only, allows
+  only the reviewed bridge script, and must be built locally.
 - File-by-file structure: [docs/CODEBASE_MAP.md](CODEBASE_MAP.md).
 - Repo-wide conventions and the plan → review → implement → review → commit workflow: [.github/copilot-instructions.md](../.github/copilot-instructions.md).
 - Historical record of *this* refactor/documentation pass, including what was and wasn't changed and why: [docs/stories/archive/S0-repo-refactor-project-overview.md](stories/archive/S0-repo-refactor-project-overview.md).

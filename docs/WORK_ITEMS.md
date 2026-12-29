@@ -13,7 +13,7 @@ IDs are project-global, sequential by type, stable, and never reused or renumber
 | Epic | E1-E5 | E6 |
 | Story/Bug | S0, S1-S19, S21-S33 | S34 |
 | Retired Story ID | S20 (mistaken migration allocation; never reuse) | - |
-| ADR | ADR-0001-ADR-0012 | ADR-0013 |
+| ADR | ADR-0001-ADR-0013; concurrent S29 also reserved ADR-0013 and ADR-0014 | Coordinate before allocation |
 | Brainstorm | BR-0001-BR-0002 | BR-0003 |
 
 Historical collision: independent parallel branches allocated `ADR-0010` to
@@ -21,7 +21,18 @@ Historical collision: independent parallel branches allocated `ADR-0010` to
 and [`ADR-0010-automated-bmad-delivery.md`](adr/ADR-0010-automated-bmad-delivery.md).
 Both records and their IDs are retained; distinguish them by their full
 filenames. The visual DQN decision remains accepted; the automated delivery
-decision is superseded by ADR-0012. The next new ADR ID is `ADR-0013`.
+decision is superseded by ADR-0012.
+
+Concurrent unmerged S23 and S29 work separately accepted ADR-0013:
+`ADR-0013-windowless-managed-emulator-host.md` and
+`ADR-0013-progress-commit-transition-identity.md`, respectively. S29 also
+reserved `ADR-0014-progress-observation-identity.md`. These records are not
+both present on this branch, committed or published. The project coordinator
+decided to retain both ADR-0013 records under their full distinct filenames
+without renumbering or deletion, as with ADR-0010. Record both statuses and
+the collision in the common registry during sequential integration; do not
+bring unfinished S29 changes into E3. Check current registries and active
+branches before allocating another ADR ID.
 
 Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S8, T6=S9, T7=S10, T8=S11, T9=S12, T10=S13, T11=S14, T12=S15, T13=S16, T14=S17, T15=S18, T16=S19. S0 is the historical repository refactor; S20 is retired and never reused; S21 is the Copilot BMAD workflow.
 
@@ -76,7 +87,7 @@ These IDs are allocated, but the work is outside I1 completion scope unless the 
 | S17 | P/Invoke spike for mGBA core | E3 | Follow-on | Planned | S16 | - | `story/s17-mgba-pinvoke-spike` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#future-candidates) |
 | S18 | ControlPanel screenshot grid | E3 | Follow-on | Planned | S9 | - | `story/s18-controlpanel-screenshot-grid` | Not created | [Initiative detail](initiatives/I1-computer-vision-rl-overhaul.md#future-candidates) |
 | S19 | PPO + LSTM experiment | Standalone | Follow-on | Planned | S11 | - | `story/s19-ppo-lstm-spike` | Not created | [Scope and E2 provenance](epics/archive/E2-rl-training-and-models.md#future-candidate) |
-| S23 | Managed emulator sessions | E3 | Follow-on | Planned | S3, S10 | S24 | `story/s23-managed-emulator-sessions` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#approved-desktop-runtime-envelopes-2026-10-31) |
+| S23 | Managed emulator sessions | E3 | Follow-on | Done | S3, S10 | S24 | `kriswhitch-s23-managed-emulator-sessions` | Committed; awaiting merge | [Archive](stories/archive/S23-managed-emulator-sessions.md) |
 | S24 | Embedded emulator views | E3 | Follow-on | Planned | S9, S23 | - | `story/s24-embedded-emulator-views` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#approved-desktop-runtime-envelopes-2026-10-31) |
 | S27 | Full Flow story archive contract | E2 | Follow-on | Done | - | - | `bug/s27-full-flow-story-archive` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S27-full-flow-story-archive.md) |
 

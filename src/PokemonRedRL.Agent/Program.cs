@@ -47,8 +47,11 @@ internal class Program
             {
                 if (!OperatingSystem.IsWindows())
                     throw new PlatformNotSupportedException("Visual learning requires the Windows S9 window capture backend.");
-                visualBinding = AgentRuntimeConfiguration.LoadVisualFrameBinding(
-                    configuration, explicitHost, explicitPort, agentIndex);
+                if (string.IsNullOrWhiteSpace(configuration["Vision:ManagedFramePipe"]))
+                    visualBinding = AgentRuntimeConfiguration.LoadVisualFrameBinding(
+                        configuration, explicitHost, explicitPort, agentIndex);
+                else if (!explicitPort.HasValue)
+                    throw new InvalidOperationException("Visual learning requires an explicit emulator --port.");
                 replaySettings = VisualReplaySettings.Parse(configuration["S11_REPLAY_BUDGET_BYTES"]);
             }
         }
@@ -124,10 +127,18 @@ internal class Program
                 if (visionMode == VisionRuntimeMode.VisualLearning)
                 {
                     services.AddSingleton(replaySettings!);
-                    services.AddScoped<IWindowCaptureBackend, Win32CaptureBackend>();
-                    services.AddScoped<IFrameProvider>(provider =>
-                        new WindowFrameProvider(visualBinding!,
-                            provider.GetRequiredService<IWindowCaptureBackend>()));
+                    if (visualBinding is null)
+                    {
+                        services.AddScoped<IFrameProvider>(_ =>
+                            new ManagedFrameProvider(configuration["Vision:ManagedFramePipe"]!));
+                    }
+                    else
+                    {
+                        services.AddScoped<IWindowCaptureBackend, Win32CaptureBackend>();
+                        services.AddScoped<IFrameProvider>(provider =>
+                            new WindowFrameProvider(visualBinding,
+                                provider.GetRequiredService<IWindowCaptureBackend>()));
+                    }
                     services.AddScoped<IVisionPreprocessorService, VisionPreprocessorService>();
                     services.AddScoped<VisualAgentState>();
                     services.AddSingleton<RedisVisualExperienceRepository>();
