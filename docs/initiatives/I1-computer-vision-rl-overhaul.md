@@ -5,7 +5,7 @@
 
 ## Outcome
 
-Build an agent that learns to play Pokemon Red from visual observations and its own interaction history. RAM is an environment-side source for verified progress rewards, termination and research metrics, not a policy input. Retain the .NET, TorchSharp, Redis and mGBA stack, deliberate learner selection, recoverable checkpoints and verified backend foundation. The objective is all eight badges and verified game completion; short learning runs demonstrate pipeline operation, not a promise of full-game mastery. Full headless-emulator Docker startup remains S16, outside the16 core-story completion gates.
+Build an agent that learns to play Pokemon Red from visual observations and its own interaction history. RAM is an environment-side source for verified progress rewards, termination and research metrics, not a policy input. Retain the .NET, TorchSharp, Redis and mGBA stack, deliberate learner selection, recoverable checkpoints and verified backend foundation. The objective is all eight badges and verified game completion; short learning runs demonstrate pipeline operation, not a promise of full-game mastery. Full headless-emulator Docker startup remains S16, outside I1's core-story completion gates.
 
 ## Approved Course Correction (2026-10-30)
 
@@ -31,8 +31,9 @@ Each Epic owns its child user stories and has a long-lived branch cut from this 
 | E2 | [RL training and models](../epics/E2-rl-training-and-models.md) | Visual temporal learning, verified progress rewards and recoverable checkpoints. |
 | E3 | [Emulator integration and runtime](../epics/E3-emulator-integration-runtime.md) | Verified host-attached emulator contract. |
 | E4 | [Reliability and validation](../epics/E4-reliability-validation.md) | Buildable, testable, documented platform. |
+| E5 | [Runtime and training qualification](../epics/E5-runtime-training-qualification.md) | Qualify real progress evidence, reward-enabled resume and sustained training capacity. |
 
-The Initiative is complete only after all four Epics are complete, archived, and merged into this branch. Then the Initiative itself is archived and merged into the configured base branch (`development`). Promotion from `development` to `main` is manual and outside this workflow.
+The Initiative is complete only after all five Epics are complete, archived, and merged into this branch, and all existing Initiative success signals are met. E5 adds three qualification Stories; it does not weaken any existing gate or close E3/E4. Then the Initiative itself is archived and merged into the configured base branch (`development`). Promotion from `development` to `main` is manual and outside this workflow.
 
 ## Confirmed Decisions
 
@@ -61,7 +62,7 @@ The Initiative is complete only after all four Epics are complete, archived, and
 
 ## Future Candidates
 
-These are not part of the 16-story Initiative completion count. Start a new Initiative or explicitly add them through a scope update before implementation:
+These are not part of the Initiative completion count. Start a new Initiative or explicitly add them through a scope update before implementation:
 
 - S16 — Headless mGBA in Docker.
 - S17 — P/Invoke spike for mGBA core.

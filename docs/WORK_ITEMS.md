@@ -10,8 +10,8 @@ IDs are project-global, sequential by type, stable, and never reused or renumber
 | Namespace | Allocated | Next available |
 |---|---|---|
 | Initiative | I1 | I2 |
-| Epic | E1-E4 | E5 |
-| Story/Bug | S0, S1-S19, S21-S28 | S29 |
+| Epic | E1-E5 | E6 |
+| Story/Bug | S0, S1-S19, S21-S31 | S32 |
 | Retired Story ID | S20 (mistaken migration allocation; never reuse) | - |
 | ADR | ADR-0001-ADR-0011 | ADR-0012 |
 | Brainstorm | BR-0001-BR-0002 | BR-0003 |
@@ -28,7 +28,7 @@ Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S
 
 | ID | Initiative | Status | Branch | Branch state | Progress | Next |
 |---|---|---|---|---|---|---|
-| I1 | [Computer-Vision + RL Overhaul](initiatives/I1-computer-vision-rl-overhaul.md) | In Progress | `initiative/i1-computer-vision-rl-overhaul` | Merged into development | 11/16 core Stories done | S22 |
+| I1 | [Computer-Vision + RL Overhaul](initiatives/I1-computer-vision-rl-overhaul.md) | In Progress | `initiative/i1-computer-vision-rl-overhaul` | Active; prior baseline merged into development | 11/16 original core Stories done; E5 adds 3 qualification gates | Integrate E2 through its own flow, then S29/S31 |
 
 ## Epics
 
@@ -38,6 +38,7 @@ Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S
 | E2 | [RL Training and Models](epics/E2-rl-training-and-models.md) | I1 | Planned | `epic/e2-rl-training-and-models` | Active | S8, S22, S11, S13 |
 | E3 | [Emulator Integration and Runtime](epics/E3-emulator-integration-runtime.md) | I1 | Planned | `epic/e3-emulator-integration-runtime` | Merged into initiative/i1-computer-vision-rl-overhaul | S3, S10 |
 | E4 | [Reliability and Validation](epics/E4-reliability-validation.md) | I1 | Planned | `epic/e4-reliability-validation` | Not created | S2, S4, S5, S6, S14, S15 |
+| E5 | [Runtime and Training Qualification](epics/E5-runtime-training-qualification.md) | I1 | Planned | `epic/e5-runtime-training-qualification` | Not created | S29, S30, S31 |
 
 ## Core Stories
 
@@ -52,13 +53,16 @@ Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S
 | S7 | Vision-memory representation | E1 | Core | Done | S1, S5, S6 | S9, S11 | - | Historical; branch not tracked | [Archive](stories/archive/S7-design-vision-representation.md) |
 | S8 | RL algorithm review | E2 | Core | Done | - | S11 | - | Historical; branch not tracked | [Archive](stories/archive/S8-rl-algorithm-review.md) |
 | S9 | Vision project and frame pipeline | E1 | Core | Done | S1, S3, S7 | S11, S12, S18 | `story/s9-vision-project-frame-pipeline` | Merged into epic/e1-vision-perception | [Archive](stories/archive/S9-vision-project-frame-pipeline.md) |
-| S10 | Protocol and RAM evidence verification | E3 | Core | Done | S1 | S22, S11 | `story/s10-protocol-contract-test-closeout` | Merged into epic/e3-emulator-integration-runtime | [Archive](stories/archive/S10-protocol-contract-test.md) |
-| S11 | Visual policy and online trainer | E2 | Core | Done | S7, S8, S9, S10, S22 | S13, S16, S19 | `story/s11-dual-modality-network-trainer` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S11-dual-modality-network-trainer.md); [Full spec](../_bmad-output/spec-S11-dual-modality-network-trainer/spec-S11-dual-modality-network-trainer.md); [Architecture](../_bmad-output/spec-S11-dual-modality-network-trainer/architecture.md); [Verification results](../_bmad-output/spec-S11-dual-modality-network-trainer/verification.md); [ADR-0010](adr/ADR-0010-visual-temporal-dqn-bounded-replay.md); [Epic](epics/E2-rl-training-and-models.md#child-user-stories) |
+| S10 | Protocol and RAM evidence verification | E3 | Core | Done | S1 | S22, S11, S29 | `story/s10-protocol-contract-test-closeout` | Merged into epic/e3-emulator-integration-runtime | [Archive](stories/archive/S10-protocol-contract-test.md) |
+| S11 | Visual policy and online trainer | E2 | Core | Done | S7, S8, S9, S10, S22 | S13, S16, S19, S29, S31 | `story/s11-dual-modality-network-trainer` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S11-dual-modality-network-trainer.md); [Full spec](../_bmad-output/spec-S11-dual-modality-network-trainer/spec-S11-dual-modality-network-trainer.md); [Architecture](../_bmad-output/spec-S11-dual-modality-network-trainer/architecture.md); [Verification results](../_bmad-output/spec-S11-dual-modality-network-trainer/verification.md); [ADR-0010](adr/ADR-0010-visual-temporal-dqn-bounded-replay.md); [Epic](epics/E2-rl-training-and-models.md#child-user-stories) |
 | S12 | Optional bounded visual novelty | E1 | Core | Done | S2, S9 | - | `story/s12-vision-aware-reward-shaping` | Merged into epic/e1-vision-perception | [Archive](stories/archive/S12-vision-aware-reward-shaping.md) |
-| S13 | Model persistence redesign | E2 | Core | Done | S11, S22 | - | `kriswhitch-s13-training-persistence` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S13-model-persistence-redesign.md); [Full spec](../_bmad-output/spec-S13-model-persistence-redesign/spec-S13-model-persistence-redesign.md); [Architecture](../_bmad-output/spec-S13-model-persistence-redesign/architecture.md); [Verification](../_bmad-output/spec-S13-model-persistence-redesign/verification.md); [ADR-0011](adr/ADR-0011-versioned-visual-training-checkpoints.md); [Epic detail](epics/E2-rl-training-and-models.md#child-user-stories) |
-| S22 | Verified progress rewards | E2 | Core | Done | S10 | S11, S13 | `story/s22-verified-progress-rewards` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S22-verified-progress-rewards.md) |
+| S13 | Model persistence redesign | E2 | Core | Done | S11, S22 | S30, S31 | `kriswhitch-s13-training-persistence` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S13-model-persistence-redesign.md); [Full spec](../_bmad-output/spec-S13-model-persistence-redesign/spec-S13-model-persistence-redesign.md); [Architecture](../_bmad-output/spec-S13-model-persistence-redesign/architecture.md); [Verification](../_bmad-output/spec-S13-model-persistence-redesign/verification.md); [ADR-0011](adr/ADR-0011-versioned-visual-training-checkpoints.md); [Epic detail](epics/E2-rl-training-and-models.md#child-user-stories) |
+| S22 | Verified progress rewards | E2 | Core | Done | S10 | S11, S13, S29 | `story/s22-verified-progress-rewards` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S22-verified-progress-rewards.md) |
 | S14 | Testing infrastructure | E4 | Core | Planned | - | - | `story/s14-testing-infrastructure` | Not created | [Epic detail](epics/E4-reliability-validation.md#child-user-stories) |
-| S15 | Documentation catch-up | E4 | Core | Planned | S1-S14, S22 | - | `story/s15-documentation-catch-up` | Not created | [Epic detail](epics/E4-reliability-validation.md#child-user-stories) |
+| S15 | Documentation catch-up | E4 | Core | Planned | S1-S14, S22, S29-S31 | - | `story/s15-documentation-catch-up` | Not created | [Epic detail](epics/E4-reliability-validation.md#child-user-stories) |
+| S29 | Runtime evidence and progress qualification | E5 | Core | Planned | S10, S22, S11; E2 delivery integrated into I1 | S30, S15 | `story/s29-runtime-evidence-progress-qualification` | Not created | [Epic detail](epics/E5-runtime-training-qualification.md#child-user-stories) |
+| S30 | Reward-enabled resume qualification | E5 | Core | Planned | S29, S13; E2 delivery integrated into I1 | S15 | `story/s30-reward-enabled-resume-qualification` | Not created | [Epic detail](epics/E5-runtime-training-qualification.md#child-user-stories) |
+| S31 | Sustained native memory and replay capacity | E5 | Core | Planned | S11, S13; E2 delivery integrated into I1 | S15 | `story/s31-native-memory-replay-capacity` | Not created | [Epic detail](epics/E5-runtime-training-qualification.md#child-user-stories) |
 
 ## Follow-on Stories
 
@@ -85,6 +89,10 @@ These IDs are allocated, but the work is outside I1 completion scope unless the 
 | S28 | Automated BMAD delivery | Standalone | `kriswhitch-s28-automated-bmad-flow` | Done | Merged into `development` | [Archive](stories/archive/S28-automated-bmad-flow.md) |
 
 New Bugs use the next global `S<n>` and appear in their owning Epic's child list and the corresponding section above.
+
+## I1 Qualification Decomposition (2026-12-29)
+
+The user explicitly authorized separate planning for deferred S10 runtime/progress qualification, reward-enabled resume, and sustained native memory/replay capacity, plus ordinary commit and push of that plan to I1. Under that narrow automated planning authority, E5 and S29-S31 are reserved as I1 core gates; this is not approval to deliver their child branches or evidence that any verification passed. Canonical future Story plans are `S29-runtime-evidence-progress-qualification.md`, `S30-reward-enabled-resume-qualification.md` and `S31-native-memory-replay-capacity.md`; the Epic record holds the current scope until each flow starts. E2 continues separately: its S22/S11/S13 deliverables are prerequisites, not merged or marked complete here. E3 and E4 remain open, I1's success signals remain unchanged, and progress rewards/termination remain disabled pending S29 qualification.
 
 ## Approved Course Correction (2026-10-30)
 
