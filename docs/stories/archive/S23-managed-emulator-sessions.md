@@ -248,6 +248,36 @@ bundle to `%LOCALAPPDATA%\PokemonRedRL\s23-host` or name it in the profile:
 pwsh -NoProfile -File tools\s23-native\Build-ManagedHost.ps1 -OutputDirectory <new-external-directory>
 ```
 
+### Isolated bundle follow-up (2026-12-29)
+
+No install is required. A consumer (for example a runtime-qualification
+session) may build into its own directory and point to it with
+`ManagedStartupProfile.HostDirectory` or `S23_HOST_DIR` (live tests); nothing
+under `%LOCALAPPDATA%` is read or changed in that case. Without an initialized
+`external\mgba` submodule, pass `-SourceDirectory <clean checkout of c65e8a3d…>`.
+Prerequisites verified by the script: that commit, clean tree, local image
+`mgba/windows:w64` with ID `sha256:9f81265f…166fe4`, `programs\lua-5.4.7.tar.gz`,
+and an output path that does not exist and is outside the repository. The
+build runs offline in a container (`--network none`, read-only source mounts)
+and does it twice; the two builds must be byte-identical and PE imports are
+allow-listed.
+
+The bundle holds `s23-managed-host.exe`, `lua54.dll`, `provenance.json`
+(mGBA commit, image ID, Lua archive hash, repository commit, file hashes),
+`MGBA-LICENSE-MPL-2.0.txt`, `LUA-LICENSE-MIT.txt` and `NOTICE.txt`. Evidence: a
+fresh build in an isolated directory reproduced both pinned hashes above, and
+all 11 live tests passed against it with no leftover `s23-managed-host`
+process. Still open: toolchain-image provenance and MPL source-offer review
+before any redistribution; the bundle remains not trusted by S29.
+
+Ownership and cleanup: each launch creates a unique `managed-<utc>-<guid>`
+directory under the profile runtime root (default `managed-runs` beside the
+profile, or the root named in `RuntimeRoot`); the process guard only stops
+processes it started, verified by PID, start time and image path. Run
+directories (with ROM copies) are not deleted automatically; the consumer
+removes its own runtime root and bundle directory after verifying that no
+process from that bundle path is running.
+
 ## Acceptance review (2026-12-29)
 
 Agent review under standing delegation, not a human review.
