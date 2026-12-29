@@ -39,3 +39,11 @@ S19 — Port CleanRL PPO + LSTM to TorchSharp and evaluate it against the naviga
 ## Branch and Delivery
 
 Create each story branch from `epic/e2-rl-training-and-models`. Use Quick Flow for a single well-defined build; use Full Flow when requirements or architecture must be settled first. Light/Standard plans live under `docs/stories/`; Full-depth spec folders live under `_bmad-output/spec-S<n>-<slug>/`.
+
+E2 uses Full Flow in Automated mode, with parent
+`initiative/i1-computer-vision-rl-overhaul`. The user directly authorized this
+mode and the associated planning and ordinary Git operations in the combined
+approval for E2 closure. This delegates decisions, not evidence: do not
+archive E2 unless its applicable success signals and verification pass; do not
+close I1, weaken its criteria, force-push, or treat unqualified evidence as
+eligible for production rewards or termination.
