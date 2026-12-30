@@ -13,7 +13,7 @@ IDs are project-global, sequential by type, stable, and never reused or renumber
 | Epic | E1-E5 | E6 |
 | Story/Bug | S0, S1-S19, S21-S33 | S34 |
 | Retired Story ID | S20 (mistaken migration allocation; never reuse) | - |
-| ADR | ADR-0001-ADR-0013; concurrent S29 also reserved ADR-0013 and ADR-0014 | Coordinate before allocation |
+| ADR | ADR-0001-ADR-0013; concurrent S29 also reserved ADR-0013 and ADR-0014; S16 reserved ADR-0015 | Coordinate before allocation |
 | Brainstorm | BR-0001-BR-0002 | BR-0003 |
 
 Historical collision: independent parallel branches allocated `ADR-0010` to
@@ -83,7 +83,7 @@ These IDs are allocated, but the work is outside I1 completion scope unless the 
 
 | ID | Story/Bug | Parent | Scope | Status | Depends on | Blocks | Branch | Branch state | Canonical record |
 |---|---|---|---|---|---|---|---|---|---|
-| S16 | Headless mGBA in Docker | E3 | Follow-on | Planned | S11 | S17 | `story/s16-headless-mgba-docker` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#future-candidates) |
+| S16 | Headless mGBA in Docker | E3 | Follow-on | Done | S11 | S17 | `kriswhitch-s16-headless-mgba-docker` | Committed; awaiting merge | [Archive](stories/archive/S16-headless-mgba-docker.md); [Epic detail](epics/E3-emulator-integration-runtime.md#future-candidates) |
 | S17 | P/Invoke spike for mGBA core | E3 | Follow-on | Planned | S16 | - | `story/s17-mgba-pinvoke-spike` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#future-candidates) |
 | S18 | ControlPanel screenshot grid | E3 | Follow-on | Planned | S9 | - | `story/s18-controlpanel-screenshot-grid` | Not created | [Initiative detail](initiatives/I1-computer-vision-rl-overhaul.md#future-candidates) |
 | S19 | PPO + LSTM experiment | Standalone | Follow-on | Planned | S11 | - | `story/s19-ppo-lstm-spike` | Not created | [Scope and E2 provenance](epics/archive/E2-rl-training-and-models.md#future-candidate) |
