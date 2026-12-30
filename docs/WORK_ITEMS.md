@@ -74,7 +74,7 @@ These IDs are allocated, but the work is outside I1 completion scope unless the 
 |---|---|---|---|---|---|---|---|---|---|
 | S16 | Headless mGBA in Docker | E3 | Follow-on | Planned | S11 | S17 | `story/s16-headless-mgba-docker` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#future-candidates) |
 | S17 | P/Invoke spike for mGBA core | E3 | Follow-on | Planned | S16 | - | `story/s17-mgba-pinvoke-spike` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#future-candidates) |
-| S18 | ControlPanel screenshot grid | E3 | Follow-on | Planned | S9 | - | `story/s18-controlpanel-screenshot-grid` | Not created | [Initiative detail](initiatives/I1-computer-vision-rl-overhaul.md#future-candidates) |
+| S18 | ControlPanel UX modernization and screenshot grid | E3 | Follow-on | Planned | S9 | - | `story/s18-controlpanel-screenshot-grid` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#future-candidates) |
 | S19 | PPO + LSTM experiment | Standalone | Follow-on | Planned | S11 | - | `story/s19-ppo-lstm-spike` | Not created | [Scope and E2 provenance](epics/archive/E2-rl-training-and-models.md#future-candidate) |
 | S23 | Managed emulator sessions | E3 | Follow-on | Planned | - | - | - | Not created | [Allocation checkpoint](#approved-runtime-course-correction-2026-10-31) |
 | S24 | Embedded emulator views | E3 | Follow-on | Planned | - | - | - | Not created | [Allocation checkpoint](#approved-runtime-course-correction-2026-10-31) |
@@ -322,6 +322,10 @@ The pinned-source debugger audit found that SDL's optional debugger script engin
 ## Approved Interim Integration (2026-12-27)
 
 At the user's explicit direction, E1 (`epic/e1-vision-perception`) was integrated directly into `development` from source commit `de9fd32`, bypassing the normal E1 -> I1 -> `development` promotion path for synchronization. This is an interim code integration only; it does not close or archive E1 or I1, change their registered lifecycle states, or promote anything to `main`.
+
+## ControlPanel UX Planning Update (2026-12-30)
+
+Under the standing project delegation and the user's request to plan a modern, comfortable, more adaptive ControlPanel, S18's future scope now includes a WPF visual refresh as well as its read-only screenshot grid. The direction is a restrained charcoal/gray interface with green accents, clear hierarchy for run controls, agent state and errors, and adaptive layouts verified at 960x640 and 1440x900 with 1, 9 and 10 agents. Statuses must not depend on color alone, and normal text must meet WCAG AA contrast. Preserve existing run, manual-attach, preview and log behavior; do not copy branding or artwork from the supplied reference. This planning update changes no ID, dependency, status, branch state, or S23/S24 scope; S18 remains a future candidate and its interaction contract is deferred until its own flow starts.
 
 ## Progress Rules
 

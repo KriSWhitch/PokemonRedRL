@@ -11,7 +11,7 @@ The agent drives a live **mGBA** process using a Lua button bridge and S9's OS-l
 - The "environment" is a live emulator process, not an in-process simulator — every state read/action write is a network round trip, which is why the C# side is built around explicit connect/retry logic (`ConnectionManager`) rather than a simple function call.
 - Policy state comes from images/history; reward and completion evidence may come from validated ROM-specific RAM. An unvalidated field or stale read cannot certify achievement. RAM metrics must not leak into actor tensors, temporal inputs or model-accessible replay observations.
 - Because a single emulator instance can only run one game at a time, scaling up training means running **multiple mGBA instances in parallel**, each paired with its own agent process/thread, sharing learned knowledge through a central store (Redis) rather than in-process shared memory.
-- The intended operator experience is a dedicated **desktop control panel**: one application that can launch/attach many emulator+agent pairs, display them in an adaptive paged emulator wall, supervise training, and provide the stable process/window/port manifest needed by future computer-vision capture.
+- The intended operator experience is a dedicated **desktop control panel**: one application that can launch/attach many emulator+agent pairs, supervise training, and provide the stable process/window/port manifest needed by future computer-vision capture. The current WPF MVP uses a fixed three-column tile layout; future S18 work will refresh it with a restrained dark theme, clearer operator status hierarchy, an adaptive paged emulator wall, and a read-only screenshot grid.
 
 ## 2. Existing RL Implementation (Historical Baseline)
 

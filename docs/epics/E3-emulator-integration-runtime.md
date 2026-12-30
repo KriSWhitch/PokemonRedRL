@@ -28,7 +28,7 @@ S10 supplies a bounded contract and source-backed candidates, but under the user
 
 - S16 — Build headless Linux mGBA without Qt/SDL, connect it to the Agent over TCP, and evaluate the full-stack `docker compose up` target (`story/s16-headless-mgba-docker`).
 - S17 — Build mGBA as a shared library and spike `mCoreInitConfig`/`mCoreLoadROM` from C# (`story/s17-mgba-pinvoke-spike`); retain TCP+Lua as fallback.
-- S18 — Read-only ControlPanel screenshot grid (`story/s18-controlpanel-screenshot-grid`); this is not ownership/bootstrap or interactive embedding.
+- S18 — ControlPanel UX modernization and read-only screenshot grid (`story/s18-controlpanel-screenshot-grid`). Refresh the WPF operator experience with a restrained dark palette, clearer session/status/error hierarchy, and a layout that adapts to window size and agent count. At 960x640 and 1440x900, verify the primary controls remain reachable without horizontal clipping; review layouts with 1, 9, and 10 agents. Status and error meaning must remain readable without relying on color alone, and normal text must meet WCAG AA contrast. The screenshot grid remains read-only and preserves current run, manual-attach, preview, and log behavior. It does not include managed startup (S23) or interactive embedded views (S24); settle the screen and interaction details through the UX contract when S18 starts. Use the supplied image as general dark-interface inspiration only; do not reproduce its branding or artwork.
 
 ## Branch and Delivery
 

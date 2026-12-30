@@ -68,12 +68,12 @@ S19, which the user approved as a standalone Follow-on on 2026-12-29:
 
 - S16 — Headless mGBA in Docker.
 - S17 — P/Invoke spike for mGBA core.
-- S18 — ControlPanel screenshot grid.
+- S18 — ControlPanel UX modernization and screenshot grid.
 - S19 — PPO + LSTM experiment.
 
 See WORK_ITEMS for the authoritative scope and dependency edges for these candidates.
 
-S16 evaluates a Linux headless mGBA build without Qt/SDL, container networking to the Agent, and the full-stack `docker compose up` target. S17 tests `mCoreInitConfig`/`mCoreLoadROM` through P/Invoke with TCP+Lua retained as fallback. S18 adds a Lua screenshot command and a single ControlPanel grid at the planned per-agent refresh rate. S19 ports CleanRL PPO with LSTM to TorchSharp and evaluates it against the navigation task; it is not the selected S11 algorithm.
+S16 evaluates a Linux headless mGBA build without Qt/SDL, container networking to the Agent, and the full-stack `docker compose up` target. S17 tests `mCoreInitConfig`/`mCoreLoadROM` through P/Invoke with TCP+Lua retained as fallback. S18 refreshes the WPF operator interface with a readable, responsive dark visual direction and adds a read-only screenshot grid at the planned per-agent refresh rate. Its interaction contract will be settled when the story starts; current run and manual-attach semantics remain unchanged, and S18 does not include S23 managed startup or S24 interactive embedded views. The supplied reference informs mood and hierarchy only; do not copy its branding or artwork. S19 ports CleanRL PPO with LSTM to TorchSharp and evaluates it against the navigation task; it is not the selected S11 algorithm.
 
 ## Cross-Epic Risks
 
