@@ -1,0 +1,13 @@
+**
+!Dockerfile.mgba
+!tools/
+!tools/s16-headless/
+!tools/s16-headless/entrypoint.sh
+!src/
+!src/mGBA-0.10.5-win64/
+!src/mGBA-0.10.5-win64/scripts/
+!src/mGBA-0.10.5-win64/scripts/mgba_socket.lua
+!src/mGBA-0.10.5-win64/lua/
+!src/mGBA-0.10.5-win64/lua/lunajson.lua
+!src/mGBA-0.10.5-win64/lua/lunajson/
+!src/mGBA-0.10.5-win64/lua/lunajson/**

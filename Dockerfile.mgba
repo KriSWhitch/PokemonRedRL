@@ -1,0 +1,43 @@
+FROM debian@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS base
+RUN printf '%s\n' \
+       'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261218T000000Z bookworm main' \
+       'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261218T000000Z bookworm-security main' \
+       > /etc/apt/sources.list \
+    && rm /etc/apt/sources.list.d/debian.sources \
+    && apt-get -o APT::Update::Error-Mode=any update -qq \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates
+
+FROM base AS build
+RUN DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    build-essential cmake git liblua5.4-dev pkg-config zlib1g-dev
+RUN git init /source \
+    && git -C /source remote add origin https://github.com/mgba-emu/mgba.git \
+    && git -C /source fetch --depth 1 origin c65e8a3d4666b0ea68a01578232452f31b185332 \
+    && git -C /source checkout --detach FETCH_HEAD \
+    && test "$(git -C /source rev-parse HEAD)" = c65e8a3d4666b0ea68a01578232452f31b185332
+RUN cmake -S /source -B /build \
+    -DBUILD_QT=OFF -DBUILD_SDL=OFF -DBUILD_HEADLESS=ON -DBUILD_LTO=OFF \
+    -DENABLE_SCRIPTING=ON -DUSE_LUA=5.4 -DUSE_ZLIB=ON \
+    -DBUILD_SHARED=OFF -DBUILD_STATIC=ON -DENABLE_DEBUGGERS=OFF \
+    -DUSE_FFMPEG=OFF -DUSE_PNG=OFF -DUSE_LIBZIP=OFF -DUSE_MINIZIP=OFF \
+    -DUSE_SQLITE3=OFF -DUSE_JSON_C=OFF -DUSE_FREETYPE=OFF -DUSE_LZMA=OFF \
+    -DUSE_DISCORD_RPC=OFF -DUSE_ELF=OFF -DBUILD_GL=OFF -DBUILD_GLES2=OFF \
+    -DBUILD_GLES3=OFF -DUSE_EPOXY=OFF \
+    && cmake --build /build --target mgba-headless -j 4 \
+    && dpkg-query -W > /build/build-packages.txt
+
+FROM base AS runtime
+RUN DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    liblua5.4-0 lua-socket socat zlib1g \
+    && dpkg-query -W > /runtime-packages.txt \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /build/mgba-headless /usr/local/bin/mgba-headless
+COPY --from=build /build/build-packages.txt /build-packages.txt
+COPY src/mGBA-0.10.5-win64/scripts/mgba_socket.lua /bridge/scripts/mgba_socket.lua
+COPY src/mGBA-0.10.5-win64/lua/lunajson.lua /bridge/lua/lunajson.lua
+COPY src/mGBA-0.10.5-win64/lua/lunajson/ /bridge/lua/lunajson/
+COPY tools/s16-headless/entrypoint.sh /entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh && mkdir /work && chown 65532:65532 /work
+ENV HOME=/work LUA_PATH="/bridge/lua/?.lua;/bridge/lua/?/init.lua;;"
+USER 65532:65532
+ENTRYPOINT ["/bin/sh", "/entrypoint.sh"]

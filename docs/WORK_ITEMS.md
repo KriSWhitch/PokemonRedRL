@@ -13,7 +13,7 @@ IDs are project-global, sequential by type, stable, and never reused or renumber
 | Epic | E1-E5 | E6 |
 | Story/Bug | S0, S1-S19, S21-S33 | S34 |
 | Retired Story ID | S20 (mistaken migration allocation; never reuse) | - |
-| ADR | ADR-0001-ADR-0013; concurrent S29 also reserved ADR-0013 and ADR-0014 | Coordinate before allocation |
+| ADR | ADR-0001-ADR-0013; S29 reserves ADR-0014 and ADR-0016; S16 allocated ADR-0015; S24 reserves ADR-0017 | Coordinate before allocation |
 | Brainstorm | BR-0001-BR-0002 | BR-0003 |
 
 Historical collision: independent parallel branches allocated `ADR-0010` to
@@ -23,16 +23,22 @@ Both records and their IDs are retained; distinguish them by their full
 filenames. The visual DQN decision remains accepted; the automated delivery
 decision is superseded by ADR-0012.
 
-Concurrent unmerged S23 and S29 work separately accepted ADR-0013:
-`ADR-0013-windowless-managed-emulator-host.md` and
-`ADR-0013-progress-commit-transition-identity.md`, respectively. S29 also
-reserved `ADR-0014-progress-observation-identity.md`. These records are not
-both present on this branch, committed or published. The project coordinator
-decided to retain both ADR-0013 records under their full distinct filenames
-without renumbering or deletion, as with ADR-0010. Record both statuses and
-the collision in the common registry during sequential integration; do not
-bring unfinished S29 changes into E3. Check current registries and active
-branches before allocating another ADR ID.
+S23 and S29 previously allocated ADR-0013 independently. The coordinator
+decided to retain both records under their full distinct filenames without
+renumbering or deletion, as with ADR-0010. S23's
+`ADR-0013-windowless-managed-emulator-host.md` is integrated here. S29's
+current uncommitted registry records a later coordinator-directed reassignment
+of its progress-commit decision to `ADR-0016-progress-commit-transition-identity.md`;
+reconcile that change with the coordinator before integration. S29 also reserves
+`ADR-0014-progress-observation-identity.md`. Neither S29 record is integrated
+into E3.
+
+S16 and S24 independently reserved ADR-0015. The coordinator directed S24
+to use `ADR-0017-managed-interactive-surfaces.md`; its owner completed the
+rename in the uncommitted S24 worktree. Only S16's
+`ADR-0015-headless-container-transport.md` is integrated here. Do not copy
+unfinished sibling work into E3. Check current registries and active branches
+before allocating another ADR ID.
 
 Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S8, T6=S9, T7=S10, T8=S11, T9=S12, T10=S13, T11=S14, T12=S15, T13=S16, T14=S17, T15=S18, T16=S19. S0 is the historical repository refactor; S20 is retired and never reused; S21 is the Copilot BMAD workflow.
 
@@ -83,7 +89,7 @@ These IDs are allocated, but the work is outside I1 completion scope unless the 
 
 | ID | Story/Bug | Parent | Scope | Status | Depends on | Blocks | Branch | Branch state | Canonical record |
 |---|---|---|---|---|---|---|---|---|---|
-| S16 | Headless mGBA in Docker | E3 | Follow-on | Planned | S11 | S17 | `story/s16-headless-mgba-docker` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#future-candidates) |
+| S16 | Headless mGBA in Docker | E3 | Follow-on | Done | S11 | S17 | `kriswhitch-s16-headless-mgba-docker` | Merged into `epic/e3-emulator-integration-runtime` | [Archive](stories/archive/S16-headless-mgba-docker.md); [Epic detail](epics/E3-emulator-integration-runtime.md#future-candidates) |
 | S17 | P/Invoke spike for mGBA core | E3 | Follow-on | Planned | S16 | - | `story/s17-mgba-pinvoke-spike` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#future-candidates) |
 | S18 | ControlPanel screenshot grid | E3 | Follow-on | Planned | S9 | - | `story/s18-controlpanel-screenshot-grid` | Not created | [Initiative detail](initiatives/I1-computer-vision-rl-overhaul.md#future-candidates) |
 | S19 | PPO + LSTM experiment | Standalone | Follow-on | Planned | S11 | - | `story/s19-ppo-lstm-spike` | Not created | [Scope and E2 provenance](epics/archive/E2-rl-training-and-models.md#future-candidate) |

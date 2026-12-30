@@ -1,0 +1,42 @@
+services:
+  mgba:
+    build:
+      context: .
+      dockerfile: Dockerfile.mgba
+    volumes:
+      - type: bind
+        source: ${S16_ROM_FILE:?Set S16_ROM_FILE to a legally obtained Game Boy ROM}
+        target: /input/game.gb
+        read_only: true
+      - mgba-work:/work
+    networks:
+      - headless
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/mgba-ready"]
+      interval: 2s
+      timeout: 1s
+      retries: 3
+      start_period: 45s
+    restart: "no"
+
+  agent:
+    depends_on:
+      mgba:
+        condition: service_healthy
+    networks:
+      - default
+      - headless
+    command:
+      - --host
+      - mgba
+      - --port
+      - "23456"
+      - --agent-index
+      - "0"
+
+networks:
+  headless:
+    internal: true
+
+volumes:
+  mgba-work:

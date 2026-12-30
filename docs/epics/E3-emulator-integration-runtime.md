@@ -26,9 +26,14 @@ S10 supplies a bounded contract and source-backed candidates, but under the user
 
 ## Future Candidates
 
-- S16 — Build headless Linux mGBA without Qt/SDL, connect it to the Agent over TCP, and evaluate the full-stack `docker compose up` target (`story/s16-headless-mgba-docker`).
+- S16 — [Headless Linux mGBA and TCP evaluation](../stories/archive/S16-headless-mgba-docker.md) is complete at the recorded bounded transport scope; full-stack training and Linux visual learning remain unverified.
 - S17 — Build mGBA as a shared library and spike `mCoreInitConfig`/`mCoreLoadROM` from C# (`story/s17-mgba-pinvoke-spike`); retain TCP+Lua as fallback.
 - S18 — Read-only ControlPanel screenshot grid (`story/s18-controlpanel-screenshot-grid`); this is not ownership/bootstrap or interactive embedding.
+
+S16 is authorized as a separate follow-on under the standing project delegation
+and coordinator assignment; it remains outside I1 completion scope. Its
+[Full Flow plan](../stories/archive/S16-headless-mgba-docker.md) records the exact
+boundary and verification gates.
 
 ### Approved Desktop Runtime Envelopes (2026-10-31)
 
