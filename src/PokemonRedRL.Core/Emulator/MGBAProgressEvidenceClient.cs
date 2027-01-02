@@ -188,6 +188,8 @@ public sealed class ProgressEvidenceRuntimeAttestor
     private readonly string _expectedExecutableSha256;
     private readonly object _gate = new();
     private RuntimeProcessIdentity? _binding;
+    private TcpClient? _boundClient;
+    private Socket? _boundSocket;
     private string? _rejectionReason;
 
     public Guid SessionId { get; } = Guid.NewGuid();
@@ -253,11 +255,15 @@ public sealed class ProgressEvidenceRuntimeAttestor
                 if (requireAcceptedConnection)
                     return Reject("lifecycle_unverified");
                 _binding = identity;
+                _boundClient = client;
+                _boundSocket = client.Client;
                 return null;
             }
 
             var bound = _binding.Value;
-            if (identity.Value.ProcessId != bound.ProcessId
+            if (!ReferenceEquals(client, _boundClient)
+                || !ReferenceEquals(client.Client, _boundSocket)
+                || identity.Value.ProcessId != bound.ProcessId
                 || identity.Value.StartTimeUtcTicks != bound.StartTimeUtcTicks
                 || !string.Equals(identity.Value.ExecutablePath, bound.ExecutablePath,
                     StringComparison.OrdinalIgnoreCase)
@@ -273,6 +279,8 @@ public sealed class ProgressEvidenceRuntimeAttestor
     {
         _rejectionReason = reason;
         _binding = null;
+        _boundClient = null;
+        _boundSocket = null;
         return reason;
     }
 

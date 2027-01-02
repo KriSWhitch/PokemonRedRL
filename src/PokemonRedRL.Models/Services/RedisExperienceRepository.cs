@@ -38,12 +38,18 @@ public class RedisExperienceRepository : IExperienceRepository, IProgressRewardC
             return redis.error_reply('ledger_state_inconsistent')
         end
 
+        if redis.call('HGET', KEYS[1], ARGV[12]) then
+            return redis.error_reply('commit_format_conflict')
+        end
         local existingCommit = redis.call('HGET', KEYS[1], ARGV[9])
         if existingCommit then
             if existingCommit == ARGV[10] then
                 return 2
             end
             return redis.error_reply('commit_id_conflict')
+        end
+        if ARGV[11] == '1' then
+            return redis.error_reply('historical_commit_not_found')
         end
 
         local expectedVersion = tonumber(ARGV[5])
@@ -127,12 +133,17 @@ public class RedisExperienceRepository : IExperienceRepository, IProgressRewardC
     public async Task<ProgressRewardCommitResult> CommitProgressRewardAsync(
         ProgressRewardCommitRequest request)
     {
-        ProgressRewardCommitProtocol.Validate(request);
+        ProgressRewardCommitProtocol.Validate(request, allowHistoricalRetry: true);
+        var historicalRetryOnly = ProgressRewardCommitProtocol.RequiresHistoricalRetry(request);
         var commitId = ProgressRewardCommitProtocol.CreateCommitId(request);
         var commitField = $"commit:{commitId}";
         var ledgerKey = (RedisKey)ProgressRewardCommitProtocol.CreateLedgerKey(
             request.NextLedger.PlaythroughId, _config.KeyPrefix);
         var committedExperience = ProgressRewardCommitProtocol.CreateCommittedExperience(request, commitId);
+        var expectedLedgerJson = request.ExpectedLedger is null
+            ? ""
+            : ProgressRewardCommitProtocol.SerializeLedger(request.ExpectedLedger);
+        var nextLedgerJson = ProgressRewardCommitProtocol.SerializeLedger(request.NextLedger);
         var record = new ProgressRewardCommitRecord
         {
             CommitId = commitId,
@@ -141,12 +152,11 @@ public class RedisExperienceRepository : IExperienceRepository, IProgressRewardC
             EvidenceGeneration = request.EvidenceGeneration,
             EvidenceSequence = request.EvidenceSequence,
             LedgerVersion = request.NextLedger.Version,
-            ExperiencePayload = MessagePackSerializer.Serialize(committedExperience)
+            ExperiencePayload = MessagePackSerializer.Serialize(committedExperience),
+            ExpectedLedgerJson = expectedLedgerJson,
+            NextLedgerJson = nextLedgerJson
         };
         var payload = MessagePackSerializer.Serialize(record);
-        var expectedLedgerJson = request.ExpectedLedger is null
-            ? ""
-            : ProgressRewardCommitProtocol.SerializeLedger(request.ExpectedLedger);
         var values = new RedisValue[]
         {
             request.NextLedger.PlaythroughId,
@@ -155,12 +165,80 @@ public class RedisExperienceRepository : IExperienceRepository, IProgressRewardC
             request.NextLedger.RewardCatalogVersion,
             (request.ExpectedLedger?.Version ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture),
             request.NextLedger.Version.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            ProgressRewardCommitProtocol.SerializeLedger(request.NextLedger),
+            nextLedgerJson,
             expectedLedgerJson,
             commitField,
-            payload
+            payload,
+            historicalRetryOnly ? "1" : "0",
+            $"visual-v1:commit:{commitId}"
         };
 
+        try
+        {
+            return MakeCommitResult(commitId, await ExecuteProgressCommitAsync(ledgerKey, values));
+        }
+        catch (Exception exception) when (exception is RedisTimeoutException or RedisConnectionException)
+        {
+            return await ReconcileProgressCommitAsync(
+                ledgerKey, commitField, payload, request.ExpectedLedger, commitId, values, exception, true);
+        }
+    }
+
+    internal async Task<ProgressRewardCommitResult> CommitCandidateVisualProgressAsync(
+        VisualProgressAdmission admission, VisualProgressRewardCommitRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(admission);
+        ArgumentNullException.ThrowIfNull(request);
+        VisualProgressRewardCommitProtocol.Validate(request);
+        var next = System.Text.Json.JsonSerializer.Deserialize<ProgressRewardLedgerSnapshot>(
+            ProgressRewardCommitProtocol.SerializeLedger(request.NextLedger))
+            ?? throw new InvalidDataException("Candidate next ledger is malformed.");
+        var expected = request.ExpectedLedger is null
+            ? null
+            : System.Text.Json.JsonSerializer.Deserialize<ProgressRewardLedgerSnapshot>(
+                ProgressRewardCommitProtocol.SerializeLedger(request.ExpectedLedger))
+                ?? throw new InvalidDataException("Candidate expected ledger is malformed.");
+        var visualPayload = MessagePackSerializer.Serialize(request.Experience);
+        var visualSnapshot = MessagePackSerializer.Deserialize<VisualExperienceV1>(visualPayload)
+            ?? throw new InvalidDataException("Candidate visual experience is malformed.");
+        request = request with { ExpectedLedger = expected, NextLedger = next, Experience = visualSnapshot };
+        var validated = VisualProgressRewardCommitProtocol.Validate(request);
+        var commitId = ProgressRewardCommitProtocol.CreateCommitId(validated);
+        var commitField = $"visual-v1:commit:{commitId}";
+        var ledgerKey = (RedisKey)ProgressRewardCommitProtocol.CreateLedgerKey(
+            request.NextLedger.PlaythroughId, _config.KeyPrefix);
+        var expectedLedgerJson = request.ExpectedLedger is null
+            ? ""
+            : ProgressRewardCommitProtocol.SerializeLedger(request.ExpectedLedger);
+        var nextLedgerJson = ProgressRewardCommitProtocol.SerializeLedger(request.NextLedger);
+        var record = new ProgressRewardCommitRecord
+        {
+            CommitId = commitId,
+            PlaythroughId = request.NextLedger.PlaythroughId,
+            EvidenceSourceId = request.EvidenceSourceId,
+            EvidenceGeneration = request.EvidenceGeneration,
+            EvidenceSequence = request.EvidenceSequence,
+            LedgerVersion = request.NextLedger.Version,
+            ExperiencePayload = visualPayload,
+            ExpectedLedgerJson = expectedLedgerJson,
+            NextLedgerJson = nextLedgerJson
+        };
+        var payload = MessagePackSerializer.Serialize(record);
+        var values = new RedisValue[]
+        {
+            request.NextLedger.PlaythroughId,
+            request.NextLedger.RomSha256,
+            request.NextLedger.ReadMapId,
+            request.NextLedger.RewardCatalogVersion,
+            (request.ExpectedLedger?.Version ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture),
+            request.NextLedger.Version.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            nextLedgerJson,
+            expectedLedgerJson,
+            commitField,
+            payload,
+            "0",
+            $"commit:{commitId}"
+        };
         try
         {
             return MakeCommitResult(commitId, await ExecuteProgressCommitAsync(ledgerKey, values));
@@ -259,6 +337,7 @@ public class RedisExperienceRepository : IExperienceRepository, IProgressRewardC
             || ledger.AchievementIds.Any(id => !ProgressRewardCommitProtocol.IsSupportedAchievement(id)))
             throw new InvalidDataException("Progress reward ledger version is inconsistent.");
 
+        ProgressRewardEvaluator.ValidateStoredObservation(ledger);
         return ledger;
     }
 
@@ -288,7 +367,10 @@ public class RedisExperienceRepository : IExperienceRepository, IProgressRewardC
         bool stateUnchanged;
         try
         {
-            storedCommit = await _db.HashGetAsync(ledgerKey, commitField);
+            var storedFormats = await _db.HashGetAsync(ledgerKey, [commitField, values[11]]);
+            if (storedFormats[1].HasValue)
+                throw new InvalidDataException("Progress evidence identity exists in another commit format.");
+            storedCommit = storedFormats[0];
             stateUnchanged = storedCommit.HasValue
                 ? false
                 : await LedgerMatchesExpectedAsync(ledgerKey, expectedLedger);

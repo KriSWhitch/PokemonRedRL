@@ -22,6 +22,30 @@ public sealed class ProgressEvidenceTests
     private const string ReadMapId = "pret-pokered-red-171e2c204f9c1ff8e577ca387a4bbb009e130843-v1";
 
     [Fact]
+    public void ExperimentalActionDiagnosticRequiresMatchingOrderedIdentity()
+    {
+        const string wire = """{"version":3,"status":"settled_unqualified","epoch":7,"action_id":1,"release_frame":2,"settled_frame":3,"capture_status":"unsupported","capture_frame":3,"read_map_id":"pret-pokered-red-171e2c204f9c1ff8e577ca387a4bbb009e130843-v1"}""";
+        var result = ExperimentalActionDiagnostic.Parse(wire, 7, 1);
+        Assert.Equal(2UL, result.ReleaseFrame);
+        Assert.Equal(3UL, result.SettledFrame);
+        Assert.Equal(3UL, result.CaptureFrame);
+
+        Assert.Throws<InvalidDataException>(() => ExperimentalActionDiagnostic.Parse(wire, 8, 1));
+        Assert.Throws<InvalidDataException>(() => ExperimentalActionDiagnostic.Parse(wire, 7, 2));
+        Assert.Throws<InvalidDataException>(() => ExperimentalActionDiagnostic.Parse(wire.Replace("\"settled_frame\":3", "\"settled_frame\":2"), 7, 1));
+        Assert.Throws<InvalidDataException>(() => ExperimentalActionDiagnostic.Parse(wire.Replace("\"epoch\":7,", ""), 7, 1));
+        Assert.Throws<InvalidDataException>(() => ExperimentalActionDiagnostic.Parse(wire.Replace("\"epoch\":7,", "\"epoch\":7,\"epoch\":7,"), 7, 1));
+        Assert.Throws<InvalidDataException>(() => ExperimentalActionDiagnostic.Parse(wire.Replace("settled_unqualified", "available"), 7, 1));
+        Assert.Throws<InvalidDataException>(() => ExperimentalActionDiagnostic.Parse(wire.Replace("\"epoch\":7", "\"epoch\":\"7\""), 7, 1));
+        Assert.Throws<InvalidDataException>(() => ExperimentalActionDiagnostic.Parse(wire.Replace("\"version\":3", "\"version\":2"), 7, 1));
+        Assert.Throws<InvalidDataException>(() => ExperimentalActionDiagnostic.Parse(wire.Replace("\"capture_frame\":3", "\"capture_frame\":4"), 7, 1));
+        Assert.Throws<InvalidDataException>(() => ExperimentalActionDiagnostic.Parse(wire.Replace("capture_status\":\"unsupported", "capture_status\":\"available"), 7, 1));
+        Assert.Throws<InvalidDataException>(() => ExperimentalActionDiagnostic.Parse(wire.Replace(ExperimentalActionDiagnostic.ExpectedReadMapId, "unknown-read-map"), 7, 1));
+        Assert.Throws<InvalidDataException>(() => ExperimentalActionDiagnostic.Parse(wire.Replace("}", ",\"extra\":0}"), 7, 1));
+        Assert.Throws<InvalidDataException>(() => ExperimentalActionDiagnostic.Parse("{", 7, 1));
+    }
+
+    [Fact]
     public void SerializerAcceptsPresentZeroAndFalseValues()
     {
         var serializer = new ProgressEvidenceSerializer();
@@ -562,7 +586,6 @@ public sealed class ProgressEvidenceTests
             pid => new RuntimeProcessIdentity(pid, 456, Path.GetFullPath("mgba-sdl.exe"), "aabb"),
             "aabb",
             static () => true);
-
         Assert.Equal("lifecycle_unverified", attestor.Validate(transport.Client, requireAcceptedConnection: false));
     }
 
@@ -609,6 +632,93 @@ public sealed class ProgressEvidenceTests
         Assert.Null(attestor.Validate(transport.Client, requireAcceptedConnection: false));
         Assert.Null(attestor.Validate(transport.Client, requireAcceptedConnection: true));
         Assert.Equal(sessionId, attestor.SessionId);
+    }
+
+    [Fact]
+    public async Task RuntimeAttestorRejectsReconnectionEvenToSameProcess()
+    {
+        using var transport = await OpenLoopbackConnectionAsync();
+        var config = new NetworkConfig
+        {
+            Host = "127.0.0.1",
+            Port = ((IPEndPoint)transport.Listener.LocalEndpoint).Port
+        };
+        ProgressEvidenceRuntimeAttestor NewAttestor() => new(
+            config,
+            (_, _) => 123,
+            pid => new RuntimeProcessIdentity(pid, 456, Path.GetFullPath("mgba-sdl.exe"), "aabb"),
+            "aabb",
+            static () => true);
+        var attestor = NewAttestor();
+        Assert.Null(attestor.Validate(transport.Client, requireAcceptedConnection: false));
+        Assert.Null(attestor.Validate(transport.Client, requireAcceptedConnection: true));
+
+        using var reconnected = new TcpClient();
+        using var guard = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        await reconnected.ConnectAsync(IPAddress.Loopback, config.Port, guard.Token);
+        using var peer = await transport.Listener.AcceptTcpClientAsync(guard.Token);
+
+        Assert.Equal("lifecycle_unverified", attestor.Validate(reconnected, requireAcceptedConnection: false));
+        Assert.Equal("lifecycle_unverified", attestor.Validate(transport.Client, requireAcceptedConnection: true));
+
+        var freshAttestor = NewAttestor();
+        Assert.NotEqual(attestor.SessionId, freshAttestor.SessionId);
+        Assert.Null(freshAttestor.Validate(reconnected, requireAcceptedConnection: false));
+        Assert.Null(freshAttestor.Validate(reconnected, requireAcceptedConnection: true));
+    }
+
+    [Fact]
+    public async Task RuntimeAttestorRejectsSocketReplacementOnSameClient()
+    {
+        using var transport = await OpenLoopbackConnectionAsync();
+        var config = new NetworkConfig
+        {
+            Host = "127.0.0.1",
+            Port = ((IPEndPoint)transport.Listener.LocalEndpoint).Port
+        };
+        var attestor = new ProgressEvidenceRuntimeAttestor(
+            config,
+            (_, _) => 123,
+            pid => new RuntimeProcessIdentity(pid, 456, Path.GetFullPath("mgba-sdl.exe"), "aabb"),
+            "aabb",
+            static () => true);
+        Assert.Null(attestor.Validate(transport.Client, requireAcceptedConnection: false));
+
+        using var originalSocket = transport.Client.Client;
+        using var replacement = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+        using var guard = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        await replacement.ConnectAsync(IPAddress.Loopback, config.Port, guard.Token);
+        using var peer = await transport.Listener.AcceptTcpClientAsync(guard.Token);
+        transport.Client.Client = replacement;
+
+        Assert.Equal("lifecycle_unverified", attestor.Validate(transport.Client, requireAcceptedConnection: false));
+        transport.Client.Client = originalSocket;
+        Assert.Equal("lifecycle_unverified", attestor.Validate(transport.Client, requireAcceptedConnection: true));
+    }
+
+    [Fact]
+    public async Task ConnectionManagerDoesNotExposeTheMutableTransportSocket()
+    {
+        using var owner = await OpenLoopbackConnectionAsync();
+        using var manager = new ConnectionManager(new NetworkConfig
+        {
+            Host = "127.0.0.1",
+            Port = ((IPEndPoint)owner.Listener.LocalEndpoint).Port,
+            MaxRetries = 1,
+            TimeoutMs = 5000
+        });
+        manager.EnsureConnected();
+        using var peer = await owner.Listener.AcceptTcpClientAsync();
+        var publicStream = manager.Stream;
+
+        Assert.IsNotType<NetworkStream>(publicStream);
+        Assert.DoesNotContain(publicStream.GetType().GetProperties(), property => property.Name == "Socket");
+
+        var expected = new byte[] { 1, 2, 3 };
+        await publicStream.WriteAsync(expected);
+        var received = new byte[expected.Length];
+        await peer.GetStream().ReadExactlyAsync(received);
+        Assert.Equal(expected, received);
     }
 
     [Fact]
@@ -875,4 +985,5 @@ public sealed class ProgressEvidenceTests
             return null;
         }
     }
+
 }
