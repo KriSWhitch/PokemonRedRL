@@ -5,7 +5,7 @@
 [core]
 project_name = "PokemonRedRL"
 output_folder = "_bmad-output"
-active_initiative = "I1-computer-vision-rl-overhaul"
+active_initiative = "I1-rust-platform-migration"
 communication_language = "en"
 
 [workflow]
@@ -15,6 +15,8 @@ default_depth = "standard"
 default_mode = "automated"
 
 [ids]
+# Active I/E/S IDs were reset by explicit user direction on 2027-01-02.
+# Prior work-item records remain under docs/legacy and are historical only.
 initiative_prefix = "I"
 epic_prefix = "E"
 story_prefix = "S"
@@ -39,6 +41,7 @@ skills_dir = ".github/skills"
 solution_file = "src/PokemonRedRL.sln"
 project_state_file = "docs/PROJECT_SPEC.md"
 work_items_file = "docs/WORK_ITEMS.md"
+legacy_dir = "docs/legacy"
 project_overview_file = "docs/PROJECT_OVERVIEW.md"
 codebase_map_file = "docs/CODEBASE_MAP.md"
 workflow_guide_file = "docs/BMAD-WORKFLOW.md"

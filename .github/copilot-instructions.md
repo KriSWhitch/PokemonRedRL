@@ -23,9 +23,11 @@ Preserve saves, models and other user data. When a check, permission, conflict o
 physical action blocks work, record its evidence and next action and switch to
 independent safe work rather than falsely passing or repeatedly retrying. If no
 such work exists, stop honestly. This instruction does not create a scheduler or
-guarantee that a stopped session restarts. See [ADR-0012](../docs/adr/ADR-0012-continuous-autonomous-work.md).
+guarantee that a stopped session restarts. See [legacy ADR-0012](../docs/legacy/adr/ADR-0012-continuous-autonomous-work.md).
 
 ## What this project is
+
+This checkout is planning a Rust migration, not delivering Rust behavior yet. The existing C#/.NET solution described below remains in place as the legacy implementation and comparison baseline; no Rust workspace or target architecture is approved. The active migration plan is under `docs/`, while the prior work-item generation and decision records are preserved under `docs/legacy/`.
 
 PokemonRedRL trains a Reinforcement Learning (DQN) agent to play **Pokémon Red** through the **mGBA** emulator. A Lua script running inside mGBA exposes game memory over a TCP socket; a .NET 10 application reads game state, decides actions, executes them back through the socket, and trains a neural network (TorchSharp) from the resulting experience, persisted in Redis.
 
@@ -61,9 +63,9 @@ Multiple `ExplorationAgent` instances can run concurrently (see `NUMBER_OF_AGENT
 
 ## Solution / project layout
 
-Root solution: [src/PokemonRedRL.sln](../src/PokemonRedRL.sln)
+Current legacy solution: [src/PokemonRedRL.sln](../src/PokemonRedRL.sln)
 
-| Project | Responsibility |
+| Legacy project | Current responsibility |
 |---|---|
 | `PokemonRedRL.Agent` | Entry point (`Program.cs`), DI composition root, `ExplorationAgent` (episode loop, epsilon-greedy action selection, experience creation) |
 | `PokemonRedRL.Core` | Emulator I/O: `ConnectionManager` (TCP connect/retry), `SocketProtocol` (command/response framing), `MGBAEmulatorClient` (`IEmulatorClient`), `ActionExecutor`, `NetworkConfig(Factory)`, `RewardCalculatorService`, `StatePreprocessorService` |
@@ -74,17 +76,17 @@ Root solution: [src/PokemonRedRL.sln](../src/PokemonRedRL.sln)
 | `src/data/` | ROMs, save states, and JSON metadata (`events_data.json`, `map_data.json`) used by the emulator/agent |
 | `programs/` | Third-party installers/archives (Lua, LuaRocks, luasocket, mGBA, TDM-GCC) used to set up the local environment — not project source |
 
-A full, generated file-by-file map lives in [docs/CODEBASE_MAP.md](../docs/CODEBASE_MAP.md). **Regenerate it (via the `/cartograph` prompt) whenever you add, remove, or move files/projects** — do not let it go stale.
+A current source/layout map lives in [docs/CODEBASE_MAP.md](../docs/CODEBASE_MAP.md). **Regenerate it (via the `/cartograph` prompt) whenever you add, remove, or move files/projects** — do not let it go stale. The previous detailed map is preserved under `docs/legacy/`.
 
 A narrative "what/why" companion doc — motivation, RL approach, design tradeoffs, and known gaps/inconsistencies — lives in [docs/PROJECT_OVERVIEW.md](../docs/PROJECT_OVERVIEW.md). Read it before making non-trivial changes; update it if you discover a new design-level inconsistency or resolve a listed one.
 
 The **single source of truth for work status, hierarchy, dependencies, branch state, and next actions** is [docs/WORK_ITEMS.md](../docs/WORK_ITEMS.md). **Read it first** when starting or resuming work; update it only at the checkpoints defined by the owning workflow prompt. [docs/PROJECT_SPEC.md](../docs/PROJECT_SPEC.md) is the source for project context, architecture decisions, and risks; do not duplicate its narrative into the work registry or duplicate registry status tables here. Never hand-edit status fields outside the workflow prompts.
 
-Work is organized as **Initiative → Epic → User Story/Bug**. IDs are project-global (`I<n>`, `E<n>`, `S<n>`), sequential, never reused or renumbered, and allocated from `_bmad/config.toml [ids]` plus [docs/WORK_ITEMS.md](../docs/WORK_ITEMS.md). Canonical records use `<ID>-<slug>.md`; the registry includes migration aliases for legacy T-numbers and is authoritative for parent/child assignment. Initiative records live in `docs/initiatives/`, Epic records in `docs/epics/`, Light/Standard Story plans and canonical Story archive records in `docs/stories/`, and Full-depth specs with companions in `_bmad-output/spec-S<n>-<slug>/`; Epic records contain story intent and acceptance detail. A story belongs to one Epic unless explicitly standalone.
+Work is organized as **Initiative → Epic → User Story/Bug**. The fresh Rust planning generation starts at I1/E1 and S1, with no Stories allocated. Active IDs are sequential and stable within this generation; prior IDs and records under `docs/legacy/` are historical and do not consume the active sequence or supply current status. `_bmad/config.toml [ids]` and [docs/WORK_ITEMS.md](../docs/WORK_ITEMS.md) define active allocation and parent/child assignment. Initiative records live in `docs/initiatives/`, Epic records in `docs/epics/`, Light/Standard Story plans and canonical Story archive records in `docs/stories/`, and Full-depth specs with companions in `_bmad-output/spec-S<n>-<slug>/`; Epic records contain story intent and acceptance detail. A story belongs to one Epic unless explicitly standalone.
 
 Each new work flow has its own ID-bearing branch: `initiative/i<n>-<slug>` from the configured base, `epic/e<n>-<slug>` from its Initiative branch, `story/s<n>-<slug>` or `bug/s<n>-<slug>` from its Epic branch (or the configured base when standalone). `_bmad/config.toml` is the source of ID prefixes, branch prefixes, and default base; this repository uses `development` as its default base. BMAD merges Initiative roots and standalone work back into `development`; it never promotes to `main`, which the user merges manually when ready. `/start-flow` records the route and authority; the standing delegation defaults to Automated across project work, subject to higher-priority instructions and actual permissions. Explicit Manual mode retains separate approvals. Never stash unrelated work.
 
-**Archiving and merging:** `/bmad-archive` moves a Light/Standard Story plan to `docs/stories/archive/`; for a Full-depth plan it creates a concise canonical archive record there and leaves the detailed spec and companions in `_bmad-output`. An eligible Epic/Initiative record moves to its level's `archive/` folder; it can also archive a dispositioned brainstorm under `_bmad-output/archive/brainstorms/`. The archive command does not commit. ADRs are not moved when superseded; update status and successor links in place. `/bmad-commit` commits reviewed implementation and prepared work-record archive changes together, including both the Full-depth spec and its canonical record when applicable. `/bmad-merge` verifies the archived record and preserved Full-depth spec, then merges that committed branch into its immediate parent. Each command has one responsibility; apply the item's recorded mode to authorization.
+**Archiving and merging:** `/bmad-archive` moves an active-generation Light/Standard Story plan to `docs/stories/archive/`; for a Full-depth plan it creates a concise canonical archive record there and leaves the detailed spec and companions in `_bmad-output`. Eligible active Epic/Initiative records move to their level's `archive/` folder; it can also archive a dispositioned brainstorm under `_bmad-output/archive/brainstorms/`. The archive command does not commit. Superseded active ADRs retain their record and status/successor link in `docs/adr/`; prior-generation ADRs remain under `docs/legacy/adr/`. Never archive, overwrite or reactivate historical records as part of active workflow. `/bmad-commit` commits reviewed implementation and prepared work-record archive changes together, including both the Full-depth spec and its canonical record when applicable. `/bmad-merge` verifies the archived record and preserved Full-depth spec, then merges that committed branch into its immediate parent. Each command has one responsibility; apply the item's recorded mode to authorization.
 
 ## Conventions actually used in this codebase
 
@@ -94,7 +96,7 @@ Each new work flow has its own ID-bearing branch: `initiative/i<n>-<slug>` from 
 - TorchSharp is used directly (`static TorchSharp.torch`, `TorchSharp.Modules`); tensors are created/disposed manually — watch for tensor leaks when editing training code (wrap in `using`/`DisposeScope` where reasonable instead of introducing new leaks).
 - The emulator protocol is a simple newline-terminated text command/response over a raw `TcpClient` (`SocketProtocol.SendCommand`). Any new command must be handled on both the C# side and the Lua side.
 - Existing code comments/log messages are a mix of Russian and English (the author's working language). Match the surrounding file's language when editing an existing block; new files/comments should default to concise English.
-- No automated test project currently exists in the solution. If you add meaningful logic, prefer adding a test project (`xUnit`, matching `net10.0`) rather than skipping verification.
+- The legacy solution currently includes `PokemonRedRL.Vision.Tests`; use its focused tests for changes to the existing C# baseline. Choose Rust test tooling only after the migration architecture gate.
 - `src/data/roms/` (ROMs, `.sav`/`.ss*` save states) and model backups under `src/data/models/` are **intentionally committed** to this repo as working backups — do not add them to `.gitignore` or untrack them without explicit user confirmation.
 
 ## Build & run
@@ -170,7 +172,7 @@ flowchart LR
 | Help / Status | `/bmad-help` | Reads PROJECT_SPEC, branch, and active artifacts | Current phase and one next action |
 | Decompose | `/bmad-decompose` | Analyst / PM | Initiative → Epics or Epic → User Stories |
 | Brainstorm (optional) | `/bmad-brainstorm` | Mary (Analyst) | `_bmad-output/brainstorm-<topic>.md` for unclear ideas only |
-| Plan | `/bmad-plan` | John (PM) / Winston (Architect) | `docs/stories/<slug>.md` or `_bmad-output/spec-<slug>/` |
+| Plan | `/bmad-plan` | John (PM) / Winston (Architect) | `docs/stories/S<n>-<slug>.md` or `_bmad-output/spec-S<n>-<slug>/` |
 | Correct Course | `/bmad-correct-course` | John (PM) / Winston (Architect) | Impact analysis and approved plan revision |
 | Test Design (optional) | `/bmad-test-design` | Quinn (QA) | Risk-based verification strategy in the plan |
 | UX Design (optional) | `/bmad-ux` | Sally (UX Designer) | Approved WPF interaction contract for material UI changes |
@@ -179,8 +181,9 @@ flowchart LR
 | Archive | `/bmad-archive` | — | Archive completed work with the canonical record for its planning depth; do not commit |
 | Commit | `/bmad-commit` | Pat (Product Owner) | Commit reviewed implementation plus archive changes |
 | Merge | `/bmad-merge` | — | Merge the archived branch into its immediate parent |
+| PM slice sync | `/bmad-pm-sync` | — | Synchronize an explicitly user-approved planning checkpoint without closing its Initiative |
 | Code Review (optional) | `/bmad-code-review` | Quinn (QA) | Additional correctness/performance/security/testability audit |
-| Architecture | `/bmad-architecture` | Winston (Architect) | `docs/adr/<date>-<slug>.md` |
+| Architecture | `/bmad-architecture` | Winston (Architect) | `docs/adr/ADR-<nnnn>-<slug>.md` |
 | Retrospective | `/bmad-retrospective` | — | `_bmad-output/retro-<slug>.md` |
 
 `/bmad-review` is the required plan-acceptance gate. `/bmad-code-review` is an optional additional source-level audit for correctness, performance, security, and testability; it does not replace or automatically repeat the required review.

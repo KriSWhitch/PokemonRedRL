@@ -308,7 +308,7 @@ The plan is a contract. In Manual mode wait for user approval; in Automated mode
 ## After Approval
 
 - Update the plan status to `**Status:** Approved` after the applicable manual approval or delegated automated decision; record which occurred, without attributing agent review to the user.
-- Set `_bmad/config.toml` → `active_initiative` to the full Initiative ID/slug (for example `I1-computer-vision-rl-overhaul`) if this is the active work; do not copy status rows into Project Spec
+- Set `_bmad/config.toml` → `active_initiative` to the full active Initiative ID/slug (currently `I1-rust-platform-migration`) if this is the active work; do not copy status rows into Project Spec
 - Suggest next step: `/bmad-build` (or `/bmad-architecture` if architecture is non-trivial)
 - `{stories_dir}` = `[paths.stories_dir]` from `_bmad/config.toml`
 - All paths relative to `{project-root}`

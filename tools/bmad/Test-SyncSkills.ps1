@@ -5,7 +5,7 @@ $names = @(
     'start-flow', 'bmad-help', 'bmad-decompose', 'bmad-brainstorm',
     'bmad-plan', 'bmad-correct-course', 'bmad-test-design', 'bmad-ux',
     'bmad-architecture', 'bmad-build', 'bmad-review', 'bmad-code-review',
-    'bmad-archive', 'bmad-commit', 'bmad-merge', 'bmad-retrospective', 'cartograph'
+    'bmad-archive', 'bmad-commit', 'bmad-merge', 'bmad-pm-sync', 'bmad-retrospective', 'cartograph'
 )
 
 $root = Join-Path $PSScriptRoot '..\..'
@@ -21,7 +21,8 @@ $contracts = @{
     'bmad-review' = @('actual evidence', 'rerun review', 'Stop on unresolved blockers', 'Documentation reconciliation')
     'bmad-archive' = @("exact work item's recorded mode", 'same prerequisites', 'Documentation reconciliation')
     'bmad-commit' = @('Never force-push', 'separate approval', 'recorded authority', 'Documentation reconciliation')
-    'bmad-merge' = @('immediate parent', 'separate approval', 'never force-push', 'Documentation reconciliation')
+    'bmad-merge' = @('immediate parent', 'separate approval', 'never force-push', 'Documentation reconciliation', 'canonical record is under')
+    'bmad-pm-sync' = @('explicitly user-approved PM planning checkpoint', 'exact PM slice', 'do not rename a host-assigned branch', 'source SHA', 'clean destination checkout', 'does not archive or complete', 'Keep the Initiative open', 'keep E1–E10 Planned', 'upstream to redirect this push')
 }
 $guide = [IO.File]::ReadAllText((Join-Path $root 'docs/BMAD-WORKFLOW.md'))
 foreach ($required in @(
@@ -37,6 +38,38 @@ foreach ($required in @(
     'Test-DocumentationLinks.ps1'
 )) {
     if (-not $guide.Contains($required)) { throw "Missing intermediate synchronization contract: $required" }
+}
+$pmSync = [IO.File]::ReadAllText((Join-Path $root '.github/prompts/bmad-pm-sync.prompt.md'))
+foreach ($required in @(
+    'production code',
+    'protected ROM/save/model data',
+    'approval provenance',
+    'git diff --cached --check',
+    'destination-before SHA',
+    'source-only commit range',
+    'On any conflict, stop',
+    'non-force'
+)) {
+    if (-not $pmSync.Contains($required)) { throw "Missing PM slice sync contract: $required" }
+}
+$normalMerge = [IO.File]::ReadAllText((Join-Path $root '.github/prompts/bmad-merge.prompt.md'))
+if (-not $normalMerge.Contains('If the work is not archived under its configured path, stop')) {
+    throw 'The PM synchronization path must not weaken the normal merge archive gate.'
+}
+$normalCommit = [IO.File]::ReadAllText((Join-Path $root '.github/prompts/bmad-commit.prompt.md'))
+if (-not $normalCommit.Contains('Require `/bmad-archive` to have prepared the archive/status changes')) {
+    throw 'The PM synchronization path must not weaken the normal commit archive gate.'
+}
+foreach ($entry in @(
+    @('start-flow', '/bmad-pm-sync'),
+    @('bmad-merge', '/bmad-pm-sync')
+)) {
+    $text = [IO.File]::ReadAllText((Join-Path $root ".github/prompts/$($entry[0]).prompt.md"))
+    if (-not $text.Contains($entry[1])) { throw "Missing PM sync routing in $($entry[0])." }
+}
+$workflow = [IO.File]::ReadAllText((Join-Path $root 'docs/BMAD-WORKFLOW.md'))
+foreach ($required in @('/bmad-pm-sync', 'PM planning-slice entry', 'does not bypass any normal archive/commit/merge gate')) {
+    if (-not $workflow.Contains($required)) { throw "Missing PM sync documentation: $required" }
 }
 foreach ($entry in @(
     @('start-flow', 'For the recorded item only'),

@@ -35,7 +35,7 @@ For either mode:
 
 In Manual mode present architecture and wait for explicit approval of material decisions. In Automated mode record the decision and delegated authority, then proceed.
 
-After the applicable manual approval or delegated automated decision to record a non-trivial decision, allocate the next unused `ADR-<4-digit-sequence>` from `[ids]` and the configured registry. Reserve the ID and create `ADR-0001-<slug>.md` in `[paths].adr_dir` with `Status: Proposed`; include its ID and date. Set it to `Accepted` only after the decision is made under that authority, recording its provenance. If the proposal is rejected or withdrawn, retain the numbered record with `Status: Rejected` or `Deprecated`; never reuse its ID.
+After the applicable manual approval or delegated automated decision to record a non-trivial decision, allocate the next unused active-generation `ADR-<4-digit-sequence>` from `[ids]` and the active registry/decision records. Historical ADRs under `docs/legacy/` do not consume the active sequence. Reserve the ID and create the corresponding `<ADR-ID>-<slug>.md` in `[paths].adr_dir` with `Status: Proposed`; include its ID and date. Set it to `Accepted` only after the decision is made under that authority, recording its provenance. If the proposal is rejected or withdrawn, retain the numbered record with `Status: Rejected` or `Deprecated`; never reuse its ID within this generation.
 
 When a new decision replaces an existing ADR, do not move or delete the older file. Mark the older ADR `Superseded`, set `Superseded by: ADR-nnnn`, and link the successor; include `Supersedes: ADR-nnnn` in the new record. Update current decision links to the successor while preserving historical references.
 

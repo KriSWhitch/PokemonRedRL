@@ -8,7 +8,7 @@ $names = @(
     'start-flow', 'bmad-help', 'bmad-decompose', 'bmad-brainstorm',
     'bmad-plan', 'bmad-correct-course', 'bmad-test-design', 'bmad-ux',
     'bmad-architecture', 'bmad-build', 'bmad-review', 'bmad-code-review',
-    'bmad-archive', 'bmad-commit', 'bmad-merge', 'bmad-retrospective', 'cartograph'
+    'bmad-archive', 'bmad-commit', 'bmad-merge', 'bmad-pm-sync', 'bmad-retrospective', 'cartograph'
 )
 $generated = @{}
 $errorsFound = @()

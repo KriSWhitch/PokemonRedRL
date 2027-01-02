@@ -1,71 +1,31 @@
-# Pokémon Red Reinforcement Learning Project
+# Pokémon Red Reinforcement Learning
 
-![Pokémon Red](https://img.icons8.com/color/96/000000/pokeball--v1.png)
+This repository is being re-planned around a Rust migration. The intended product is a reinforcement-learning agent that learns from game images and its own action history, plus one cohesive operator experience and a repeatable headless runtime. The I1 baseline, PRD, migration strategy and proposed E1–E10 map are **PM-approved**; architecture and technology choices remain open, no Rust workspace exists, and the current Rust plan is not shipped behavior.
 
-<details>
-<summary><b>📺 Demo</b></summary>
+## Start here
 
-https://github.com/user-attachments/assets/f3ee559a-c1e2-43ba-a0c3-421530f84440
+- [Current state and preserved evidence](docs/CURRENT_STATE.md)
+- [Product requirements](docs/PRD.md)
+- [Migration plan and proof-of-fit research](docs/MIGRATION_PLAN.md)
+- [I1 migration Initiative and E1–E10 map](docs/initiatives/I1-rust-platform-migration.md)
+- [Active work registry](docs/WORK_ITEMS.md)
+- [Project specification and risks](docs/PROJECT_SPEC.md)
+- [Codebase map](docs/CODEBASE_MAP.md)
+- [BMAD workflow](docs/BMAD-WORKFLOW.md)
+- [Historical implementation and planning records](docs/legacy/README.md)
 
-</details>
+## Current implementation boundary
 
-## Project Overview
+The checked-in application is the existing C#/.NET implementation under `src/`, with mGBA/Lua integration, TorchSharp training, Redis-backed services and a Windows ControlPanel. It is retained at its current paths as the **legacy implementation and comparison baseline** until a verified cutover. Its behavior and evidence are not claims about the proposed Rust target.
 
-This project trains and qualifies a Reinforcement Learning (RL) agent for Pokémon Red (Game Boy) using mGBA. The repository includes a legacy memory-based agent and a separate visual/history learning path; their qualification status and remaining gates are documented in [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md) and [docs/WORK_ITEMS.md](docs/WORK_ITEMS.md).
+The user-directed Rust plan keeps any future implementation isolated in a top-level `rust/` Cargo workspace after the PM and architecture gates. Do not create that workspace, move source files, or migrate protected ROMs, saves, checkpoints or models during this planning stage.
 
-The .NET 10 application communicates with mGBA through Lua and TCP. A Windows ControlPanel supports emulator supervision and visual diagnostics. The visual learner uses screenshots and permitted interaction history; RAM-derived evidence is isolated to environment-side progress logic and is not a policy input. Production progress rewards and termination remain disabled until their runtime qualification gates pass.
+## Product direction
 
-## Key Features
+The proposed system will train from screenshots and permitted own-action history. RAM and other privileged progress evidence remain environment-side and must fail closed when identity, lifecycle or transitions are unsupported. A host-native operator UI and long-lived emulator/trainer worker will have separate failure and resource boundaries. A simple Docker Compose entry point should run the headless worker without forcing a GUI into a container or bundling ROMs and saves.
 
-- 🕹️ Real-time interaction with Pokémon Red game in the mGBA emulator via Lua scripts
-- 🧠 Separate legacy memory-based and visual/history DQN learning paths using TorchSharp
-- 🔄 Versioned visual replay and supported disabled-reward checkpoints
-- 👁️ Windows frame capture and preprocessing for the visual learner
-- 📊 Fail-closed progress evidence and candidate milestones; production rewards remain gated
-- 🎮 Support for all 8 basic game actions (Up, Down, Left, Right, A, B, Start, Select)  
+Emulator, ML, UI and storage candidates remain unselected. Their status and measurable acceptance gates are documented in the [migration plan](docs/MIGRATION_PLAN.md); public claims and benchmarks are not project qualification.
 
-## Technical Stack
+## Development workflow
 
-| Component          | Technology             |
-|--------------------|------------------------|
-| Emulator           | mGBA 0.10.5 baseline; selected runtime builds require qualification |
-| Bridge             | Lua 5.4.7 + luasocket  |
-| Core Application   | .NET 10.0              |
-| Machine Learning   | TorchSharp 0.107.0      |
-| Protocol           | Custom TCP             |
-
-See [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md) for the current project and file layout.
-
-## Headless emulator evaluation
-
-The optional Linux Compose overlay builds mGBA from the pinned upstream source
-and uses a private TCP network. Set `S16_ROM_FILE` to a legally obtained Game
-Boy ROM. To start **only the emulator**, without the Agent or Redis:
-
-```powershell
-$env:S16_ROM_FILE = "C:\path\to\game.gb"
-docker compose -f docker-compose.yml -f docker-compose.headless.yml up -d --no-deps mgba
-```
-
-The input is mounted read-only and copied into the persistent `mgba-work`
-volume. That volume holds the working ROM and any generated save; do not remove
-it if the data is needed. A different ROM or a concurrent owner is rejected.
-This overlay does not load an existing State or battery save. Stop the emulator
-with `docker compose -f docker-compose.yml -f docker-compose.headless.yml stop mgba`.
-
-Starting the entire Compose stack starts the existing legacy Agent and may run
-training; it was not run during S16. Linux visual learning remains unsupported
-and progress evidence remains unqualified. The TCP bridge is unauthenticated:
-do not expose its private network or port to untrusted clients. This local build
-is not cleared for distribution; see the [S16 record](docs/stories/archive/S16-headless-mgba-docker.md).
-The Agent's `--emulator-probe true --host mgba --port 23456` mode makes one
-bounded evidence request and exits before Redis or any learner starts. An
-`Unsupported` result verifies transport only, not progress eligibility.
-
-## Development Workflow
-
-The repository's GitHub Copilot BMAD workflow starts at `/start-flow`. See [docs/BMAD-WORKFLOW.md](docs/BMAD-WORKFLOW.md) for the route from idea to reviewed commit and the commands available in this repository.
-
-## Visual training checkpoints
-
-Checkpointing is opt-in for the S11 visual-learning runtime. Append `--checkpoint-id <id>` to an otherwise valid visual-agent command to create a new checkpoint; startup refuses to replace an existing ID. Resume that checkpoint with `--checkpoint-id <id> --resume`. Checkpoints store compatible CPU learner/optimizer/RNG state under `data/checkpoints`, separately from Redis replay and shared weights; the visual agent saves after 500 successful updates, at episode boundaries, and on graceful shutdown. Docker Compose persists this directory in its own named volume; `docker compose down -v` removes it.
+Use `/start-flow` for active work and see [docs/BMAD-WORKFLOW.md](docs/BMAD-WORKFLOW.md) for repository-specific phases and validation. The active work-item generation starts at I1/E1; no Story IDs have been allocated. Prior generations remain historical under `docs/legacy/` and do not define current status or consume active I/E/S IDs.
