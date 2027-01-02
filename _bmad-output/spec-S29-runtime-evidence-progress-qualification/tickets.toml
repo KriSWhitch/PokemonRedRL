@@ -1,0 +1,28 @@
+# Local S29 plan tickets; not global work-item IDs.
+[[tickets]]
+id = "ITEM-1"
+title = "Establish attributable isolated runtime"
+capability = "CAP-1"
+description = "Reconstruct pinned inputs safely, attest runtime identity, resolve or explicitly refuse observation and lifecycle gaps, and verify correlated live actions and fresh evidence."
+depends_on = []
+
+[[tickets]]
+id = "ITEM-2"
+title = "Witness actual progress semantics"
+capability = "CAP-2"
+description = "Independently witness actual badge, starter and post-credits transitions and verify all badge identities and completion independent of badge count."
+depends_on = ["ITEM-1"]
+
+[[tickets]]
+id = "ITEM-3"
+title = "Qualify reward and recovery boundaries"
+capability = "CAP-3, CAP-4"
+description = "Exercise end-to-end payout, baseline, stale/invalid, reset/load/reconnect and recovery cases with policy isolation."
+depends_on = ["ITEM-1", "ITEM-2"]
+
+[[tickets]]
+id = "ITEM-4"
+title = "Gate qualified configuration enablement"
+capability = "CAP-5"
+description = "Enable only configurations with all independently reviewed gates passed; preserve reproducible evidence and fail closed otherwise."
+depends_on = ["ITEM-3"]

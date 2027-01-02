@@ -35,6 +35,10 @@ Qualify the real emulator-to-training path and sustained operating envelope so a
 
 ## Delivery
 
-The reserved Epic branch is `epic/e5-runtime-training-qualification`, based on `initiative/i1-computer-vision-rl-overhaul`. S29, S30 and S31 have reserved Story branch names in the registry; no child branch or detailed implementation plan is created by this decomposition. Each Story needs its own scoped delivery authority, plan and acceptance review. Establish thresholds before collecting evidence, preserve unsuccessful results and stop on unresolved failures.
+The reserved Epic branch is `epic/e5-runtime-training-qualification`, based on `initiative/i1-computer-vision-rl-overhaul`. S29, S30 and S31 were reserved by this decomposition. Each Story needs its own scoped delivery authority, plan and acceptance review. Establish thresholds before collecting evidence, preserve unsuccessful results and stop on unresolved failures.
 
 On 2026-12-29, the E5 startup agent selected the Full route and Automated mode under the standing project delegation in ADR-0012, with the coordinator's explicit scope limited to Epic activation and publication. The parent baseline is I1 commit `32e6b99caa8720b1001df93760dc1579c9045a73`. This decision is not a human approval or qualification result. S29 is the next Story and must start on its own branch; actual transitions and production rewards and termination remain unqualified until its gates pass.
+
+S29 uses the assigned app branch `kriswhitch-s29-runtime-qualification` rather than its originally reserved Git branch name. The host mapping, assignment and E5 base commit are recorded in [WORK_ITEMS](../WORK_ITEMS.md#s29-host-branch-mapping-2026-12-29); its ID, scope and qualification signals are unchanged.
+
+The 2027-01-02 [S29 preservation checkpoint](../../_bmad-output/spec-S29-runtime-evidence-progress-qualification/verification.md#preservation-checkpoint--2027-01-02) contains partial identity and ledger safeguards and experimental diagnostic and visual-commit preparation. It is not a completed Story or Epic, a final acceptance review, or evidence of qualified runtime transitions. Redis integration for the visual candidate and the producer, lifecycle, real-transition and learner gates remain unverified; production rewards and termination remain disabled.

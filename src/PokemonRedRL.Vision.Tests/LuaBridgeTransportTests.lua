@@ -440,6 +440,30 @@ local function evidence_request()
     }
 end
 
+test("v1_evidence_can_arrive_before_action_release_without_action_correlation", function()
+    local peer = new_client()
+    peer.incoming = json.encode(action_request()) .. "\n"
+    local context = new_context({peer})
+    context:step()
+    local action_response = json.decode(peer.outgoing)
+    equal(action_id, action_response.request_id)
+    equal("accepted", action_response.payload.outcome)
+    equal(0, context.key_calls)
+
+    peer.outgoing = ""
+    peer.incoming = json.encode(evidence_request()) .. "\n"
+    context:step()
+    local evidence_response = json.decode(peer.outgoing)
+    equal(evidence_id, evidence_response.request_id)
+    equal("valid", evidence_response.payload.status)
+    equal(nil, evidence_response.payload.action_request_id)
+    equal(1, context.evidence_calls)
+    equal(1, context.key_calls)
+
+    context:step(20)
+    equal(2, context.key_calls)
+end)
+
 for _, button in ipairs({"ButtonA", "ButtonB", "ButtonSelect", "ButtonStart", "ButtonRight", "ButtonLeft", "ButtonUp", "ButtonDown"}) do
     test("v1_button_" .. button, function()
         local peer = new_client()
