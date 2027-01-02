@@ -14,8 +14,69 @@
         </Grid.RowDefinitions>
 
         <!-- Session settings -->
-        <GroupBox Grid.Row="0" Header="Session settings" Margin="0,0,0,8">
-            <StackPanel Orientation="Horizontal">
+        <StackPanel Grid.Row="0">
+        <Expander Header="Managed emulators (no emulator windows)" IsExpanded="True" Margin="0,0,0,8"
+                  DataContext="{Binding Managed}">
+            <Grid Margin="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Label Grid.Row="0" Grid.Column="0" Content="_ROM file:" Target="{Binding ElementName=ManagedRom}"/>
+                <TextBox x:Name="ManagedRom" Grid.Row="0" Grid.Column="1" Margin="2"
+                         Text="{Binding RomPath, UpdateSourceTrigger=PropertyChanged}"/>
+                <Label Grid.Row="0" Grid.Column="2" Content="S_tate file (optional):" Target="{Binding ElementName=ManagedState}"/>
+                <TextBox x:Name="ManagedState" Grid.Row="0" Grid.Column="3" Margin="2"
+                         Text="{Binding StatePath, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <Label Grid.Row="1" Grid.Column="0" Content="_Battery save (optional):" Target="{Binding ElementName=ManagedSave}"/>
+                <TextBox x:Name="ManagedSave" Grid.Row="1" Grid.Column="1" Margin="2"
+                         Text="{Binding BatterySavePath, UpdateSourceTrigger=PropertyChanged}"/>
+                <Label Grid.Row="1" Grid.Column="2" Content="S_cripts (one per line):" Target="{Binding ElementName=ManagedScripts}"/>
+                <TextBox x:Name="ManagedScripts" Grid.Row="1" Grid.Column="3" Margin="2" AcceptsReturn="True"
+                         Height="40" VerticalScrollBarVisibility="Auto"
+                         Text="{Binding ScriptPaths, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <Label Grid.Row="2" Grid.Column="0" Content="Run _directory:" Target="{Binding ElementName=ManagedRoot}"/>
+                <TextBox x:Name="ManagedRoot" Grid.Row="2" Grid.Column="1" Margin="2"
+                         Text="{Binding RuntimeRoot, UpdateSourceTrigger=PropertyChanged}"/>
+                <Label Grid.Row="2" Grid.Column="2" Content="_Host directory (blank = default):" Target="{Binding ElementName=ManagedHost}"/>
+                <TextBox x:Name="ManagedHost" Grid.Row="2" Grid.Column="3" Margin="2"
+                         Text="{Binding HostDirectory, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <WrapPanel Grid.Row="3" Grid.ColumnSpan="4">
+                    <Label Content="_Emulators:" Target="{Binding ElementName=ManagedCount}"/>
+                    <TextBox x:Name="ManagedCount" Width="40" Margin="2" VerticalAlignment="Center"
+                             Text="{Binding SlotCount, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Label Content="Base _port:" Target="{Binding ElementName=ManagedPort}"/>
+                    <TextBox x:Name="ManagedPort" Width="60" Margin="2" VerticalAlignment="Center"
+                             Text="{Binding BasePort, UpdateSourceTrigger=PropertyChanged}"/>
+                    <CheckBox Content="Start these emulators when the control panel opens" Margin="12,2,4,2"
+                              VerticalAlignment="Center" IsChecked="{Binding Enabled}"/>
+                    <Button Content="_Save profile" Command="{Binding SaveCommand}" Margin="4,2" Padding="8,0"/>
+                    <Button Content="Start e_mulators" Command="{Binding StartEmulatorsCommand}" Margin="4,2" Padding="8,0"/>
+                    <Button Content="St_op emulators" Command="{Binding StopEmulatorsCommand}" Margin="4,2" Padding="8,0"/>
+                    <Button Content="Start a_gents" Command="{Binding StartAgentsCommand}" Margin="12,2,4,2" Padding="8,0"/>
+                    <Button Content="Stop agents" Command="{Binding StopAgentsCommand}" Margin="4,2" Padding="8,0"/>
+                </WrapPanel>
+
+                <TextBlock Grid.Row="4" Grid.ColumnSpan="4" Margin="4,2" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite" Text="{Binding Status}"/>
+            </Grid>
+        </Expander>
+
+        <GroupBox Header="Manual attach (separate mode, uses your own emulator windows)" Margin="0,0,0,8">
+            <WrapPanel>
                 <TextBlock Text="ROM path:" VerticalAlignment="Center" Margin="4"/>
                 <TextBox Text="{Binding RomPath}" Width="260" VerticalAlignment="Center" Margin="4"/>
 
@@ -39,8 +100,9 @@
 
                 <TextBlock Text="Launch mode: ManualAttach only (AutomatedLaunch blocked — see Step 3 finding)"
                            VerticalAlignment="Center" Margin="12,4,4,4" FontStyle="Italic" Foreground="Gray"/>
-            </StackPanel>
+            </WrapPanel>
         </GroupBox>
+        </StackPanel>
 
         <!-- Emulator wall -->
         <Grid Grid.Row="1">
@@ -70,7 +132,8 @@
                                 <TextBlock Grid.Row="0" FontWeight="Bold"
                                            Text="{Binding Index, StringFormat='Agent #{0}'}"/>
 
-                                <Image Grid.Row="1" Source="{Binding PreviewImage}" Stretch="Uniform" MinHeight="120"/>
+                                <Image Grid.Row="1" Source="{Binding PreviewImage}" Stretch="Uniform" MinHeight="120" MaxHeight="216"
+                                       RenderOptions.BitmapScalingMode="NearestNeighbor"/>
 
                                 <StackPanel Grid.Row="2">
                                     <TextBlock Text="{Binding Port, StringFormat='Port: {0}'}"/>
@@ -78,8 +141,29 @@
                                     <TextBlock Text="{Binding MapId, StringFormat='Map: {0}'}"/>
                                     <TextBlock Text="{Binding LastAction, StringFormat='Action: {0}'}"/>
                                     <TextBlock Text="{Binding TotalReward, StringFormat='Total reward: {0:F2}'}"/>
-                                    <TextBlock Text="{Binding ErrorMessage}" Foreground="Red"/>
-                                    <Button Content="Attach window..." Click="OnAttachWindowClick" Tag="{Binding}" HorizontalAlignment="Left" Margin="0,4,0,0"/>
+                                    <TextBlock Text="{Binding ManagedStatus, StringFormat='Emulator: {0}'}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsManaged}" Value="False">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding ErrorMessage}" Foreground="Red" TextWrapping="Wrap"/>
+                                    <Button Content="Attach window..." Click="OnAttachWindowClick" Tag="{Binding}" HorizontalAlignment="Left" Margin="0,4,0,0">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsManaged}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
                                 </StackPanel>
                             </Grid>
                         </Border>

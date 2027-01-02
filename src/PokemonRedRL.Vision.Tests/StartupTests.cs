@@ -31,6 +31,15 @@ public class StartupTests
     }
 
     [Fact]
+    public async Task EmulatorProbeRequiresPortBeforeRedis()
+    {
+        var result = await Start("--emulator-probe", "true");
+        Assert.Equal(2, result.ExitCode);
+        Assert.Contains("Emulator probe requires an explicit valid --port", result.Output);
+        Assert.DoesNotContain("RedisConnectionException", result.Output);
+    }
+
+    [Fact]
     public async Task EnabledLearningRequiresVisualRuntimeConfigurationBeforeRedis()
     {
         var result = await Start("--Vision:Enabled", "true", "--vision-diagnostics", "false");

@@ -22,6 +22,13 @@
     <Compile Include="..\PokemonRedRL.ControlPanel\Models\RunManifest.cs" Link="ControlPanel\RunManifest.cs" />
     <Compile Include="..\PokemonRedRL.ControlPanel\Models\AgentSlot.cs" Link="ControlPanel\AgentSlot.cs" />
     <Compile Include="..\PokemonRedRL.ControlPanel\Models\Enums.cs" Link="ControlPanel\Enums.cs" />
+    <Compile Include="..\PokemonRedRL.ControlPanel\Models\ManagedStartupProfile.cs" Link="ControlPanel\ManagedStartupProfile.cs" />
+    <Compile Include="..\PokemonRedRL.ControlPanel\Services\ManagedStartupProfileStore.cs" Link="ControlPanel\ManagedStartupProfileStore.cs" />
+    <Compile Include="..\PokemonRedRL.ControlPanel\Services\ManagedInputSnapshot.cs" Link="ControlPanel\ManagedInputSnapshot.cs" />
+    <Compile Include="..\PokemonRedRL.ControlPanel\Services\ManagedSessionInputs.cs" Link="ControlPanel\ManagedSessionInputs.cs" />
+    <Compile Include="..\PokemonRedRL.ControlPanel\Services\ManagedProcessGuard.cs" Link="ControlPanel\ManagedProcessGuard.cs" />
+    <Compile Include="..\PokemonRedRL.ControlPanel\Services\ManagedEmulatorSession.cs" Link="ControlPanel\ManagedEmulatorSession.cs" />
+    <Compile Include="..\PokemonRedRL.ControlPanel\Services\ManagedSessionLauncher.cs" Link="ControlPanel\ManagedSessionLauncher.cs" />
     <Compile Include="..\PokemonRedRL.ControlPanel\Services\RunManifestService.cs" Link="ControlPanel\RunManifestService.cs" />
     <Compile Include="..\PokemonRedRL.ControlPanel\Services\EmulatorPingProbe.cs" Link="ControlPanel\EmulatorPingProbe.cs" />
   </ItemGroup>
