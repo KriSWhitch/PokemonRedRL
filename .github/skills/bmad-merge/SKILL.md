@@ -7,6 +7,8 @@ description: "Skill: Merge a published, completed child branch into its immediat
 
 Merge the current completed branch into exactly one immediate parent branch. Recover the exact item's mode and authority under `/start-flow`'s automated delivery contract. In Automated mode merge and push that parent under the recorded delegation without routine confirmation; in Manual mode obtain separate merge and push approval. This prompt does not archive files, change task completion status, force-push, or delete branches.
 
+An explicitly user-approved PM planning slice from an open Initiative uses `/bmad-pm-sync`, not this closure flow. That separate route does not weaken this prompt's archive, review, commit, or publication prerequisites.
+
 ## Preconditions
 
 1. Read `_bmad/config.toml`, `[paths].work_items_file`, the ID registry, and current/parent work records and archive paths resolved from `[paths]`.
