@@ -1,6 +1,6 @@
 # Work Item Registry
 
-**Updated:** 2026-12-30
+**Updated:** 2027-01-02
 **Authority:** This file is the single source of truth for work-item hierarchy, status, scope, dependencies, next actions, and branch state. Initiative/Epic/Story records hold intent, acceptance signals, constraints, and implementation detail; they do not override the status or dependency data here.
 
 ## ID Allocation
@@ -13,7 +13,7 @@ IDs are project-global, sequential by type, stable, and never reused or renumber
 | Epic | E1-E5 | E6 |
 | Story/Bug | S0, S1-S19, S21-S34 | S35 |
 | Retired Story ID | S20 (mistaken migration allocation; never reuse) | - |
-| ADR | ADR-0001-ADR-0012 | ADR-0013 |
+| ADR | ADR-0001-ADR-0019 (including external branch reservations) | ADR-0020 |
 | Brainstorm | BR-0001-BR-0002 | BR-0003 |
 
 Historical collision: independent parallel branches allocated `ADR-0010` to
@@ -21,7 +21,25 @@ Historical collision: independent parallel branches allocated `ADR-0010` to
 and [`ADR-0010-automated-bmad-delivery.md`](adr/ADR-0010-automated-bmad-delivery.md).
 Both records and their IDs are retained; distinguish them by their full
 filenames. The visual DQN decision remains accepted; the automated delivery
-decision is superseded by ADR-0012. The next new ADR ID is `ADR-0013`.
+decision is superseded by ADR-0012.
+
+ADR allocation reconciled at the 2027-01-02 user-directed preservation sync:
+S23's `ADR-0013-windowless-managed-emulator-host.md` and S29's
+`ADR-0014-progress-observation-identity.md`, `ADR-0016-progress-commit-transition-identity.md`,
+`ADR-0018-experimental-settled-evidence-producer.md`, and
+`ADR-0019-experimental-visual-progress-commit.md` are distinct records.
+S29's earlier ADR-0013 proposal was reassigned to ADR-0016 before publication.
+S16 owns `ADR-0015-headless-container-transport.md`; ADR-0017 remains reserved
+for S24 and no ADR-0017 record is integrated. See the exact record links below
+and in PROJECT_SPEC; do not infer S29 qualification from accepted design records.
+
+The user explicitly directed preservation of current branch changes in
+`development` without completing unfinished Stories. This sync follows the
+reviewed-slice intermediate hierarchy route for E3/S16/S23 and preserves the
+incomplete S29 checkpoint as WIP; it is a documented exception to S34's
+original CAP-3 non-goal, not an acceptance or closure. E3 and E5 remain open,
+S24 remains Planned/not created, S29 remains In Progress with CAP-1–CAP-5 open
+and production admission disabled, and S31 remains Planned/not created.
 
 Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S8, T6=S9, T7=S10, T8=S11, T9=S12, T10=S13, T11=S14, T12=S15, T13=S16, T14=S17, T15=S18, T16=S19. S0 is the historical repository refactor; S20 is retired and never reused; S21 is the Copilot BMAD workflow.
 
@@ -29,7 +47,7 @@ Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S
 
 | ID | Initiative | Status | Branch | Branch state | Progress | Next |
 |---|---|---|---|---|---|---|
-| I1 | [Computer-Vision + RL Overhaul](initiatives/I1-computer-vision-rl-overhaul.md) | In Progress | `initiative/i1-computer-vision-rl-overhaul` | Merged into development | 11/16 original core Stories done; E5 adds 3 qualification gates | Continue S29/S31 qualification |
+| I1 | [Computer-Vision + RL Overhaul](initiatives/I1-computer-vision-rl-overhaul.md) | In Progress | `initiative/i1-computer-vision-rl-overhaul` | Merged into development (user-directed preservation sync) | 11/16 original core Stories done; E5 adds 3 qualification gates | Continue S29/S31 qualification |
 
 ## Epics
 
@@ -37,9 +55,9 @@ Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S
 |---|---|---|---|---|---|---|
 | E1 | [Vision Perception and Pipeline](epics/E1-vision-perception.md) | I1 | Planned | `epic/e1-vision-perception` | Merged into initiative/i1-computer-vision-rl-overhaul | S1, S7, S9, S12 |
 | E2 | [RL Training and Models](epics/archive/E2-rl-training-and-models.md) | I1 | Done | `epic/e2-rl-training-and-models` | Merged into initiative/i1-computer-vision-rl-overhaul | S8, S22, S11, S13, S27, S32 |
-| E3 | [Emulator Integration and Runtime](epics/E3-emulator-integration-runtime.md) | I1 | Planned | `epic/e3-emulator-integration-runtime` | Active | S3, S10, S16, S17, S18, S23, S24 |
+| E3 | [Emulator Integration and Runtime](epics/E3-emulator-integration-runtime.md) | I1 | Planned | `epic/e3-emulator-integration-runtime` | Merged into `initiative/i1-computer-vision-rl-overhaul` | S3, S10, S16, S17, S18, S23, S24 |
 | E4 | [Reliability and Validation](epics/E4-reliability-validation.md) | I1 | Planned | `epic/e4-reliability-validation` | Active | S2, S4, S5, S6, S14, S15 |
-| E5 | [Runtime and Training Qualification](epics/E5-runtime-training-qualification.md) | I1 | In Progress | `epic/e5-runtime-training-qualification` | Active | S29, S30, S31 |
+| E5 | [Runtime and Training Qualification](epics/E5-runtime-training-qualification.md) | I1 | In Progress | `epic/e5-runtime-training-qualification` | Merged into `initiative/i1-computer-vision-rl-overhaul` | S29, S30, S31 |
 
 ## Core Stories
 
@@ -47,23 +65,23 @@ Legacy roadmap aliases: T1=S1, T2=S2, T2b=S3, T3=S4, T3b=S5, T4a=S6, T4=S7, T5=S
 |---|---|---|---|---|---|---|---|---|---|
 | S1 | Frame-capture spike | E1 | Core | Done | - | S7, S9 | - | Historical; branch not tracked | [Archive](stories/archive/S1-frame-capture-spike.md) |
 | S2 | Pre-overhaul cleanup | E4 | Core | Done | - | S12 | - | Historical; branch not tracked | [Archive](stories/archive/S2-pre-overhaul-cleanup.md) |
-| S3 | ControlPanel MVP | E3 | Core | Done | - | S9 | - | Historical; branch not tracked | [Archive](stories/archive/S3-controlpanel-mvp.md) |
+| S3 | ControlPanel MVP | E3 | Core | Done | - | S9, S23 | - | Historical; branch not tracked | [Archive](stories/archive/S3-controlpanel-mvp.md) |
 | S4 | .NET and package modernization | E4 | Core | Done | - | - | - | Historical; branch not tracked | [Archive](stories/archive/S4-net-package-modernization.md) |
 | S5 | Docker Compose for Redis and Agent | E4 | Core | Done | - | S7 (hard gate) | - | Historical; branch not tracked | [Archive](stories/archive/S5-docker-containerization.md) |
 | S6 | Remove OpenCV, adopt torchvision | E4 | Core | Done | - | S7 | - | Historical; branch not tracked | [Archive](stories/archive/S6-remove-opencv-adopt-torchvision.md) |
 | S7 | Vision-memory representation | E1 | Core | Done | S1, S5, S6 | S9, S11 | - | Historical; branch not tracked | [Archive](stories/archive/S7-design-vision-representation.md) |
 | S8 | RL algorithm review | E2 | Core | Done | - | S11 | - | Historical; branch not tracked | [Archive](stories/archive/S8-rl-algorithm-review.md) |
-| S9 | Vision project and frame pipeline | E1 | Core | Done | S1, S3, S7 | S11, S12, S18 | `story/s9-vision-project-frame-pipeline` | Merged into epic/e1-vision-perception | [Archive](stories/archive/S9-vision-project-frame-pipeline.md) |
-| S10 | Protocol and RAM evidence verification | E3 | Core | Done | S1 | S22, S11, S29 | `story/s10-protocol-contract-test-closeout` | Merged into epic/e3-emulator-integration-runtime | [Archive](stories/archive/S10-protocol-contract-test.md) |
+| S9 | Vision project and frame pipeline | E1 | Core | Done | S1, S3, S7 | S11, S12, S18, S24 | `story/s9-vision-project-frame-pipeline` | Merged into epic/e1-vision-perception | [Archive](stories/archive/S9-vision-project-frame-pipeline.md) |
+| S10 | Protocol and RAM evidence verification | E3 | Core | Done | S1 | S22, S11, S29, S23 | `story/s10-protocol-contract-test-closeout` | Merged into epic/e3-emulator-integration-runtime | [Archive](stories/archive/S10-protocol-contract-test.md) |
 | S11 | Visual policy and online trainer | E2 | Core | Done | S7, S8, S9, S10, S22 | S13, S16, S19, S29, S31 | `story/s11-dual-modality-network-trainer` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S11-dual-modality-network-trainer.md); [Full spec](../_bmad-output/spec-S11-dual-modality-network-trainer/spec-S11-dual-modality-network-trainer.md); [Architecture](../_bmad-output/spec-S11-dual-modality-network-trainer/architecture.md); [Verification results](../_bmad-output/spec-S11-dual-modality-network-trainer/verification.md); [ADR-0010](adr/ADR-0010-visual-temporal-dqn-bounded-replay.md); [Epic](epics/archive/E2-rl-training-and-models.md#child-user-stories) |
 | S12 | Optional bounded visual novelty | E1 | Core | Done | S2, S9 | - | `story/s12-vision-aware-reward-shaping` | Merged into epic/e1-vision-perception | [Archive](stories/archive/S12-vision-aware-reward-shaping.md) |
 | S13 | Model persistence redesign | E2 | Core | Done | S11, S22 | S30, S31 | `kriswhitch-s13-training-persistence` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S13-model-persistence-redesign.md); [Full spec](../_bmad-output/spec-S13-model-persistence-redesign/spec-S13-model-persistence-redesign.md); [Architecture](../_bmad-output/spec-S13-model-persistence-redesign/architecture.md); [Verification](../_bmad-output/spec-S13-model-persistence-redesign/verification.md); [ADR-0011](adr/ADR-0011-versioned-visual-training-checkpoints.md); [Epic detail](epics/archive/E2-rl-training-and-models.md#child-user-stories) |
 | S22 | Verified progress rewards | E2 | Core | Done | S10 | S11, S13, S29 | `story/s22-verified-progress-rewards` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S22-verified-progress-rewards.md) |
 | S14 | Testing infrastructure | E4 | Core | Planned | - | - | `story/s14-testing-infrastructure` | Not created | [Epic detail](epics/E4-reliability-validation.md#child-user-stories) |
 | S15 | Documentation catch-up | E4 | Core | Planned | S1-S14, S22, S29-S31 | - | `story/s15-documentation-catch-up` | Not created | [Epic detail](epics/E4-reliability-validation.md#child-user-stories) |
-| S29 | Runtime evidence and progress qualification | E5 | Core | In Progress | S10, S22, S11; E2 delivery integrated into I1 | S30, S15 | `kriswhitch-s29-runtime-qualification` | Active | [Epic detail](epics/E5-runtime-training-qualification.md#child-user-stories) |
+| S29 | Runtime evidence and progress qualification | E5 | Core | In Progress | S10, S22, S11; E2 delivery integrated into I1 | S30, S15 | `kriswhitch-s29-runtime-qualification` | Merged into `epic/e5-runtime-training-qualification` as incomplete WIP preservation | [Full spec](../_bmad-output/spec-S29-runtime-evidence-progress-qualification/spec-S29-runtime-evidence-progress-qualification.md); [verification](../_bmad-output/spec-S29-runtime-evidence-progress-qualification/verification.md#preservation-checkpoint-2027-01-02); [Epic detail](epics/E5-runtime-training-qualification.md#child-user-stories) |
 | S30 | Reward-enabled resume qualification | E5 | Core | Planned | S29, S13; E2 delivery integrated into I1 | S15 | `story/s30-reward-enabled-resume-qualification` | Not created | [Epic detail](epics/E5-runtime-training-qualification.md#child-user-stories) |
-| S31 | Sustained native memory and replay capacity | E5 | Core | In Progress | S11, S13; E2 delivery integrated into I1 | S15 | `kriswhitch-s31-sustained-native-memory-replay` | Active | [Epic detail](epics/E5-runtime-training-qualification.md#child-user-stories) |
+| S31 | Sustained native memory and replay capacity | E5 | Core | Planned | S11, S13; E2 delivery integrated into I1 | S15 | `story/s31-native-memory-replay-capacity` | Not created; former local ref was only E5 activation commit | [Epic detail](epics/E5-runtime-training-qualification.md#child-user-stories) |
 | S32 | Ten-agent learner update failure | E2 | Core | Done | S11, S13 | E2 archive and integration | `bug/s32-ten-agent-learner-update-failure` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S32-ten-agent-learner-update-failure.md) |
 
 ## Follow-on Stories
@@ -72,12 +90,12 @@ These IDs are allocated, but the work is outside I1 completion scope unless the 
 
 | ID | Story/Bug | Parent | Scope | Status | Depends on | Blocks | Branch | Branch state | Canonical record |
 |---|---|---|---|---|---|---|---|---|---|
-| S16 | Headless mGBA in Docker | E3 | Follow-on | Planned | S11 | S17 | `story/s16-headless-mgba-docker` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#future-candidates) |
+| S16 | Headless mGBA in Docker | E3 | Follow-on | Done | S11 | S17 | `kriswhitch-s16-headless-mgba-docker` | Merged into `epic/e3-emulator-integration-runtime` | [Archive](stories/archive/S16-headless-mgba-docker.md); [Epic detail](epics/E3-emulator-integration-runtime.md#future-candidates) |
 | S17 | P/Invoke spike for mGBA core | E3 | Follow-on | Planned | S16 | - | `story/s17-mgba-pinvoke-spike` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#future-candidates) |
 | S18 | ControlPanel UX modernization and screenshot grid | E3 | Follow-on | Planned | S9 | - | `story/s18-controlpanel-screenshot-grid` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#future-candidates) |
 | S19 | PPO + LSTM experiment | Standalone | Follow-on | Planned | S11 | - | `story/s19-ppo-lstm-spike` | Not created | [Scope and E2 provenance](epics/archive/E2-rl-training-and-models.md#future-candidate) |
-| S23 | Managed emulator sessions | E3 | Follow-on | Planned | - | - | - | Not created | [Allocation checkpoint](#approved-runtime-course-correction-2026-10-31) |
-| S24 | Embedded emulator views | E3 | Follow-on | Planned | - | - | - | Not created | [Allocation checkpoint](#approved-runtime-course-correction-2026-10-31) |
+| S23 | Managed emulator sessions | E3 | Follow-on | Done | S3, S10 | S24 | `kriswhitch-s23-managed-emulator-sessions` | Merged into `epic/e3-emulator-integration-runtime` at `1ddc692833ba4cfae7cb6e42154eb60569dbbe4` | [Archive](stories/archive/S23-managed-emulator-sessions.md) |
+| S24 | Embedded emulator views | E3 | Follow-on | Planned | S9, S23 | - | `story/s24-embedded-emulator-views` | Not created | [Epic detail](epics/E3-emulator-integration-runtime.md#approved-desktop-runtime-envelopes-2026-10-31) |
 | S27 | Full Flow story archive contract | E2 | Follow-on | Done | - | - | `bug/s27-full-flow-story-archive` | Merged into epic/e2-rl-training-and-models | [Archive](stories/archive/S27-full-flow-story-archive.md) |
 
 ## Standalone and Historical Stories
@@ -93,6 +111,38 @@ These IDs are allocated, but the work is outside I1 completion scope unless the 
 | S34 | Intermediate hierarchy synchronization | Standalone | `kriswhitch-s34-intermediate-hierarchy-sync` | Done | Merged into `development` | [Archive](stories/archive/S34-intermediate-hierarchy-sync.md) |
 
 New Bugs use the next global `S<n>` and appear in their owning Epic's child list and the corresponding section above.
+
+## S29 Host Branch Mapping (2026-12-29)
+
+Automated course correction: S29 retains canonical ID and slug `S29-runtime-evidence-progress-qualification`, E5 parent and unchanged acceptance. Its assigned app worktree prohibits creating or switching Git branches and the host rename operation limits the requested slug to 40 characters. The host returned `kriswhitch-s29-runtime-qualification` for `s29-runtime-qualification`. Before changes, the clean assigned branch HEAD and fetched `origin/epic/e5-runtime-training-qualification` were both `6a53b6fd700a8c18fb1394fe52a17154af408674`; the coordinator assigned this S29 worktree and approved the host mapping as an agent decision, not a human review. Resume requires the recorded mapping, host assignment and parent ancestry, not name similarity. The formerly reserved `story/s29-runtime-evidence-progress-qualification` was absent locally and remotely and is not a second flow.
+
+On 2027-01-02 the coordinator relayed the user's redirection to preserve and integrate the incomplete work rather than finish S29 now. This branch is a preservation checkpoint, not a review, completed Story, E5 closure or production qualification. Its implementation and outstanding evidence are recorded in the [S29 checkpoint](../_bmad-output/spec-S29-runtime-evidence-progress-qualification/verification.md#preservation-checkpoint-2027-01-02); integration is a separate action.
+
+## S29 Preservation Integration (2027-01-02)
+
+The user explicitly authorized merging the published checkpoint `56f2af970fcc8b48625288d92113bbd4f6b38593` as-is for preservation, notwithstanding the normal reviewed-slice eligibility gate. The whole checkpoint is merged into E5, not cherry-picked. This exception does not constitute acceptance review: S29 remains In Progress, CAP-1 through CAP-5 remain open, E5 remains In Progress, and production progress rewards and termination remain disabled.
+
+## User-Directed Preservation Synchronization (2027-01-02)
+
+The I1 synchronization branch started from `development` at
+`5b16a304c41f1a94c294bd1777c6b5275c18bf8f`. Published E3 tip
+`ed62cfc03adefd5b529531a83df63b3e0e0489fc` was synchronized into I1 by merge
+`95cde2cbd50cbd598220a7a808334b0cbd4e389d`; published E5 tip
+`9896b9f5162fd7af0007f023fced2ac1a260aaca` was synchronized by merge
+`7942b60dbb38ede376451b7361b098410fedbecd`. The whole S29 checkpoint remains
+WIP. This records the user's explicit preservation direction, including the
+documented exception to S34's original CAP-3 non-goal; it does not claim E3/E5
+acceptance, Initiative completion, or qualification. The final edge
+synchronized `origin/initiative/i1-computer-vision-rl-overhaul` at
+`5b2c6af9db68ea6d23e0febc91bec314c2106ee2` into `origin/development` from
+`5b16a304c41f1a94c294bd1777c6b5275c18bf8f`; I1 remains In Progress.
+
+Combined-tree verification passed: `dotnet build src/PokemonRedRL.sln` had
+zero errors and nine package/nullable warnings; `PokemonRedRL.Vision.Tests`
+passed 281, skipped 41, failed 0. Changed Markdown links passed; four absent
+ignored `runs/` artifacts were skipped. Environment-gated tests did not run,
+and no Redis-backed, protected-ROM/save, live-emulator, training, or S29/S31
+qualification workload was used.
 
 ## I1 Qualification Decomposition (2026-12-29)
 

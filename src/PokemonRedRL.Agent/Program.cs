@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Net.Sockets;
+using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -25,6 +27,11 @@ internal class Program
         var explicitPort = ParseIntArg(args, "--port") ?? configuration.GetValue<int?>("port");
         var explicitHost = ParseStringArg(args, "--host") ?? configuration["host"] ?? "127.0.0.1";
         var agentIndex = ParseIntArg(args, "--agent-index") ?? configuration.GetValue<int?>("agent-index") ?? 0;
+        if (configuration.GetValue<bool>("emulator-probe"))
+        {
+            Environment.ExitCode = await ProbeEmulatorAsync(explicitHost, explicitPort);
+            return;
+        }
         var visionMode = VisionRuntimeMode.Normal;
         FrameBinding? visualBinding = null;
         VisualReplaySettings? replaySettings = null;
@@ -47,8 +54,11 @@ internal class Program
             {
                 if (!OperatingSystem.IsWindows())
                     throw new PlatformNotSupportedException("Visual learning requires the Windows S9 window capture backend.");
-                visualBinding = AgentRuntimeConfiguration.LoadVisualFrameBinding(
-                    configuration, explicitHost, explicitPort, agentIndex);
+                if (string.IsNullOrWhiteSpace(configuration["Vision:ManagedFramePipe"]))
+                    visualBinding = AgentRuntimeConfiguration.LoadVisualFrameBinding(
+                        configuration, explicitHost, explicitPort, agentIndex);
+                else if (!explicitPort.HasValue)
+                    throw new InvalidOperationException("Visual learning requires an explicit emulator --port.");
                 replaySettings = VisualReplaySettings.Parse(configuration["S11_REPLAY_BUDGET_BYTES"]);
             }
         }
@@ -124,10 +134,18 @@ internal class Program
                 if (visionMode == VisionRuntimeMode.VisualLearning)
                 {
                     services.AddSingleton(replaySettings!);
-                    services.AddScoped<IWindowCaptureBackend, Win32CaptureBackend>();
-                    services.AddScoped<IFrameProvider>(provider =>
-                        new WindowFrameProvider(visualBinding!,
-                            provider.GetRequiredService<IWindowCaptureBackend>()));
+                    if (visualBinding is null)
+                    {
+                        services.AddScoped<IFrameProvider>(_ =>
+                            new ManagedFrameProvider(configuration["Vision:ManagedFramePipe"]!));
+                    }
+                    else
+                    {
+                        services.AddScoped<IWindowCaptureBackend, Win32CaptureBackend>();
+                        services.AddScoped<IFrameProvider>(provider =>
+                            new WindowFrameProvider(visualBinding,
+                                provider.GetRequiredService<IWindowCaptureBackend>()));
+                    }
                     services.AddScoped<IVisionPreprocessorService, VisionPreprocessorService>();
                     services.AddScoped<VisualAgentState>();
                     services.AddSingleton<RedisVisualExperienceRepository>();
@@ -172,6 +190,31 @@ internal class Program
         }
 
         await RunLegacyMultiAgentAsync(host);
+    }
+
+    private static async Task<int> ProbeEmulatorAsync(string host, int? port)
+    {
+        if (string.IsNullOrWhiteSpace(host) || port is not (> 0 and <= 65535))
+        {
+            Console.Error.WriteLine("Emulator probe requires an explicit valid --port and host.");
+            return 2;
+        }
+
+        var config = new NetworkConfig { Host = host, Port = port.Value, TimeoutMs = 5000, MaxRetries = 1 };
+        using var connection = new ConnectionManager(config);
+        var client = new MGBAProgressEvidenceClient(new SocketProtocol(connection, config), new ProgressEvidenceSerializer());
+        try
+        {
+            var result = await client.ReadProgressEvidenceAsync();
+            Console.WriteLine($"Emulator probe: {result.Outcome}: {result.Reason ?? "none"}");
+            return 0;
+        }
+        catch (Exception error) when (error is IOException or SocketException or TimeoutException or
+            InvalidOperationException or JsonException or OperationCanceledException)
+        {
+            Console.Error.WriteLine($"Emulator probe failed: {error.Message}");
+            return 2;
+        }
     }
 
     private static int? ParseIntArg(string[] args, string name)

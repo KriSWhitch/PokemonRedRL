@@ -6,7 +6,21 @@ public sealed record ProgressEvidenceFacts(
     bool EventGotStarter,
     bool EventGotPokedex,
     bool EventBeatChampionRival,
-    bool PostCreditsReturn);
+    bool PostCreditsReturn)
+{
+    public IReadOnlyList<string> GetCandidateAchievementIds()
+    {
+        var achievements = new List<string>();
+        for (var index = 0; index < 8; index++)
+            if ((BadgesMask & (1 << index)) != 0)
+                achievements.Add($"badge_{index + 1}");
+        if (EventGotStarter)
+            achievements.Add("event_got_starter");
+        if (PostCreditsReturn)
+            achievements.Add("post_credits_return");
+        return achievements;
+    }
+}
 
 public sealed record ProgressEvidenceSample(
     string ProducerBuildId,

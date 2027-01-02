@@ -36,6 +36,32 @@ The .NET 10 application communicates with mGBA through Lua and TCP. A Windows Co
 
 See [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md) for the current project and file layout.
 
+## Headless emulator evaluation
+
+The optional Linux Compose overlay builds mGBA from the pinned upstream source
+and uses a private TCP network. Set `S16_ROM_FILE` to a legally obtained Game
+Boy ROM. To start **only the emulator**, without the Agent or Redis:
+
+```powershell
+$env:S16_ROM_FILE = "C:\path\to\game.gb"
+docker compose -f docker-compose.yml -f docker-compose.headless.yml up -d --no-deps mgba
+```
+
+The input is mounted read-only and copied into the persistent `mgba-work`
+volume. That volume holds the working ROM and any generated save; do not remove
+it if the data is needed. A different ROM or a concurrent owner is rejected.
+This overlay does not load an existing State or battery save. Stop the emulator
+with `docker compose -f docker-compose.yml -f docker-compose.headless.yml stop mgba`.
+
+Starting the entire Compose stack starts the existing legacy Agent and may run
+training; it was not run during S16. Linux visual learning remains unsupported
+and progress evidence remains unqualified. The TCP bridge is unauthenticated:
+do not expose its private network or port to untrusted clients. This local build
+is not cleared for distribution; see the [S16 record](docs/stories/archive/S16-headless-mgba-docker.md).
+The Agent's `--emulator-probe true --host mgba --port 23456` mode makes one
+bounded evidence request and exits before Redis or any learner starts. An
+`Unsupported` result verifies transport only, not progress eligibility.
+
 ## Development Workflow
 
 The repository's GitHub Copilot BMAD workflow starts at `/start-flow`. See [docs/BMAD-WORKFLOW.md](docs/BMAD-WORKFLOW.md) for the route from idea to reviewed commit and the commands available in this repository.

@@ -33,6 +33,9 @@ public partial class App : Application
         var mainWindow = new MainWindow(viewModel);
         mainWindow.Closed += (_, _) => viewModel.Dispose();
         mainWindow.Show();
+
+        // Starts emulators only, and only for a saved profile the user enabled; never agents.
+        _ = viewModel.Managed.InitializeAsync();
     }
 }
 
