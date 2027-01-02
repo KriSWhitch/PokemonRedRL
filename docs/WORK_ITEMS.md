@@ -122,6 +122,26 @@ On 2027-01-02 the coordinator relayed the user's redirection to preserve and int
 
 The user explicitly authorized merging the published checkpoint `56f2af970fcc8b48625288d92113bbd4f6b38593` as-is for preservation, notwithstanding the normal reviewed-slice eligibility gate. The whole checkpoint is merged into E5, not cherry-picked. This exception does not constitute acceptance review: S29 remains In Progress, CAP-1 through CAP-5 remain open, E5 remains In Progress, and production progress rewards and termination remain disabled.
 
+## User-Directed Preservation Synchronization (2027-01-02)
+
+The I1 synchronization branch started from `development` at
+`5b16a304c41f1a94c294bd1777c6b5275c18bf8f`. Published E3 tip
+`ed62cfc03adefd5b529531a83df63b3e0e0489fc` was synchronized into I1 by merge
+`95cde2cbd50cbd598220a7a808334b0cbd4e389d`; published E5 tip
+`9896b9f5162fd7af0007f023fced2ac1a260aaca` was synchronized by merge
+`7942b60dbb38ede376451b7361b098410fedbecd`. The whole S29 checkpoint remains
+WIP. This records the user's explicit preservation direction, including the
+documented exception to S34's original CAP-3 non-goal; it does not claim E3/E5
+acceptance, Initiative completion, or qualification. The I1-to-development
+merge is a separate pending step.
+
+Combined-tree verification passed: `dotnet build src/PokemonRedRL.sln` had
+zero errors and nine package/nullable warnings; `PokemonRedRL.Vision.Tests`
+passed 281, skipped 41, failed 0. Changed Markdown links passed; four absent
+ignored `runs/` artifacts were skipped. Environment-gated tests did not run,
+and no Redis-backed, protected-ROM/save, live-emulator, training, or S29/S31
+qualification workload was used.
+
 ## I1 Qualification Decomposition (2026-12-29)
 
 The user explicitly authorized separate planning for deferred S10 runtime/progress qualification, reward-enabled resume, and sustained native memory/replay capacity, plus ordinary commit and push of that plan to I1. Under that narrow automated planning authority, E5 and S29-S31 are reserved as I1 core gates; this is not approval to deliver their child branches or evidence that any verification passed. Canonical Story plans are `S29-runtime-evidence-progress-qualification.md`, `S30-reward-enabled-resume-qualification.md` and `S31-native-memory-replay-capacity.md`; each Story follows its own delivery flow. E2's S22/S11/S13 deliverables are now integrated into I1/development as prerequisites, not proof that any E5 qualification gate passed. E3 and E4 remain open, I1's success signals remain unchanged, and progress rewards/termination remain disabled pending S29 qualification.
