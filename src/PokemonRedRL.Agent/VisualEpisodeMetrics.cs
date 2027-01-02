@@ -33,18 +33,9 @@ public static class VisualEpisodeMetricsFactory
             var facts = evidence.Sample?.Facts ??
                         throw new InvalidDataException("Available progress evidence has no facts.");
             status = "candidate-unqualified";
-            badges = Enumerable.Range(0, 8)
-                .Where(index => (facts.BadgesMask & (1 << index)) != 0)
-                .Select(index => $"badge_{index + 1}")
-                .ToArray();
-            milestones = new[]
-                {
-                    facts.EventGotStarter ? "event_got_starter" : null,
-                    facts.PostCreditsReturn ? "post_credits_return" : null
-                }
-                .Where(id => id is not null)
-                .Select(id => id!)
-                .ToArray();
+            var candidates = facts.GetCandidateAchievementIds();
+            badges = candidates.Where(id => id.StartsWith("badge_", StringComparison.Ordinal)).ToArray();
+            milestones = candidates.Where(id => !id.StartsWith("badge_", StringComparison.Ordinal)).ToArray();
             candidateCompletion = facts.PostCreditsReturn;
         }
 

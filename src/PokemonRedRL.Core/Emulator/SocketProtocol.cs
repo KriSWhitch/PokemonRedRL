@@ -55,7 +55,7 @@ public class SocketProtocol
             await _connection.Ownership.WaitAsync(cancellation.Token).ConfigureAwait(false);
             ownsConnection = true;
             await _connection.EnsureConnectedAsync(cancellation.Token).ConfigureAwait(false);
-            var stream = _connection.Stream;
+            var stream = _connection.TransportStream;
             if (stream.DataAvailable)
                 throw new InvalidDataException("Unsolicited bytes preceded the request.");
 
