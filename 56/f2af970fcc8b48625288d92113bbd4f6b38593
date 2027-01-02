@@ -1,0 +1,129 @@
+.github/skills/start-flow/SKILL.md
+  s_a3d47906886511::t_b85ce787df9b40 20,92-93
+_bmad-output/spec-S29-runtime-evidence-progress-qualification/architecture.md
+  s_0e12e5eda95d31::t_6aae5f17124c2c 1-71
+docs/PROJECT_SPEC.md
+  s_0e12e5eda95d31::t_c2490cf5c4f3bb 39,46-49,88-89
+docs/adr/ADR-0019-experimental-visual-progress-commit.md
+  s_0e12e5eda95d31::t_3dd21b23dece68 1-37
+src/PokemonRedRL.Models/Experience/ProgressRewardCommit.cs
+  s_0e12e5eda95d31::t_3ee2ad91ed5148 4,9,17-86,96-151,182-183,252-255,280,297-308,311-332,345-351,359-363
+src/PokemonRedRL.Models/PokemonRedRL.Models.csproj
+  s_0e12e5eda95d31::t_44521cfe736003 9-12
+src/PokemonRedRL.Models/Services/RedisExperienceRepository.cs
+  s_0e12e5eda95d31::t_c7d98fd2c4b24f 41-43,51-53,136-137,143-146,155-157,160-209,213-226,235,238-240,340,370-373
+tools/s29-native/Build-DiagnosticHost.ps1
+  s_3ece09cd992385::t_b73d30de15e801 1-115
+.github/prompts/start-flow.prompt.md
+  s_a3d47906886511::t_1a6e351b8b17d6 19,91-92
+_bmad-output/spec-S29-runtime-evidence-progress-qualification/.memlog.md
+  s_a3d47906886511::t_5f71f5bbd01e4d 1-46
+_bmad-output/spec-S29-runtime-evidence-progress-qualification/spec-S29-runtime-evidence-progress-qualification.md
+  s_a3d47906886511::t_e9b3d7f73811b7 1-99
+_bmad-output/spec-S29-runtime-evidence-progress-qualification/tickets.toml
+  s_a3d47906886511::t_bd483340f42e3a 1-28
+_bmad-output/spec-S29-runtime-evidence-progress-qualification/verification.md
+  s_a3d47906886511::t_35c8c2d74a6ce9 1-274
+docs/CODEBASE_MAP.md
+  s_a3d47906886511::t_6946d555a4389d 5,129-139,234,236,285,319,323-326,343-344,358,393,471-475,488-491,493,519,524
+docs/WORK_ITEMS.md
+  s_a3d47906886511::t_75075f02b7042c 16,24-32,72,104-109
+docs/adr/ADR-0014-progress-observation-identity.md
+  s_a3d47906886511::t_1704fbe84cea41 1-41
+docs/adr/ADR-0016-progress-commit-transition-identity.md
+  s_a3d47906886511::t_ccf60c0285e57c 1-40
+docs/adr/ADR-0018-experimental-settled-evidence-producer.md
+  s_a3d47906886511::t_624fa2441198ac 1-38
+docs/epics/E5-runtime-training-qualification.md
+  s_a3d47906886511::t_ae877d2e184d5c 38,41-44
+src/PokemonRedRL.Agent/VisualEpisodeMetrics.cs
+  s_a3d47906886511::t_f927960be94d01 36-38
+src/PokemonRedRL.Core/Emulator/ConnectionManager.cs
+  s_a3d47906886511::t_ea80e38eef4a55 15,32,39,42-46,51,120,146,162-217
+src/PokemonRedRL.Core/Emulator/ExperimentalActionChannel.cs
+  s_a3d47906886511::t_132f544516eaf4 1-112
+src/PokemonRedRL.Core/Emulator/ExperimentalActionDiagnostic.cs
+  s_a3d47906886511::t_509febd32d8eb3 1-65
+src/PokemonRedRL.Core/Emulator/ExperimentalDiagnosticHost.cs
+  s_a3d47906886511::t_69c5d25c3ffc5e 1-279
+src/PokemonRedRL.Core/Emulator/MGBAProgressEvidenceClient.cs
+  s_a3d47906886511::t_47a6d7318acbaa 191-192,258-259,264-266,282-283
+src/PokemonRedRL.Core/Emulator/SocketProtocol.cs
+  s_a3d47906886511::t_16a95b5aa4754d 58
+src/PokemonRedRL.DAL/Models/ProgressEvidence.cs
+  s_a3d47906886511::t_34307287cab668 9-23
+src/PokemonRedRL.Models/Experience/ProgressRewardEvaluator.cs
+  s_a3d47906886511::t_146e2354cd5c4e 1-3,6,16-41,66-67,72,77-81,85-92,97,101,103-105,108-111,126,134-136,143-153,155,162-163,169-180,202-224
+src/PokemonRedRL.Vision.Tests/ExperimentalHostTests.cs
+  s_a3d47906886511::t_88e7d633bf0d77 1-465
+src/PokemonRedRL.Vision.Tests/LuaBridgeTransportTests.lua
+  s_a3d47906886511::t_5ca9c066a062fd 443-466
+src/PokemonRedRL.Vision.Tests/ProgressEvidenceTests.cs
+  s_a3d47906886511::t_17539462106b51 24-47,637-723,988
+src/PokemonRedRL.Vision.Tests/ProgressRewardCommitTests.cs
+  s_a3d47906886511::t_9e28fc4c8031b8 2,11-15,18-511,533-537,541,545-548,556-663,685,739-747,882-974,986-997,1007-1015,1022-1023,1025-1041,1048-1055,1073-1102
+src/PokemonRedRL.Vision.Tests/ProgressRewardSafetyTests.cs
+  s_a3d47906886511::t_9f816e2b8b8916 2,12-13,146-424,447,450,463-468,477-500
+tools/s10-native/reference/native-core-prototype/.gitattributes
+  s_a3d47906886511::t_67fecc53b3809d 1-2
+tools/s29-native/CMakeLists.txt
+  s_a3d47906886511::t_d74bb20189d37c 1-52
+tools/s29-native/action-sequencer-test.c
+  s_04ab1651a23e5d::t_683885e5d2e1ed 1-146
+tools/s29-native/action-sequencer.c
+  s_a3d47906886511::t_7b794975dd092d 1-120
+tools/s29-native/action-sequencer.h
+  s_a3d47906886511::t_ad81ae22042aa9 1-54
+tools/s29-native/diagnostic-host.c
+  s_a3d47906886511::t_72970f20325150 1-212
+tools/s29-native/diagnostic-stall-host.c
+  s_a3d47906886511::t_7af802392b1069 1-16
+tools/s29-native/mgba-owner-action-test.c
+  s_a3d47906886511::t_900f3c45bd7653 1-143
+tools/s29-native/mgba-owner-action.c
+  s_a3d47906886511::t_b8cb44270bd2d5 1-115
+tools/s29-native/mgba-owner-action.h
+  s_a3d47906886511::t_3bc781f399af08 1-27
+tools/s29-native/mgba-owner-live-probe.c
+  s_3ece09cd992385::t_ec2c0b915e72a9 1-87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "56f2af970fcc8b48625288d92113bbd4f6b38593",
+  "prompts": {},
+  "sessions": {
+    "s_04ab1651a23e5d": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "502cda3c-5681-44f9-84b9-e775b9440d87",
+        "model": "unknown"
+      },
+      "human_author": "Aliaksei Mukavozchyk <krisfragerfeed@gmail.com>"
+    },
+    "s_0e12e5eda95d31": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "ce94ecfa-ee02-4e59-900a-e2a19bb07a29",
+        "model": "unknown"
+      },
+      "human_author": "Aliaksei Mukavozchyk <krisfragerfeed@gmail.com>"
+    },
+    "s_3ece09cd992385": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "f32bc953-61b0-4951-a1f2-9cc829f4041e",
+        "model": "unknown"
+      },
+      "human_author": "Aliaksei Mukavozchyk <krisfragerfeed@gmail.com>"
+    },
+    "s_a3d47906886511": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "034edb9a-cf4e-4500-9393-55e16d787f35",
+        "model": "unknown"
+      },
+      "human_author": "Aliaksei Mukavozchyk <krisfragerfeed@gmail.com>"
+    }
+  }
+}
